@@ -196,7 +196,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       return {bip:!!document.getElementById('dv-bip')&&!!document.getElementById('dv-bip').offsetParent,
               sem:[rpSemMot('NENHUM'),rpSemMot('(SEM MOTORISTA)'),rpSemMot('ALEXANDRE')].join(',')}; });
     ok(v.bip,'divergências: a caixa de bipar a nota não está visível');
-    ok(v.sem==='true,true,false','ranking: NENHUM / SEM MOTORISTA deveriam ficar fora e um nome de verdade dentro ('+v.sem+')'); }
+    ok(v.sem==='false,true,false','ranking: SEM MOTORISTA é pendência; NENHUM é resposta válida (v10.6.52, fica fora do ranking) e nome de verdade conta ('+v.sem+')'); }
   /* 9.23.1: Editar abre o formulário (ele vive dentro de "Ou preencher à mão") e traz o total da nota */
   { const e2=await p.evaluate(()=>{ S.divergencias=[{id:'d1',n:1,d:hojeISO(),ped:'',nf:'909958',tipo:'Falta de volume',qtd:1,tot:31,cli:'',obs:'faltavam 1 volume(s)',st:'aberta',por:'t',em:new Date().toISOString(),hist:[]}];
       renderTudo(); irPara('divergencias');
@@ -768,10 +768,9 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       r.cargos=Object.keys(CARGOS).join(',');
       return r; });
     ok(cg.cfVe&&!cg.cfNao&&!cg.cfRe,'cargo: o Conferente vê Conferência total e não vê Usuários nem Reentregas');
-    ok(cg.usVe&&!cg.usNao,'cargo: o Usuário só chega no NexBip, não na Conferência total');
     ok(cg.supVe&&!cg.supNao,'cargo: o Supervisor vê tudo menos o que é só do Admin');
     ok(cg.ldVe,'cargo: o Líder vê os romaneios');
-    ok(cg.cargos==='admin,lider,supervisor,conferente,usuario','cargo: faltam cargos do Anexo I ('+cg.cargos+')'); }
+    ok(cg.cargos==='conferente,nexconf,lider,admin','cargo: Conferente, NexConf, Líder e Admin (v10.6.65) ('+cg.cargos+')'); }
   { const mu=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms));
       muralAbrir(); await w(350); murArrumar();
       const g=document.querySelector('#mural .mural-g');
@@ -1090,8 +1089,8 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         {nf:'840003',ped:'D3',dest:'C',cid:'ASSIS',vol:'1'}]};
       localStorage.setItem(RB.local,JSON.stringify(L));
       localStorage.setItem(OP_LOCAL+ant,JSON.stringify([{nf:opK('840001'),ped:opK('D1'),status:'ok',dia:ant,local_id:'a1',criado_em:ant+'T10:00:00.000Z'}]));
-      /* divergência aberta em OUTRO dia, mas da nota 840002 */
-      S.divergencias=[{id:'dvo',n:6,cat:'dv',st:'aberta',tipo:'Falta de volume',d:'2026-11-16',nf:'840002',ped:'D2',qtd:1}];
+      /* divergência da nota 840002 registrada NAQUELE dia (v10.6.37: só a do dia conta) */
+      S.divergencias=[{id:'dvo',n:6,cat:'dv',st:'aberta',tipo:'Falta de volume',d:ant,nf:'840002',ped:'D2',qtd:1}];
       S.gsAjuste={}; delete (S.gsSnap||{})[ant];
       const f1=await gsFotoDeDiaPassado(ant);
       /* fecha a última à mão */
@@ -1512,5 +1511,194 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(rk.chave==='CHAVE-X'&&rk.dias===2,'leitura cedo: a Api-Key/reentregas tinham que continuar ('+rk.chave+' · '+rk.dias+')');
     ok(rk.sinc==='111','✕ da reentrega: a sincronização devolveu a linha tirada ('+rk.sinc+')');
     ok(rk.outroDia,'✕ da reentrega: a mesma NF tem que poder voltar a ser reentrega em outro dia'); }
+  { /* v10.6.36 · Conferência total: notas conferidas em divergência aparecem em laranja nas barras */
+    const cb=await p.evaluate(async()=>{ try{ irPara('conftotal'); }catch(e){} const h=hojeISO(), arq='x '+h.split('-').reverse().join('-')+'.pdf', rs=S.romaneios, ds=S.divergencias, bs=OP.bipes;
+      try{ S.romaneios=[{id:'cb1',numero:'1',base:'DF',arquivo:arq,rows:[1,2,3,4].map(i=>({nf:'9100'+i,ped:'9200'+i,vol:'1',dest:'C'}))}]; OP.dia=h; OP.bipes=[]; renderTudo();
+        for(const x of S.romaneios[0].rows) opLer([x.nf],'teclado');
+        S.divergencias=[{id:'cbd',n:1,d:h,nf:'91001',tipo:'Falta de volume',qtd:1,st:'aberta',hist:[]},{id:'cbv',n:2,d:'2026-01-05',nf:'91002',tipo:'Falta de volume',qtd:1,st:'aberta',hist:[]},{id:'cbr',n:3,d:h,nf:'91003',tipo:'Falta de volume',qtd:1,st:'resolvida',hist:[]}]; /* outro dia e resolvida não contam */ /* a de outro dia não conta (v10.6.37) */
+        await new Promise(r=>setTimeout(r,0)); /* fora do redesenho (o cache dele vale só dentro dele) */
+        const L=opPorRom(); const html=opPorRomHtml(); ctMontar(); const anel=(document.querySelector('#ct-geral .ct-anel')||{}).getAttribute?document.querySelector('#ct-geral .ct-anel').getAttribute('style'):''; return {dn:L[0].dn, txt:/1 em divergência/.test(html), faixa:/width:25%;background:repeating-linear-gradient/.test(html), anel}; }
+      finally{ S.romaneios=rs; S.divergencias=ds; OP.bipes=bs; renderTudo(); } });
+    ok(cb.dn===1&&cb.txt&&cb.faixa,'conferência total: a fatia em divergência tinha que aparecer em laranja ('+JSON.stringify(cb)+')');
+    ok(/--d:25/.test(cb.anel||''),'conferência total: o anel do total tinha que ter a fatia em divergência ('+cb.anel+')'); }
+  { /* v10.6.39 · motorista editado não volta ao antigo pela sincronização; duplicado antigo se junta */
+    const cm=await p.evaluate(()=>{ const c0=JSON.stringify(S.cadMot||[]), t0=S.listaTirados; const R={};
+      try{ S.listaTirados={}; S.cadMot=[{nome:'GIOVANNI',alias:'',cpf:'',tipo:'transf'}]; cadInit(); cadFoto(); const velho=JSON.parse(JSON.stringify(S.cadMot));
+        S.cadMot[0].cpf='123.456.789-01'; S.cadMot[0].bases=['CAJ']; cadMudou();
+        const j=nuvJuntar('s:cadMot',JSON.parse(JSON.stringify(S.cadMot)),velho); R.j=j.length+'|'+j[0].cpf+'|'+(j[0].bases||[]).join();
+        S.cadMot=[{nome:'X',alias:'',cpf:''},{nome:'X',alias:'',cpf:'111.111.111-11'}]; cadInit(); R.dup=S.cadMot.length+'|'+S.cadMot[0].cpf;
+      } finally { S.cadMot=JSON.parse(c0); S.listaTirados=t0; try{ cadFoto(); }catch(e){} }
+      return R; });
+    ok(cm.j==='1|123.456.789-01|CAJ','motoristas: a junção com a lista antiga tinha que manter a edição e não duplicar ('+cm.j+')');
+    ok(cm.dup==='1|111.111.111-11','motoristas: duplicado antigo tinha que virar um só, o mais completo ('+cm.dup+')'); }
+  { /* v10.6.40 · reentrega leva o valor do XML (o romaneio em PDF não traz valor) e as antigas sem valor são completadas */
+    const rv=await p.evaluate(()=>{ const x0=JSON.stringify(S.opXml||{}), d0=JSON.stringify(RE.ler()); const R={};
+      try{ S.opXml=Object.assign({},S.opXml||{},{[opK('362484')]:{nf:opK('362484'),ped:'',valor:1234.56,vols:[]},[opK('453114')]:{nf:opK('453114'),ped:opK('448598'),valor:99.9,vols:[]}});
+        const dia='2026-11-24'; const D=RE.ler(); D.dias[dia]=[{nf:'000453114',ped:'448598',cli:'ROGERIO',obs:'FORA DO HORÁRIO',val:0},{nf:'777',cli:'MAO',obs:'X',val:55}]; RE.gravar();
+        nexParaReentrega({nf:'000362484',ped:'',dest:'HOSPITAL',cid:'LAVRAS',uf:'MG',vol:'1',valor:'',motivo:'FORA DO HORÁRIO COMERCIAL'},dia,'automatica');
+        reValoresCompletar(true); const L=RE.ler().dias[dia];
+        R.nova=(L.find(l=>z(l.nf)===z('000362484'))||{}).val; R.antiga=(L.find(l=>l.nf==='000453114')||{}).val; R.mao=(L.find(l=>l.nf==='777')||{}).val;
+      } finally { S.opXml=JSON.parse(x0); RE.d=JSON.parse(d0); RE.gravar(); }
+      return R; });
+    ok(rv.nova===1234.56,'reentrega: o valor do XML tinha que ir junto ('+rv.nova+')');
+    ok(rv.antiga===99.9,'reentrega: a antiga sem valor tinha que ser completada pelo XML ('+rv.antiga+')');
+    ok(rv.mao===55,'reentrega: valor digitado à mão não pode mudar ('+rv.mao+')'); }
+  { /* v10.6.41 · marcar à mão nota de NF curta (NF 87) */
+    const nc=await p.evaluate(async()=>{ const h=hojeISO(), arq='x '+h.split('-').reverse().join('-')+'.pdf', rs=S.romaneios, bs=OP.bipes;
+      try{ S.romaneios=[{id:'nc1',numero:'EXTRA I',base:'MESA',arquivo:arq,rows:[{nf:'87',ped:'146190',vol:'1',dest:'ASSOCIACAO PRUDENTINA'},{nf:'5',ped:'',vol:'1',dest:'SEM PEDIDO'}]}]; OP.dia=h; OP.bipes=[]; renderTudo();
+        const a=await opMarcarMao(S.romaneios[0].rows[0],'ok',true); const b=await opMarcarMao(S.romaneios[0].rows[1],'ok',true);
+        return {a,b,nfs:OP.bipes.map(x=>x.nf+':'+x.status).sort().join(',')}; }
+      finally{ S.romaneios=rs; OP.bipes=bs; renderTudo(); } });
+    ok(nc.a&&nc.b&&nc.nfs==='5:ok,87:ok','marcar à mão: NF de 1–2 dígitos tinha que ser marcada ('+JSON.stringify(nc)+')'); }
+  { const li=await p.evaluate(()=>[reLinhaInvalida({nf:'87',cli:'ASSOCIACAO PRUDENTINA',cid:'PRESIDENTE PRUDENTE'}),reLinhaInvalida({nf:'87',cli:'',cid:''}),reLinhaInvalida({nf:'01/11/2026 a 30/11',cli:'X',cid:'Y'})].join());
+    ok(li==='false,true,true','correção: NF 87 com cliente e cidade é linha válida; lixo continua inválido ('+li+')'); }
+  { /* v10.6.45 · Excel do romaneio completa a nota com o XML (romaneio criado no app não tem remetente/peso/valor) */
+    const xr=await p.evaluate(()=>{ const x0=JSON.stringify(S.opXml||{});
+      try{ const xml='<nfeProc><NFe><infNFe Id="NFe35251112345678000199550010000000871000000871"><ide><nNF>87</nNF></ide><emit><xNome>Viveo SA</xNome></emit><dest><CNPJ>55666777000188</CNPJ><xNome>APEC</xNome><enderDest><xLgr>Rua A</xLgr><nro>700</nro><xBairro>Centro</xBairro><xMun>Presidente Prudente</xMun><UF>SP</UF><CEP>19050920</CEP></enderDest></dest><total><ICMSTot><vProd>1500.00</vProd><vNF>1530.50</vNF></ICMSTot></total><transp><vol><qVol>1</qVol><pesoB>12.345</pesoB></vol></transp></infNFe></NFe></nfeProc>';
+        const n=opXmlLer(xml,'87.xml'); S.opXml=Object.assign({},S.opXml||{},{[n.nf]:n});
+        const c=RomExcel.cardDoRomaneio({numero:'EXTRA I',base:'MESA',rows:[{nf:'87',ped:'146190',vol:'1',dest:'APEC',cid:'PRESIDENTE PRUDENTE',uf:'SP',rem:'',peso:'',valor:''},{nf:'88',dest:'B',rem:'JA TINHA',peso:'1,5',valor:'10,00'}]});
+        const a=c.rows[0], b=c.rows[1]; return [a.rem,a.peso,a.valor,a.cep,a.chave.length,b.rem,b.peso,b.valor].join('|'); }
+      finally{ S.opXml=JSON.parse(x0); } });
+    ok(xr==='VIVEO SA|12,345|1530,5|19050-920|44|JA TINHA|1,5|10,00','excel do romaneio: dados do XML tinham que entrar sem trocar o que o romaneio já tinha ('+xr+')'); }
+  { /* v10.6.46 · a mais nova substitui a antiga: reentrega corrigida não volta; mapa ensinado não volta; bipe com falha de internet fica na fila */
+    const nv=await p.evaluate(async()=>{ const R={}; const d0=JSON.stringify(RE.ler()), g0=JSON.stringify(S.geo), e0=S.geoEnsino, f0=LS.getItem(OP_FILA), r0=LS.getItem(OP_RUINS);
+      try{ const dia='2026-11-20'; const D=RE.ler(); D.dias[dia]=[{nf:'87',cli:'APEC',cid:'PP',obs:'',mot:'',qtd:1}]; RE.gravar();
+        const velha=JSON.parse(JSON.stringify(D.dias[dia])); /* cópia que ficou na nuvem */
+        const l=RE.ler().dias[dia][0]; l.obs='CLIENTE FECHADO'; l.mot='JOAO'; RE.gravar();
+        const j=nuvJuntar('re:'+dia,RE.ler().dias[dia],velha); R.j=j.length+'|'+j[0].obs+'|'+j[0].mot+'|'+!!(j[0]._ems&&j[0]._ems.obs);
+        /* outro aparelho (cópia velha + valor preenchido depois) junta com a nova da nuvem: a correção tem que ganhar */
+        const outro=JSON.parse(JSON.stringify(velha)); outro[0].val=50; outro[0]._ems={val:new Date(Date.now()+1000).toISOString()};
+        const j2=nuvJuntar('re:'+dia,outro,j); R.j2=j2.length+'|'+j2[0].obs+'|'+j2[0].mot+'|'+j2[0].val;
+        /* cópia velha duplicada (junção antiga) some; linha diferente de verdade fica */
+        R.dup=reSemCopiaVelha([{nf:'87',cli:'APEC',obs:'',qtd:1},{nf:'87',cli:'APEC',obs:'CLIENTE FECHADO',qtd:1},{nf:'87',cli:'APEC',obs:'OUTRO',qtd:2}]).map(x=>x.obs).join(',');
+        /* mapa: ensinado aqui, mapa trocado pelo publicado → o ensinamento volta sozinho */
+        const c=Object.keys(GEO.mun||{})[0]||'3106200'; const lb=S.geo.listas.find(x=>x.tipo==='base'); geoEnsAplicar();
+        geoEnsinar(c,'base',lb.id); S.geo=JSON.parse(JSON.stringify(S.geo)); delete S.geo.aprend[c]; geoEnsAplicar();
+        R.geo=((S.geo.aprend[c]||{}).base===lb.id)+'|'+!!(S.geoEnsino&&S.geoEnsino.itens[c+'|base']);
+        const m=nuvJuntar('s:geoEnsino',{itens:{a:{id:'1',em:'2026-11-25T10:00'}},em:'2026-11-25T10:00'},{itens:{a:{id:'0',em:'2026-11-24T10:00'},b:{id:'2',em:'2026-11-24'}},em:'2026-11-24'});
+        R.ens=m.itens.a.id+'|'+m.itens.b.id;
+        /* bipe: erro de rede fica na fila; dado ruim vai para separado; duplicado = subiu */
+        R.cls=[opErroDeDado({code:'PGRST301'}),opErroDeDado({message:'Failed to fetch'}),opErroDeDado({code:'42501'}),opErroDeDado({code:'22007'}),opErroDeDado({code:'23505'}),opErroDuplicado({code:'23505'})].join();
+        const lb2=opLinhaBanco({local_id:'x',dia:'20/11/2026',codigo:'',vol:'99999999999',tot:'3',valor:'abc',status:'pit'}); R.lin=[lb2.dia,lb2.vol,lb2.tot,lb2.valor,lb2.codigo,lb2.status].join('|');
+        LS.setItem(OP_FILA,JSON.stringify([{local_id:'a1'}])); LS.setItem(OP_RUINS,JSON.stringify([{b:{local_id:'a1'},erro:'x'},{b:{local_id:'a2'},erro:'y'}]));
+        R.dev=opRuinsDevolver()+'|'+opFilaLer().map(x=>x.local_id).join(',')+'|'+opRuinsLer().length;
+      } finally { RE.d=JSON.parse(d0); RE.gravar(); S.geo=JSON.parse(g0); S.geoEnsino=e0; LS.setItem(OP_FILA,f0||'[]'); LS.setItem(OP_RUINS,r0||'[]'); geoEnsAplicar(); }
+      return R; });
+    ok(nv.j==='1|CLIENTE FECHADO|JOAO|true','reentrega: correção feita aqui tinha que ganhar da cópia velha da nuvem, sem duplicar ('+nv.j+')');
+    ok(nv.j2==='1|CLIENTE FECHADO|JOAO|50','reentrega: aparelho com cópia velha não pode desfazer a correção ('+nv.j2+')');
+    ok(nv.dup==='CLIENTE FECHADO,OUTRO','reentrega: cópia velha some, linha diferente fica ('+nv.dup+')');
+    ok(nv.geo==='true|true','mapa: ensinamento tinha que voltar depois do mapa ser trocado ('+nv.geo+')');
+    ok(nv.ens==='1|2','mapa: livro de ensinamentos junta pelo mais novo ('+nv.ens+')');
+    ok(nv.cls==='false,false,false,true,false,true','bipe: só erro de dado é recusa; rede/sessão ficam na fila; duplicado é subiu ('+nv.cls+')');
+    ok(nv.lin==='2026-11-20||3||x|ok','bipe: linha arrumada para o banco aceitar ('+nv.lin+')');
+    ok(nv.dev==='1|a1,a2|0','bipe: recusados voltam para a fila sem repetir ('+nv.dev+')'); }
+  { const cm=await p.evaluate(()=>{ const a=cmJuntarAlias({'LAVRA|MG':1,__em:{'LAVRA|MG':'2026-11-25'}},{'LAVRA|MG':9,'X|SP':3,__em:{'LAVRA|MG':'2026-11-20'}});
+      const b=cmJuntarAtend({k:{nome:'A',c:5,_em:'2026-11-25'}},{k:{nome:'A',c:null,cand:[1,2],_em:'2026-11-01'},j:{nome:'J'}});
+      const a0=JSON.stringify(S.cidAlias||{}); try{ cmFoto(); S.cidAlias=Object.assign({},S.cidAlias||{},{'TESTE|MG':42}); cmCarimbar(); const st=!!(S.cidAlias.__em&&S.cidAlias.__em['TESTE|MG']);
+        return [a['LAVRA|MG'],a['X|SP'],b.k.c,!!b.j,st].join('|'); } finally{ S.cidAlias=JSON.parse(a0); cmFoto(); } });
+    ok(cm==='1|3|5|true|true','cidades: correção mais nova ganha da cópia velha ('+cm+')'); }
+  { const gu=await p.evaluate(()=>{ const s0=JSON.stringify(S.gsSnap||{}); try{
+        S.gsSnap={'2026-11-16':{tn:10,ts:1},'2026-11-19':{tn:5,ts:1}}; nuvAplicar('s:gsSnap',{'2026-11-23':{tn:7,ts:2},'2026-11-19':{tn:6,ts:3}},false);
+        const a=Object.keys(S.gsSnap).sort().join(',')+'|'+S.gsSnap['2026-11-19'].tn;
+        const j=nuvJuntar('s:gsSnap',{'2026-11-13':{tn:1,ts:1}},{'2026-11-24':{tn:1,ts:1}}); return a+'|'+Object.keys(j).sort().join(','); }
+      finally{ S.gsSnap=JSON.parse(s0); } });
+    ok(gu==='2026-11-16,2026-11-19,2026-11-23|6|2026-11-13,2026-11-24','painel: cópia da nuvem com menos dias não pode apagar dia ('+gu+')'); }
+  { const nt=await p.evaluate(async()=>{ const n0=nexAvisos, nm=notifMostrar, ab=nexAbrirSuspeitas, ns=nexSuspeitas; let q=0, pop=0, cont=3;
+      try{ LS.setItem('healthSearch.notifUltimos','{}'); LS.setItem('healthSearch.rePopVistos','{}');
+        nexAvisos=()=>[{acao:'sus',txt:`<b>${cont}</b> reentrega(s) detectada(s) esperando motivo`}]; notifMostrar=async()=>{ q++; };
+        _notifIni=true; notifVarrer(); cont=4; notifVarrer(); cont=2; notifVarrer(); cont=3; notifVarrer();
+        nexSuspeitas=()=>[['n:1',{d:'2026-11-25'}]]; nexAbrirSuspeitas=()=>{ pop++; }; NUV.primeiraOk=true;
+        reAvisarPopup(); RE_POP_ABERTO=false; RE_POP_VISTOS.clear(); reAvisarPopup(); RE_POP_ABERTO=false;
+        nexSuspeitas=()=>[['n:1',{d:'2026-11-25'}],['n:2',{d:'2026-11-25'}]]; reAvisarPopup(); RE_POP_ABERTO=false;
+        return q+'|'+pop; }
+      finally{ nexAvisos=n0; notifMostrar=nm; nexAbrirSuspeitas=ab; nexSuspeitas=ns; } });
+    ok(nt==='1|2','aviso de reentrega: não pode repetir sem nota nova ('+nt+')'); }
+  { const ls=await p.evaluate(async()=>{ const c0=JSON.stringify(S.clientesReq||[]), t0=JSON.stringify(S.listaTirados||{}), cli=NV.cli, us=NV.user, h0=NUV.h['s:clientesReq'];
+      try{ S.listaTirados={clientesReq:{c9:'2026-11-25T00:00:00Z'}};
+        S.clientesReq=[{id:'c1',nome:'HDL',em:'2026-11-16'}];
+        nuvAplicar('s:clientesReq',[{id:'c2',nome:'ATACADAO',em:'2026-11-18'}],false); const a=S.clientesReq.map(x=>x.id).sort().join(',');
+        const nuvem=[{id:'c1',nome:'HDL',em:'2026-11-16'},{id:'c2',nome:'ATACADAO',em:'2026-11-18'},{id:'c3',nome:'NATUS',em:'2026-11-18'},{id:'c9',nome:'EXCLUIDO',em:'2026-11-10'}];
+        const cadeia=(fim)=>{ const h={get:(o,k)=>k==='then'?(r=>Promise.resolve({data:[],error:null}).then(r)):(k==='maybeSingle'||k==='single')?(async()=>({data:null,error:null})):(k==='order'&&fim)?fim:(()=>new Proxy({},h))}; return new Proxy({},h); }; NV.cli={channel:()=>({on(){return this},subscribe(){return this},send(){}}),removeChannel(){},rpc:async()=>({data:[],error:null}),from:(tb)=>tb==='hs_sync'?{select:()=>({eq:(c,k)=>({maybeSingle:async()=>({data:k==='s:clientesReq'?{valor:nuvem,apagado:false}:null,error:null})})})}:cadeia()}; NV.user={id:'u'};
+        S.clientesReq=[{id:'c1',nome:'HDL',em:'2026-11-16'}]; NUV.h['s:clientesReq']=nuvHash(S.clientesReq);
+        await listasConferir(true); return a+'|'+S.clientesReq.map(x=>x.id).sort().join(','); }
+      finally{ NV.cli=cli; NV.user=us; S.clientesReq=JSON.parse(c0); S.listaTirados=JSON.parse(t0); NUV.h['s:clientesReq']=h0; } });
+    ok(ls==='c1,c2|c1,c2,c3','agendamentos: lista menor aqui ou na nuvem não pode apagar cliente; excluído no botão não volta ('+ls+')'); }
+  { const ux=await p.evaluate(async()=>{ const cli=NV.cli, us=NV.user, mo=Store.modo, pf=NV.perfil; let rpc=null;
+      const lista=[{id:'a',nome:'Tiago',usuario:'tiago',email:'t@x.com',papel:'admin',ativo:true},{id:'b',nome:'Carlos',usuario:'carlos',email:'c@x.com',papel:'usuario',ativo:true},{id:'c',nome:'Ana',usuario:'ana.excluido.1',usuario_antes:'ana',email_antes:'a@x.com',papel:'usuario',ativo:false,excluido_em:'2026-11-25T10:00:00Z',excluido_por:'Tiago'}];
+      try{ Store.modo='nuvem'; NV.user={id:'a'}; NV.perfil={papel:'admin',ativo:true,nome:'Tiago'};
+        const cadeia=(fim)=>{ const h={get:(o,k)=>k==='then'?(r=>Promise.resolve({data:[],error:null}).then(r)):(k==='maybeSingle'||k==='single')?(async()=>({data:null,error:null})):(k==='order'&&fim)?fim:(()=>new Proxy({},h))}; return new Proxy({},h); }; NV.cli={channel:()=>({on(){return this},subscribe(){return this},send(){}}),removeChannel(){},from:(tb)=>tb==='perfis'?{select:()=>({order:async()=>({data:lista,error:null})})}:cadeia(),rpc:async(f,a)=>{ if(f==='hs_excluir_usuario') rpc=f+':'+(a&&a.alvo); return {data:[],error:null}; }};
+        irPara('usuarios'); await renderUsuarios(); await new Promise(r=>setTimeout(r,50));
+        const linhas=document.querySelectorAll('#nv-users tbody tr').length, temExc=!!document.querySelector('[data-nv-excluir="b"]'), meu=!!document.querySelector('[data-nv-excluir="a"]');
+        document.querySelector('[data-nv-excluir="b"]').click(); await new Promise(r=>setTimeout(r,50));
+        const conf=[...document.querySelectorAll('.fundo .modal')].pop(); const txt=conf.textContent; conf.querySelector('[data-r="1"]').click(); await new Promise(r=>setTimeout(r,100));
+        document.querySelector('[data-nv-verexc]').click(); await new Promise(r=>setTimeout(r,80));
+        const comExc=document.querySelectorAll('#nv-users tbody tr').length, exTxt=(document.querySelector('#nv-users tr.nv-exc')||{}).textContent||'';
+        return [linhas,temExc,meu,/Nada do que ele fez é apagado/.test(txt),rpc,comExc,/histórico mantido/.test(exTxt)].join('|'); }
+      finally{ NV.cli=cli; NV.user=us; Store.modo=mo; NV.perfil=pf; NV.verExcluidos=false; irPara('operacao'); } });
+    ok(ux==='2|true|false|true|hs_excluir_usuario:b|3|true','usuários: excluir acesso com confirmação, sem apagar histórico ('+ux+')'); }
+  { const cf=await p.evaluate(async()=>{ const mo=Store.modo, us=NV.user, pf=NV.perfil, cg=JSON.stringify(S.cargos||{}); const R=[];
+      try{ Store.modo='nuvem'; NV.user={id:'u-cf'}; NV.perfil={id:'u-cf',nome:'Carlos',papel:'usuario',ativo:true}; S.cargos=Object.assign({},S.cargos,{'u-cf':'conferente'}); cargoAplicar();
+        irPara(cargoTelaInicial()); R.push(telaAtual()); irPara('correcao'); R.push(telaAtual()); irPara('conftotal'); R.push(telaAtual());
+        R.push(await opMarcarMao({nf:'1',vol:'1'},'ok',true)); R.push(await opDesbipar({nf:'1'}));
+        R.push(document.documentElement.dataset.cf||''); R.push(!!document.querySelector('#t-conftotal .cf-trava')&&document.documentElement.dataset.cfperm==='1');
+        S.cargos['u-cf']='lider'; cargoAplicar(); R.push(document.documentElement.dataset.cfperm||'-'); }
+      finally{ Store.modo=mo; NV.user=us; NV.perfil=pf; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} irPara('operacao'); }
+      return R.join('|'); });
+    ok(cf==='conftotal|conftotal|conftotal|false|false||true|-','conferente no PC: tela normal com só as 4 telas, conferência só consulta (cartões só no celular) ('+cf+')'); }
+  { const sel=await p.evaluate(()=>{ const f0=LS.getItem(OP_FILA); try{ LS.setItem(OP_FILA,JSON.stringify([{local_id:'z1'},{local_id:'z2'}])); opFilaSelo(); const a=(document.getElementById('op-fila-selo')||{}).textContent||'';
+        LS.setItem(OP_FILA,'[]'); opFilaSelo(); return /2/.test(a)+'|'+!document.getElementById('op-fila-selo'); } finally{ LS.setItem(OP_FILA,f0||'[]'); } });
+    ok(sel==='true|true','sem internet: selo mostra bipes guardados e some quando sobem ('+sel+')'); }
+  { const cg=await p.evaluate(()=>{ const c0=JSON.stringify(S.cargos||{}); try{ S.cargos=Object.assign({},S.cargos,{x1:'usuario'}); return [Object.keys(CARGOS).join(','),cargoDe('x1','usuario'),cargoDe('x2','usuario'),cargoDe('x3','admin')].join('|'); } finally{ S.cargos=JSON.parse(c0); } });
+    ok(cg==='conferente,nexconf,lider,admin|conferente|conferente|admin','cargos: sem "Usuário"; quem não tem cargo é Conferente ('+cg+')'); }
+  { const mp=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, dia=OP.dia;
+      try{ OP.dia=h; S.romaneios=[{id:'mp1',numero:'CAJ 0237686',base:'CAJ',arquivo:'x '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'448493',ped:'745830',vol:'1',dest:'A'},{nf:'448497',ped:'745830',vol:'1',dest:'B'},{nf:'500',ped:'900',vol:'1',dest:'C'}]}];
+        OP.bipes=[{local_id:'b1',dia:h,nf:'448493',ped:'745830',vol:1,tot:1,status:'ok'},{local_id:'b2',dia:h,nf:'',ped:'900',vol:1,tot:1,status:'ok'}]; renderTudo(); await new Promise(r=>setTimeout(r,0));
+        OP._semFiltro=true; const pend=opPendentes().map(it=>it.nf).sort().join(','); OP._semFiltro=false;
+        return pend+'|'+rpSemMot('NENHUM')+'|'+rpMot({l:{mot:'nenhum'}}); }
+      finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=dia; renderTudo(); } });
+    ok(mp==='448497|false|NENHUM','conferência: bipe de uma NF não confere outra NF do mesmo pedido; etiqueta só com pedido continua valendo; motorista NENHUM fica NENHUM ('+mp+')'); }
+  { const rr=await p.evaluate(()=>{ const n=nexS(), r0=JSON.stringify(n.reent), d0=JSON.stringify(RE.ler()), t0=JSON.stringify(S.reTirados||{}), m0=LS.getItem('healthSearch.reRecuperadas'); const dia='2026-11-20';
+      try{ LS.setItem('healthSearch.reRecuperadas','{}'); n.reent['111']={d:dia,status:'confirmada',motivo:'CLIENTE FECHADO'}; n.reent['222']={d:dia,status:'confirmada',motivo:'AVARIA'};
+        S.reTirados=Object.assign({},S.reTirados,{[dia+'#111|CLIENTE FECHADO']:new Date().toISOString()});
+        const D=RE.ler(); D.dias[dia]=[]; RE.gravar();
+        const a=reRecuperarConfirmadas(); const tem=()=>RE.ler().dias[dia].map(l=>z(l.nf)).sort().join(',');
+        const t1=tem(); RE.ler().dias[dia]=[]; RE.gravar(); const b=reRecuperarConfirmadas(); const c=reRecuperarConfirmadas();
+        return [a,t1,b,c,tem()].join('|'); }
+      finally{ n.reent=JSON.parse(r0); RE.d=JSON.parse(d0); RE.gravar(); S.reTirados=JSON.parse(t0); LS.setItem('healthSearch.reRecuperadas',m0||'{}'); } });
+    ok(rr==='1|222|0|0|','reentregas: tirada de propósito não volta; sumida volta uma vez só, sem loop ('+rr+')'); }
+  { const ad=await p.evaluate(()=>{ const d0=JSON.stringify(RE.ler()), sn=ATU.snap; const dia='2026-11-21';
+      try{ const D=RE.ler(); D.dias[dia]=[{nf:'87',cli:'APEC',obs:'CLIENTE FECHADO',qtd:1}]; RE.gravar();
+        ATU.snap={re:{[dia]:[{nf:'87',cli:'APEC',obs:'',qtd:1}]},dv:[],fora:[],ag:[],cadMot:[],cadMotivos:[],opForaInfo:{}};
+        const q=atuDevolver(); return q+'|'+RE.ler().dias[dia].map(l=>l.obs||'(vazio)').join(',')+'|'+[pctConf(100*2/416),pctConf(0),pctConf(99.97),pctConf(100),pctConf(37.4)].join(' '); }
+      finally{ ATU.snap=sn; RE.d=JSON.parse(d0); RE.gravar(); } });
+    ok(ad==='0|CLIENTE FECHADO|0,48 0 99,9 100 37','atualização não recoloca linha velha (sem motivo) por cima da corrigida; porcentagem com decimais ('+ad+')'); }
+  { const ms=await p.evaluate(()=>{ const rs=S.romaneios, cr=S.clientesReq, sim=JSON.stringify(SIM);
+      try{ S.clientesReq=[{id:'cm1',nome:'HDL LOGISTICA HOSPITALAR LTDA.',cids:[],fixo:true}];
+        S.romaneios=[{id:'m1',numero:'0018018',base:'MESA',arquivo:'Romaneio - MESA 27-11.pdf',rows:[{nf:'10',dest:'HDL LOGISTICA HOSPITALAR LTDA.',cid:'CRAVINHOS',vol:'5'}]},
+                     {id:'c1',numero:'0237896',base:'CAJ',arquivo:'Romaneio III - CAJ 27-11.pdf',rows:[{nf:'11',dest:'HDL LOGISTICA HOSPITALAR LTDA.',cid:'CRAVINHOS',vol:'3'},{nf:'12',dest:'OUTRO',cid:'X',vol:'1'}]}];
+        SIM.on=true; SIM.cf=true; SIM._fc=null; const {a,d}=simCalc(); return a.notas+'>'+d.notas+'|'+(SIM._fica||[]).map(x=>x.row.nf).sort().join(','); }
+      finally{ S.romaneios=rs; S.clientesReq=cr; Object.assign(SIM,JSON.parse(sim)); SIM._fc=null; } });
+    ok(ms==='3>2|10,12','simulação: agendado na MESA fica na conta; agendado em outro romaneio sai ('+ms+')'); }
+  { const nx=await p.evaluate(async()=>{ const mo=Store.modo, us=NV.user, pf=NV.perfil, cg=JSON.stringify(S.cargos||{}); const R=[]; let marcou=false; const mm=opMarcarMao;
+      try{ Store.modo='nuvem'; NV.user={id:'u-nx'}; NV.perfil={id:'u-nx',nome:'Ana',papel:'usuario',ativo:true};
+        S.cargos=Object.assign({},S.cargos,{'u-nx':'nexconf','u-sp':'supervisor'}); cargoAplicar();
+        R.push(cfAtivo(),cfTravado(),document.documentElement.dataset.cfperm||'-'); irPara('correcao'); R.push(telaAtual());
+        R.push(cargoDe('u-sp','usuario'), CARGOS[cargoDe('u-nx','usuario')]); }
+      finally{ Store.modo=mo; NV.user=us; NV.perfil=pf; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} irPara('operacao'); }
+      return R.join('|'); });
+    ok(nx==='true|false|-|conftotal|lider|NexConf','NexConf: tela simples, baixa manual liberada (sem trava), só as 4 telas; Supervisor vira Líder ('+nx+')'); }
+  { const dup=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, d0=OP.dia; const arq=n=>'Romaneio '+n+' '+h.split('-').reverse().slice(0,2).join('-')+'.pdf';
+      try{ OP.dia=h; S.romaneios=[{id:'r1',numero:'0238001',base:'CAJ',arquivo:arq('A'),rows:[{nf:'755017',ped:'748656',vol:'1',dest:'GH FARMA'}]},{id:'r2',numero:'0238056',base:'CAJ',arquivo:arq('B'),rows:[{nf:'755017',ped:'748656',vol:'1',dest:'GH FARMA'},{nf:'9',ped:'',vol:'1',dest:'X'}]}];
+        OP.bipes=[]; renderTudo(); await new Promise(r=>setTimeout(r,0)); opRomLista('r2'); const m=[...document.querySelectorAll('.fundo .modal')].pop(); const tx=m.textContent; m.closest('.fundo').remove();
+        return [/Bipadas \(0\)/.test(tx),/Conta em outro romaneio \(1\)/.test(tx),/em CAJ 0238001/.test(tx)].join(','); }
+      finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; renderTudo(); } });
+    ok(dup==='true,true,true','romaneio: nota repetida em outro romaneio sem bipe não aparece como Bipada ('+dup+')'); }
+  { const vb=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, d0=OP.dia, dv0=JSON.stringify(S.divergencias||[]); const arq='Romaneio V '+h.split('-').reverse().slice(0,2).join('-')+'.pdf';
+      try{ OP.dia=h; S.romaneios=[{id:'v1',numero:'0239000',base:'CAJ',arquivo:arq,rows:[{nf:'5001',ped:'1',vol:'1',dest:'A',valor:'1.234,56'},{nf:'5002',ped:'2',vol:'1',dest:'B',valor:''}]}];
+        OP.bipes=[]; S.divergencias=[{id:'dvX',nf:'5002',ped:'2',st:'aberta',d:'2026-11-20T10:00:00Z',qtd:1}]; renderTudo(); await new Promise(r=>setTimeout(r,0));
+        const f=gsFotoMontar(); const L=opPorRom(); const tn=L.reduce((a,x)=>a+x.tn,0), fn=L.reduce((a,x)=>a+x.fn,0);
+        return [valCurto({nf:'5001',valor:'1.234,56'}).replace(/\s/g,' '), f.tn+'/'+f.fn, tn+'/'+fn, f.dn].join('|'); }
+      finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
+    ok(vb==='R$ 1.234,56|2/1|2/1|0','valor do romaneio aparece sem XML; Painel e Conferência dão a mesma conta (divergência antiga conta como conferida) ('+vb+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

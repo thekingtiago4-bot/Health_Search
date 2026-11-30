@@ -722,3 +722,226 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
   "Volumes"), quadros alternados entre imagem inteira (1024px) e centro ampliado (60% → 1280px). O antigo fica de reserva.
 - Nas fotos reais: leitor antigo leu o QR de Volumes em 0 de 25 posições de mira; o novo em 5–6 de 25 (as que deixam o QR
   perto do centro), ~60–95 ms por quadro. Android/tablet continuam no leitor nativo (BarcodeDetector).
+
+### v10.6.36 · Conferência total: fatia em divergência nas barras
+- `opPorRom` devolve `dn` (notas conferidas que têm divergência — mesma regra do Painel: `gsDvDoDia` + `gsTemDv`).
+- Barras do "Por romaneio" (origem e cada romaneio) e dos cartões de origem do topo: fatia `dn` em laranja listrado
+  (`repeating-linear-gradient` — o DF já é laranja) + texto "N em divergência"/"N div.". O % continua o de conferidas.
+- Anel do total (`.ct-anel`): `--d` = % em divergência; o conic-gradient pinta verde até p−d e laranja de p−d até p,
+  e o subtítulo mostra "N em divergência (x%)". Passar o mouse/tocar no anel (`.ct-temdv:hover/:focus`) troca o 100%
+  pelo % em divergência.
+
+### v10.6.37 · "Em divergência" = só as divergências do dia (Conferência total e Painel)
+- Antes (`gsDvDoDia`, regra da 10.2.0): qualquer divergência com a mesma NF/pedido, de qualquer data e situação — contava
+  de novo a caixa que faltou e voltou na MESA, a já resolvida e as outras NFs do mesmo pedido (DF 6, MESA 10 no print).
+- Agora `opDvDoDiaSo(dia)`: só `d.d===dia`, sem avarias antigas e sem as desbipadas. `gsDvDoDia` usa a mesma.
+- `GS_REGRA` ficou em 10.2.2 de propósito: as fotos de dias passados não se refazem (histórico preservado).
+- Cartões de origem: grade `auto-fit` (minmax 190px) — ocupam o espaço livre e o texto não quebra. Botões de filtro de
+  romaneio (`opRomChips`) mostram "· N div." em laranja.
+
+### v10.6.38 · Menu lateral cabe na tela sem rolar
+- `railAjustar()`: mede `.rail` e adiciona `rc1`…`rc6` (espaçamento, letra, ícone, logo e rodapé menores) até
+  `scrollHeight<=clientHeight`. Refaz em resize, load e quando o menu muda (MutationObserver em childList/hidden).
+- Medido: 1000px de altura → nível 3; 860 → 5; 720 → 6 (cabe). Abaixo de ~650px sobra rolagem como reserva.
+  Testei 2 colunas para telas baixas: ficou ruim (corta nomes) e saiu.
+- Linha de botões de romaneio (`#op-romchips`) escondida a pedido do Tiago; o filtro continua pelo "Por romaneio".
+
+### v10.6.39 · Motoristas (Cadastros) voltavam ao que eram — CORRIGIDO
+- `S.cadMot` não tem id: a junção (`nuvMesclar`) usava o conteúdo como chave → editado + antigo (duplicado) e o aparelho
+  que não mexeu aplicava a versão velha. Agora `cadMot` entra em `LISTAS_SEGURAS` com `listaChave` = nome
+  (`'n:'+rpNz(nome)`); `cadCarimbar` (no `cadMudou`) põe `em` em quem mudou (compara com `CAD_FOTO`); vale o `em` mais
+  novo; exclusão, "juntar com" e troca de nome gravam `S.listaTirados.cadMot` (recadastrar depois volta — `em` mais novo
+  que a exclusão). `cadSemDuplicado` (no `cadInit` e ao receber da nuvem) junta duplicados: mais novo, senão mais completo.
+
+### v10.6.40 · Valor da reentrega vem do XML
+- `nexParaReentrega` usava só `row.valor` do romaneio (o PDF do Softlog quase nunca traz) → reentrega sem valor.
+  Agora `reValorDe(o)`: valor da linha → `valNota` (XML do NexBip `S.opXml` e Relatório XML `S.rdXml`) → `opValor`.
+- `reValoresCompletar()` (em `reTela` e depois do `renderTudo`): reentregas dos últimos 45 dias com valor VAZIO recebem o
+  valor do XML assim que ele estiver no app. Valor digitado nunca muda.
+
+### v10.6.41 · Marcar à mão NF curta (NF 87)
+- `opMarcarMao` simulava o bipe com o número; `opInterpretar` ignora número com menos de 3 dígitos (lixo de câmera) e
+  o formato "NF…" pedia 3–9 dígitos → "Não consegui marcar a NF 87". Agora a marcação vai como "NF"+nf (aceita 1–9
+  dígitos); sem NF, vai pelo pedido.
+
+### v10.6.42 · Divergência resolvida sai do laranja
+- `opDvDoDiaSo` (Conferência total e Painel) ignora `st==='resolvida'`: só conta a divergência do dia ainda aberta.
+
+### v10.6.43 · % em divergência nunca aparece "0%" quando existe
+- `pctDv(v)`: ≥10 inteiro; 1–10 uma casa; <1 dois algarismos significativos (1 em 382 → 0,26%; 1 em 1 milhão → 0,0001%).
+  Usado no anel (passar o mouse) e no subtítulo. A fatia do anel tem no mínimo 1% de largura para aparecer.
+
+### v10.6.44 · NF curta não é "linha sem dados" na Correção
+- `reLinhaInvalida` exigia 3–12 dígitos; NF de 1–2 dígitos (NF 87) agora vale quando a linha tem cliente e cidade.
+
+### v10.6.45 · Excel do romaneio completa as notas com o XML
+- `cardDoRomaneio` (RomExcel) só copiava a linha do romaneio; romaneio criado no app (MESA EXTRA) não tem remetente/peso/
+  valor. Agora completa com `hsXmlDaNota(nf)` (XML do NexBip `S.opXml` + Relatório XML `S.rdXml`) — só o que está vazio.
+- Colunas que estavam sempre em branco ganharam fonte: CNPJ/CPF, CEP, endereço, número, bairro, valor produtos, chave.
+- `opXmlLer` passa a guardar `rem` (emitente), `peso` (pesoB) e `vprod` — XMLs já importados antes não têm remetente/peso.
+- Número do XML vai como texto BR ("12,345") porque a planilha lê no formato brasileiro (ponto = milhar).
+
+### v10.6.46 (25/11/2026) — a mais nova substitui a antiga, nada some
+- **"98 bipes o banco recusou"**: `opSubirLote` tratava QUALQUER erro (internet, sessão vencida, servidor) como recusa
+  definitiva e tirava o bipe da fila para sempre. Agora `opErroDeDado` (código 22xxx/23xxx ou texto de regra violada) é a
+  única recusa; duplicado (23505) conta como subiu; o resto fica na fila e tenta de novo (`OP_ULT_ERRO` aparece na
+  Conferência total). `opLinhaBanco` arruma dia (dd/mm/aaaa → ISO), vol/tot/valor fora da faixa. `opRuinsDevolver` põe os
+  recusados antigos de volta na fila uma vez ao abrir (marca `healthSearch.op.ruinsDevolvido.v1046`) e pelo botão do aviso.
+  `opRuinsGravar` não corta mais em 500.
+- **Correções que voltavam (reentregas)**: a junção `re:` casava linha por NF+cliente+OBS+qtd e preferia a cópia da nuvem —
+  motivo/motorista/base corrigidos voltavam ou a linha velha duplicava. Agora `reJuntarDia`: linha = mesma NF (`reIdLinha`),
+  campo a campo vale o mais novo (`_ems` por campo, carimbado em `RE.gravar` comparando com a foto `RE_EMS`),
+  `reSemCopiaVelha` tira linha que só repete o que a nova já tem (limpeza única com cópia em
+  `healthSearch.re.antesSemCopia.v1046`).
+- **Mapa ensinado na Correção**: livro `S.geoEnsino` (s:geoEnsino, só admin) anotado em `geoMudou` (`geoEnsCapturar`) e
+  reaplicado quando o mapa é trocado pelo publicado (`geoEnsAplicar`).
+- **Cidades (cidAlias/cidAtend)**: carimbo por chave (`__em` dentro de cidAlias, `_em` em cada cidade) em `Store.salvar`;
+  junção pelo mais novo (`cmJuntarAlias`, `cmJuntarAtend`).
+- **s: com `em`**: a nuvem "nova desde a última sincronização" não ganha mais de edição daqui MAIS NOVA.
+- **Painel de Gestão com furo 13–23/11**: `s:gsSnap` da nuvem foi trocado por uma cópia com 2 dias (backup 24/11). Agora
+  `gsSnapUniao` em `nuvAplicar` e `nuvJuntar` (dia nunca sai, vale a foto mais nova do dia), `gsCompletarDeFotos` puxa os dias
+  de `hs_fotos` ao abrir, limite de 120 dias tirado. Migração `2026-11-25-001-restaurar-painel-gestao.sql` devolve os dias.
+
+### v10.6.47 (25/11/2026) — aviso de reentrega repetindo
+- `reAvisarPopup` reescrito: memória gravada `healthSearch.rePopVistos` (nota|dia, 30 dias) — a janela "Reentregas
+  detectadas" só abre com suspeita que o aparelho nunca mostrou (antes a memória era só da sessão e o `RE_POP_VISTOS.clear()`
+  de `nexReverificar` reabria tudo).
+- `notifVarrer` reescrito: chave sem números (`avisoBase`), memória `healthSearch.notifUltimos`; o mesmo aviso só volta se o
+  número subir e no máximo 1 vez a cada 30 min.
+- `toast`: o mesmo texto dentro de 20 s não repete.
+
+### v10.6.48 (25/11/2026) — clientes fixos sumiram de novo (aparelho com 1, nuvem com 12)
+- Brecha 3 das listas seguras: lista MENOR (não vazia) com hash "em dia" não conferia a nuvem; e `nuvAplicar` trocava a
+  lista inteira. Agora `nuvAplicar` soma (`listaJuntar`) para `LISTAS_SEGURAS` e `listasConferir` (a cada sincronização,
+  no máximo 1×/min, e 5 s depois de abrir) busca a lista da nuvem, soma e, se a soma difere da nuvem, sobe.
+- Migração `2026-11-25-002-restaurar-agendamentos.sql`: soma pelas versões do próprio banco (`hs_versoes`, desde 18/11),
+  vale a versão mais nova de cada item, respeita `s:listaTirados`. Nenhum dado de cliente vai para o repositório (é público).
+
+### v10.6.49 (25/11/2026) — excluir usuário sem perder o histórico
+- Migração `2026-11-25-003-excluir-usuario.sql`: `hs_excluir_usuario(alvo)` (só admin, nunca a si mesmo) marca `perfis.excluido_em/_por`,
+  guarda `usuario_antes/email_antes`, troca usuário/e-mail por `*.excluido.*` (libera para outra pessoa), bane no `auth.users`
+  (`banned_until=infinity`) e derruba `auth.sessions`. Cópia do perfil em `hs_versoes` (`perfil:<id>`). Nada em bipes/sync/auditoria.
+- Aba Usuários: botão Excluir com confirmação; excluídos escondidos (botão "Mostrar excluídos"); `NV.lista` = linhas visíveis
+  (a coluna Cargo casa linha por índice). `nvTraduz`: "banned" → "Este acesso foi excluído".
+
+### v10.6.50 (26/11/2026) — barra de ícones, tela do conferente, insistência offline, trava no banco
+- **Trava no banco** (`2026-11-26-001-trava-nunca-diminui.sql`): gatilho `hs_sync_nunca_diminui` (BEFORE UPDATE) — clientesReq/
+  agendamentos/cadMot: item que some volta, menos o excluído no botão (`s:listaTirados`, chave `hs_chave_item`); gsSnap, listaTirados,
+  reTirados: só somam; nenhuma dessas chaves pode ser apagada (`hs_sync_nao_apaga` recusa DELETE). Vale para app velho também.
+- **Offline**: `opFila` a cada 8 s enquanto houver fila; selo `#op-fila-selo` "N bipes guardados — sobem sozinhos" (toque = enviar).
+- **Barra de ícones** (tela > 860 px, `html.rail-ic`): `ricMontar` (nome curto `RIC_CURTO` em `.lbl[data-curto]`, selos em laranja,
+  zeros escondidos), o que não cabe vai para `#ric-mais`/`#ric-pop` (que também recebe `.resumo` e `#esp-st` enquanto aberto).
+  `railAjustar` desligado nesse modo. Celular sem mudança.
+- **Conferente** (`html[data-cf="1"]`, cargo conferente): `CARGO_TELAS.conferente=[cfinicio,operacao,conftotal,buscar,geo]`, geo
+  liberado só para consulta; tela `#t-cfinicio` (opção B), topo `#cf-topo` com voltar e selo de conexão; `opMarcarMao/opDesbipar/
+  opApagarLote` recusam; esconde ✔/⚠/✕, busca de marcar, Publicar/Editor/Alimentar do mapa, sino e Salvar.
+
+### v10.6.51 (26/11/2026) — menu do celular em ícones, cargo "Usuário" saiu
+- Celular (≤ 860 px): `.rail.mb-aberto .nav` vira grade de 4 colunas (ícone + nome curto `RIC_CURTO` + selo), grupos pelo
+  `data-grupo` do `.ng2`; `railAjustar` não compacta no celular (rola).
+- Cargos: `CARGOS` = conferente, lider, supervisor, admin (nessa ordem); `cargoDe` devolve conferente para "usuario"/sem cargo.
+
+### v10.6.52 (26/11/2026) — NF "bipada" sem bipe e motorista NENHUM
+- `opBipsDe` (wrapper): bipe com NF só vale para aquela NF; só com pedido continua pelo pedido (mesma regra de `opNotaBate`/✕).
+  Caso real: CAJ 0237686, NF 448497 em "Bipadas" pelo bipe de outra NF do pedido 745830.
+- `opDesbipar` (wrapper): divergência resolvida + `conferida` de outro dia (que o filtro de pendentes respeita) agora é cancelável:
+  `conferida=false`, `desbip`, histórico. Não reabre a divergência.
+- `RP_SEM_MOT` sem NENHUM/NENHUMA: fica "NENHUM", não vira pendência na Correção; continua fora do ranking de motoristas.
+
+### v10.6.53 (26/11/2026) — "49 reentregas recolocadas" em loop + salvando sem fim
+- `reRecuperarConfirmadas` (v6.4.5, roda a cada `nexVarrer`) recolocava reentregas confirmadas que foram tiradas de propósito;
+  a trava `reTirados` tirava de novo → loop de gravação/aviso. Reescrita: pula dia apagado (`D.apagados`), NF com tombstone
+  (`reTiradaNf`, qualquer obs) e só recoloca cada `nf|dia` UMA vez por aparelho (`healthSearch.reRecuperadas`).
+
+### v10.6.54 (26/11/2026) — bolinha de status com cor
+- `nuvStatus` (wrapper) marca `#nuv-st[data-st=ok|amar|erro|off]`; na barra de ícones a bolinha é pintada: verde salvo, amarela
+  (pisca) salvando/falta subir, vermelha erro ou sem internet (`#nv-offline` também vermelho).
+
+### v10.6.55 (26/11/2026) — salvando sem fim entre aparelho atualizado e desatualizado
+- Reproduzido com 2 aparelhos simulados (nuvem falsa com o backup de 24/11 + trava do banco imitada): aparelho em 10.6.52
+  recolocava reentregas tiradas; o atualizado tirava (reTirados) e subia de novo → vai-e-volta em `re:2026-11-24`.
+- `NUV.reEquiv`: no `nuvAplicar` de `re:` que só difere pelas tiradas, guarda a versão crua; `nuvLocal` devolve a crua enquanto a
+  local filtrada não mudar → não sobe. Simulação: 0 gravações repetidas (antes 10 em 10 rodadas).
+
+### v10.6.56 (26/11/2026) — aparelho desatualizado não grava na nuvem
+- App: `hsFetchComPrazo` (wrapper) põe " hs/<HS_VERSAO>" no `x-client-info` de toda chamada `/rest/v1/` (conferido com o
+  supabase-js 2.45.4 de verdade). `nvTraduz` traduz APP_DESATUALIZADO.
+- Banco (`2026-11-26-002-so-versao-atual-grava.sql`): gatilho `hs_sync_so_versao_atual` (BEFORE INSERT/UPDATE em hs_sync) recusa
+  gravação do app sem versão ou abaixo de `hs_versao_minima()` (10.6.56). Robô/SQL sem cabeçalho passa. Bipes não entram na trava.
+  Para subir a mínima no futuro: nova migração com `hs_versao_minima()` trocada.
+
+### v10.6.57 (26/11/2026) — Baixar tudo do conferente; tela de cartões só no celular
+- `cfBaixarTudo`: sobe a fila de bipes e `nuvSinc`; se sobrar bipe ou der erro, NÃO baixa; senão traz hs_sync inteiro (como
+  `nuvPuxarTudo`, sem a confirmação) e `opPuxarDia(true)`. Quadrado largo `.cf-largo` na `#t-cfinicio`.
+- Conferente: `data-cfperm` (travas de só consulta, sempre) separado de `data-cf` (layout de cartões, só ≤ 860 px, `cfCel`).
+  No PC: tela inicial `conftotal`, barra de ícones com as 4 telas dele; Baixar tudo fica no menu do ☁.
+
+### v10.6.58 (26/11/2026) — atualização forçada ao abrir
+- `hsForcarAtualizacao`: 2,5 s depois de abrir e ao voltar para o app (escondido > 20 s) consulta `version.json`; se maior, tela
+  "Atualizando…", `opFila` + `nuvSinc` (até 6 s cada), limpa caches e `location.replace(?v=)`. Câmera ligada = espera.
+  Trava contra laço: `healthSearch.forcouVersao` (mesma versão só 1×/10 min). `testes/atualizacao.js` cobre (atualiza 1× e não fica em laço).
+
+### v10.6.59 (26/11/2026) — ATUALIZAÇÃO DEVOLVIA DADO VELHO (reentregas "sem motivo" voltando a cada versão)
+- `atuDevolver` (v7.9.17) desligado: recolocava, depois da sincronização da versão nova, toda linha NF+motivo da foto tirada ANTES —
+  a linha velha (motivo vazio) voltava por cima da corrigida e subia para todos. A foto continua guardada (`healthSearch.preAtualizacao`).
+- Abertura: sem `copiaEm`/`nuvHash` o app trocava S e reentregas pela cópia antiga `hs_estado`; agora abre o local e deixa o hs_sync
+  (+ `integConferir`) trazer o atual. Limpeza única `reSemCopiaVelha` (v1059, cópia em `healthSearch.re.antesSemCopia.v1059`).
+- `pctConf`: conferência com decimais (2/416 = 0,48%), nunca 100 com falta. Círculo: toque alterna (celular), estado `CT_VERDV`.
+
+### v10.6.60 (26/11/2026) — BLINDAGEM (varredura completa)
+- **Causa do "tudo sumiu"**: `NUV.sessao` recebe toda chave local após cada sincronização; romaneio que saía do aparelho (virada do
+  dia, troca de PDF, carga incompleta) virava `apagado:true` na nuvem = sumia de todos (backup 25/11: 101 de 107 rom: apagados).
+  Agora só sobe exclusão de `dv|rom|xml|rel` que estiver em `NUV.apagar` (botão Remover / Remover todos / apagar divergência).
+- `romConferirHoje`: romaneio de hoje que está na nuvem e falta no aparelho volta (1ª sincronização + 2 min).
+- Nada grava antes de `__storeInitFeito` (`Store.salvar` anota e grava depois; `nuvSinc` espera); `reLimparVelhas` só com
+  romaneios carregados e após a 1ª sincronização.
+- Banco: `hs_re_nunca_some` (linha de reentrega só sai se estiver em s:reTirados; dia não pode ser apagado); `hs_rom_banco_guardar`
+  (cópia em hs_versoes antes de apagar do Banco de romaneios). "Era divergência" e "apagar o dia" agora gravam `reTirar`.
+- Migração `2026-11-26-004`: devolve os rom: apagados hoje a partir de hs_versoes.
+
+### v10.6.61 (26/11/2026) — aparelho se reconstrói pela nuvem
+- Caso real: divergências sumiram de um aparelho, mas a nuvem tinha as 86 (nenhuma apagada). `nuvReconstruir`: depois da 1ª
+  sincronização e a cada 5 min, lista na nuvem `dv:`/`re:`/`s:` não apagados; o que falta aqui é baixado (sem depender de `NUV.h`).
+  Pula divergência em `NUV.apagar` e dia de reentrega todo tirado (reTirados). Simulação: aparelho zerado volta inteiro, 2ª passada = 0.
+
+### v10.6.62 (26/11/2026) — fim do "salvando" em loop entre aparelhos atualizados
+- Provado no banco (hs_auditoria 07:28–08:07): aparelhos Tiago × Noli regravando s:nex 348×, s:cadMot 312×, nxh:/nxp: 150–310×,
+  s:gsSnap 198× — cabo de guerra por ORDEM (cada aparelho monta objeto/lista numa ordem; o Postgres reordena campos de jsonb).
+- `nuvHash` = hash de `hsCanon(v)` (campos em ordem); marcas antigas traduzidas na 1ª rodada só onde o aparelho estava igual.
+  `nuvLocal` canônico para nxh/nxp (lista por dia|rom|nf|num), listas seguras (pela `listaChave`), s:nex, s:gsSnap, tirados.
+- `gsFotoGravar` só grava se os números mudaram; `reLimparVelhas` desligada (apagava detectadas que o outro aparelho devolvia).
+
+### v10.6.63 (27/11/2026) — agendado na MESA fica na conta
+- Simulação "Agendamentos": `simEhMesa(rom)` (base/número/arquivo com MESA) — nota de cliente agendado no romaneio MESA não sai da
+  conta nem entra em "Tirados por Agendamentos" (MESA = agendados que saem naquele dia).
+
+### v10.6.64 (27/11/2026) — Checklist voltou às datas de fábrica
+- `ckS/ckTudo` recriavam `CK_SEED` (datas de outubro) quando `S.checklist` ainda não tinha carregado; a lista velha subia por cima.
+  Agora nunca recria. Banco (`2026-11-27-001`): `hs_ck_nunca_volta` — realização do motorista nunca volta para trás, motorista só
+  some se estiver em s:ckApagados, lista não pode ser apagada; recuperação pela data mais recente de cada motorista em hs_versoes.
+- Ícone da Conferência na barra usa `pctConf` (igual ao círculo).
+
+### v10.6.65 (27/11/2026) — cargo NexConf; Supervisor vira Líder; tela simples no tablet
+- `CARGOS` = conferente, nexconf, lider, admin. `cfAtivo` (tela de cartões) = conferente ou nexconf; `cfTravado` (só consulta:
+  `data-cfperm`, opMarcarMao/opDesbipar/opApagarLote recusam) = só conferente. NexConf dá baixa manual onde sempre foi.
+- `cargoDe`: S.cargos "supervisor" → lider. `CF_CEL` = largura ≤ 860 ou toque até 1400 (tablet deitado).
+- `mbChecarPC` só avisa "versão para computador" quando a página é mais larga que a própria tela (antes pegava tablet deitado).
+
+### v10.6.66 (27/11/2026) — nota "bipada" que conta em outro romaneio
+- `opRomLista`: nota fora de Faltando, sem bipe (`opBipsDe`), sem marcação (`gsAj`) e sem divergência, que está em OUTRO romaneio
+  de hoje (`opNotaK`), vai para o grupo "📎 Conta em outro romaneio" (com o romaneio) — antes ficava em Bipadas e o ✕ não tirava.
+  Caso real: GH FARMA NF 755017 no CAJ 0238056.
+
+### v10.6.67 (27/11/2026) — Via Minas: 07:30 virava 07:03
+- O campo de hora dispara `change` no meio da digitação (07 + 3 = 07:03 já é válido); o app gravava e redesenhava, perdendo o
+  último dígito. `vmPrevGravar` agora só no `focusout`/Enter; `renderViaMinas` espera enquanto o campo está em foco.
+
+### v10.6.68 (27/11/2026) — Feriados ocupam a tela
+- Computador: `#fer-dias` em linha (flex), cada dia com `flex-grow` = ceil(feriados/7) (`ferLargura`) e a lista em sub-colunas
+  (`columns:165px`). Celular sem mudança.
+
+### v10.6.69 (27/11/2026) — Painel = Conferência total; valor da nota em toda busca
+- `gsContar`: nota com divergência aberta de qualquer dia (ou resolvida+conferida, não desbipada) conta como conferida — mesma
+  regra do filtro de `opPendentes`; não entra no "em divergência" (só hoje). Antes: Painel 99% × Conferência 100%.
+- `valNota` cai para o valor do romaneio quando não há XML; `valCurto`. Valor no resultado único do Buscar, coluna no lote,
+  busca da Conferência total, janela do romaneio (`lin`) e busca do Resolver.
