@@ -1481,6 +1481,20 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(ro.az==='84002,84003,84001','romaneio A–Z ('+ro.az+')'); ok(ro.uf==='84002,84003,84001','romaneio UF: MG antes de SP ('+ro.uf+')');
     ok(ro.valor==='84003,84001,84002','romaneio por valor, maior primeiro ('+ro.valor+')'); ok(ro.volume==='84002,84003,84001'.split(',').sort((a,b)=>({84002:9,84003:5,84001:3})[b]-({84002:9,84003:5,84001:3})[a]).join(',')&&ro.nfundos===1,'Ctrl+V gira para Volume sem empilhar janelas ('+ro.volume+')');
     ok(ro.volta==='84002,84003,84001','Ctrl+V depois de Volume volta para A–Z ('+ro.volta+')'); }
+  { /* v10.6.71 · ✔ manual na janela do romaneio não vira "duplicada" por bipe de outro conferente no servidor */
+    const du=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); document.querySelectorAll('.fundo').forEach(f=>f.remove()); const R={};
+      const h=hojeISO(), arq='x '+h.split('-').reverse().join('-')+'.pdf', rs=S.romaneios, bs=OP.bipes, cliO=NV.cli, usO=NV.user, por=S.opPorVolume;
+      S.opPorVolume=true; S.opFaltas={}; S.divergencias=[]; S.romaneios=[{id:'du1',numero:'0236556',base:'CAJ',motorista:'R',arquivo:arq,rows:[{nf:'753399',ped:'746561',vol:'14',dest:'INSTITUTO',cid:'BEBEDOURO',uf:'SP',valor:'1.894,98'}]}];
+      OP.dia=h; OP.bipes=[]; renderTudo(); irPara('operacao');
+      const antigo={usuario:'Outro Usuario',vol:1,tot:14,tipo:'numero:camera',criado_em:new Date(Date.now()-3600000).toISOString(),local_id:'velho',status:'fora'};
+      NV.user={id:'u'}; NV.cli={from:()=>({select:()=>({eq:function(){ return this; },limit:async()=>({data:[antigo],error:null}),update:()=>({eq:async()=>({})}),})})};
+      try{ opRomLista('du1'); await w(100); document.querySelector('.fundo [data-rl-mk]').click(); await w(200); const ok1=document.querySelector('[data-a="ok"]'); if(ok1) ok1.click(); await w(800);
+        R.status=OP.bipes.map(b=>b.status).join(','); R.pend=opPendentes().length;
+        antigo.status='ok'; OP.bipes=[]; S.romaneios[0].rows[0].vol='14'; document.querySelectorAll('.fundo').forEach(f=>f.remove()); opLer(['753399'],'mão'); await w(600); R.manual=OP.bipes.map(b=>b.status).join(',');
+      } finally { document.querySelectorAll('.fundo').forEach(f=>f.remove()); NV.cli=cliO; NV.user=usO; S.romaneios=rs; OP.bipes=bs; S.opPorVolume=por; S.opFaltas={}; renderTudo(); }
+      return R; });
+    ok(!/dup/.test(du.status)&&du.pend===0,'✔ manual com bipe antigo "fora" de outro conferente ficou duplicada ('+du.status+', falta '+du.pend+')');
+    ok(!/dup/.test(du.manual),'baixa manual nunca pode virar duplicada ('+du.manual+')'); }
   { /* v10.6.29 · clientes fixos / agendamentos não somem pela sincronização */
     const ls=await p.evaluate(async()=>{ const R={}; const cliO=NV.cli, usO=NV.user, c0=S.clientesReq, t0=S.listaTirados, h0=NV&&NUV.h['s:clientesReq']; NV.user={id:'u'};
       const C=n=>({id:'c'+n,nome:'CLIENTE '+n,em:'2026-11-1'+n+'T00:00:00Z',fixo:true}); const nuvem=[C(1),C(2),C(3),C(4),C(5)];

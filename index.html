@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.70', HS_DATA='30/11/2026';
+const HS_VERSAO='10.6.71', HS_DATA='30/11/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -5106,11 +5106,12 @@ function opDupLinha(b){ const q=String(b.usuario||'').trim()||'alguém'; let h='
 /* rede: confere no banco se outro conferente já bipou esta caixa (cobre o atraso do tempo real) */
 async function opConferirOutro(b){ try{ if(!b||!opOnline()||!['ok','semnota'].includes(b.status)) return;
     if(/:outra\b/.test(b.tipo||'')) return; /* v10.6.22: etiqueta igual confirmada como outra caixa */
-    let q=NV.cli.from('hs_bipagens').select('usuario,vol,tot,tipo,criado_em,local_id').eq('dia',b.dia);
+    if(/:mão$/.test(b.tipo||'')) return; /* v10.6.71: baixa manual (✔ da lista do romaneio) é decisão de quem clicou — nunca vira duplicada */
+    let q=NV.cli.from('hs_bipagens').select('usuario,vol,tot,tipo,criado_em,local_id,status').eq('dia',b.dia);
     q=b.ped?q.eq('ped',b.ped):q.eq('nf',b.nf);
     const {data,error}=await q.limit(60); if(error||!data||!data.length) return;
     const v=Math.max(1,+b.vol||1), meu=new Date(b.criado_em).getTime();
-    const outro=data.find(x=>x.local_id!==b.local_id&&Math.max(1,+x.vol||1)===v&&!/:outra\b/.test(x.tipo||'')&&String(x.usuario||'')!==String(b.usuario||'')&&new Date(x.criado_em).getTime()<=meu);
+    const outro=data.find(x=>x.local_id!==b.local_id&&x.status!=='fora'&&x.status!=='dup'&&Math.max(1,+x.vol||1)===v&&!/:outra\b/.test(x.tipo||'')&&String(x.usuario||'')!==String(b.usuario||'')&&new Date(x.criado_em).getTime()<=meu);
     if(!outro) return;
     const atual=OP.bipes.find(z=>z.local_id===b.local_id); if(!atual||atual.status==='dup') return;
     atual.status='dup'; opLocalGravar(); opRender();
