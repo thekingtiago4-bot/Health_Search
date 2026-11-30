@@ -1463,6 +1463,25 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(/Bipadas \(1\)\|⏳ Faltando \(1\)/.test(rt.na_hora),'tempo real: a nota tinha que mudar de lado antes do servidor responder ('+rt.na_hora+')');
     ok(/Bipadas \(0\)/.test(rt.b_na_hora)&&/Bipadas \(1\)/.test(rt.b_depois),'tempo real: o bipe recusado pelo servidor tinha que voltar ('+rt.b_na_hora+' → '+rt.b_depois+')');
     ok(rt.chamadas===2,'tempo real: tinha que ser UMA chamada ao servidor por nota ('+rt.chamadas+')'); }
+  { /* v10.6.36 · janela do romaneio: ordem A–Z / UF / Valor / Volume (clique e Ctrl+V) nas duas colunas */
+    const ro=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); document.querySelectorAll('.fundo').forEach(f=>f.remove()); const R={};
+      const h=hojeISO(), arq='x '+h.split('-').reverse().join('-')+'.pdf', rs=S.romaneios, bs=OP.bipes, o0=LS.getItem('healthSearch.romOrd');
+      S.romaneios=[{id:'ro1',numero:'1',base:'CAJ',arquivo:arq,rows:[
+        {nf:'84001',ped:'94001',vol:'3',dest:'ZETA',cid:'BAURU',uf:'SP',valor:'1.000,00'},
+        {nf:'84002',ped:'94002',vol:'9',dest:'ALFA',cid:'BELO HORIZONTE',uf:'MG',valor:'500,00'},
+        {nf:'84003',ped:'94003',vol:'5',dest:'MIKE',cid:'ARARAQUARA',uf:'SP',valor:'9.000,00'}]}];
+      OP.dia=h; OP.bipes=[]; LS.setItem('healthSearch.romOrd','0'); renderTudo();
+      const ordem=()=>[...document.querySelectorAll('.fundo [data-rl-mk]')].map(b=>b.closest('div[style*="padding:6px 0"]').textContent.match(/NF (\d+)/)[1]).join(',');
+      try{ opRomLista('ro1'); await w(50); R.az=ordem();
+        document.querySelector('[data-rl-ord="1"]').click(); await w(50); R.uf=ordem();
+        document.querySelector('[data-rl-ord="2"]').click(); await w(50); R.valor=ordem();
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'v',ctrlKey:true,bubbles:true,cancelable:true})); await w(50); R.volume=ordem(); R.nfundos=document.querySelectorAll('.fundo').length;
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'v',ctrlKey:true,bubbles:true,cancelable:true})); await w(50); R.volta=ordem();
+      } finally { document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.romaneios=rs; OP.bipes=bs; if(o0==null) LS.removeItem('healthSearch.romOrd'); else LS.setItem('healthSearch.romOrd',o0); renderTudo(); }
+      return R; });
+    ok(ro.az==='84002,84003,84001','romaneio A–Z ('+ro.az+')'); ok(ro.uf==='84002,84003,84001','romaneio UF: MG antes de SP ('+ro.uf+')');
+    ok(ro.valor==='84003,84001,84002','romaneio por valor, maior primeiro ('+ro.valor+')'); ok(ro.volume==='84002,84003,84001'.split(',').sort((a,b)=>({84002:9,84003:5,84001:3})[b]-({84002:9,84003:5,84001:3})[a]).join(',')&&ro.nfundos===1,'Ctrl+V gira para Volume sem empilhar janelas ('+ro.volume+')');
+    ok(ro.volta==='84002,84003,84001','Ctrl+V depois de Volume volta para A–Z ('+ro.volta+')'); }
   { /* v10.6.29 · clientes fixos / agendamentos não somem pela sincronização */
     const ls=await p.evaluate(async()=>{ const R={}; const cliO=NV.cli, usO=NV.user, c0=S.clientesReq, t0=S.listaTirados, h0=NV&&NUV.h['s:clientesReq']; NV.user={id:'u'};
       const C=n=>({id:'c'+n,nome:'CLIENTE '+n,em:'2026-11-1'+n+'T00:00:00Z',fixo:true}); const nuvem=[C(1),C(2),C(3),C(4),C(5)];

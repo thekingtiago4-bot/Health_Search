@@ -4462,7 +4462,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.35', HS_DATA='19/11/2026';
+const HS_VERSAO='10.6.36', HS_DATA='30/11/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -9147,6 +9147,13 @@ async function opMarcarMao(x,modo,semDialogo){ const dv=modo==='dv'; const tot=M
     toast('⚠ NF '+cod+': '+chegou+' de '+tot+' — conferida e em divergência.'); }
   else { try{ opConfCompletar(b,tot,chegou); opConfMarcar(b,'ok',chegou); }catch(e){} toast('✔ NF '+cod+' marcada como conferida.'); }
   try{ opRender(); }catch(e){} return true; }
+/* v10.6.36 · ordem das listas da janela do romaneio: A–Z (destinatário) → UF → VALOR (maior primeiro) → VOLUME (maior primeiro) */
+const OPROMORD=[['A–Z'],['UF'],['Valor'],['Volume']];
+function opRomOrdem(){ let i=+(LS.getItem('healthSearch.romOrd')||0); if(!(i>=0&&i<OPROMORD.length)) i=0;
+  const az=(x,y)=>String(x.dest||'').localeCompare(String(y.dest||''),'pt-BR',{sensitivity:'base'});
+  const num=v=>parseFloat(String(v??'').replace(/[^\d,]/g,'').replace(',','.'))||0, vol=x=>volNum(x.vol)||0;
+  const cmp=[ az, (x,y)=>String(x.uf||'').localeCompare(String(y.uf||''),'pt-BR')||String(x.cid||'').localeCompare(String(y.cid||''),'pt-BR',{sensitivity:'base'})||az(x,y), (x,y)=>num(y.valor)-num(x.valor)||az(x,y), (x,y)=>vol(y)-vol(x)||az(x,y) ][i];
+  return {i,cmp}; }
 function opRomLista(id){ const r=(S.romaneios||[]).find(x=>x.id===id); if(!r) return; OP._semFiltro=true; let pend; try{ pend=opPendentes().filter(it=>it.r.id===id); }finally{ OP._semFiltro=false; }
   const falta=new Set(pend.map(it=>it.x)); const bs=OP.bipes.filter(b=>b.status!=='fora');
   const temDv=x=>{ try{ const d=dvAcha(opK(x.ped),opK(x.nf)); return d&&d.st!=='resolvida'?d:null; }catch(e){ return null; } };
@@ -9155,10 +9162,11 @@ function opRomLista(id){ const r=(S.romaneios||[]).find(x=>x.id===id); if(!r) re
   const rows=(r.rows||[]).filter(x=>(opK(x.ped)||opK(x.nf))&&volNum(x.vol)!==0);
   /* v10.6.27: nota tirada da conta (Simulação / Retiradas) não foi bipada — tem grupo próprio, sem ✕ */
   const foraX=rows.filter(x=>!falta.has(x)&&(()=>{ try{ return opForaFiltro(x); }catch(e){ return false; } })());
-  const feitasX=rows.filter(x=>!falta.has(x)&&!foraX.includes(x)); const feitas=feitasX.map((x,j)=>{ const quem=bs.filter(b=>(opK(x.nf)&&b.nf===opK(x.nf))||(opK(x.ped)&&b.ped===opK(x.ped))); return lin(x,`${fmtN(volNum(x.vol)||1)} vol. · ${esc([...new Set(quem.map(b=>(b.usuario||'').split(' ')[0]))].join(', '))}`,null,j); });
+  const feitasX=rows.filter(x=>!falta.has(x)&&!foraX.includes(x)); const _ord=opRomOrdem(); feitasX.sort(_ord.cmp); pend.sort((p,q)=>_ord.cmp(p.x,q.x)); const feitas=feitasX.map((x,j)=>{ const quem=bs.filter(b=>(opK(x.nf)&&b.nf===opK(x.nf))||(opK(x.ped)&&b.ped===opK(x.ped))); return lin(x,`${fmtN(volNum(x.vol)||1)} vol. · ${esc([...new Set(quem.map(b=>(b.usuario||'').split(' ')[0]))].join(', '))}`,null,j); });
   const falt=pend.map((it,i)=>lin(it.x,`${opPorVol()?fmtN(it.lidos)+' de '+fmtN(it.esp):fmtN(volNum(it.x.vol)||1)+' vol.'}${volNum(it.x.vol)>=10?' · <b style="color:#7950F2">alta</b>':''}`,i));
   const f=document.createElement('div'); f.className='fundo'; f.style.zIndex='1600';
   f.innerHTML=`<div class="modal" role="dialog" style="max-width:900px;width:calc(100% - 24px);max-height:88vh;display:flex;flex-direction:column"><h2 style="margin:0 0 4px">${esc(r.base||'')} · ${esc(r.numero||'')}</h2><p class="sub" style="margin:0 0 10px">${esc(r.motorista||'')} · ${fmtN(rows.length)} nota(s) · <span style="color:var(--ok)">marque o quadradinho para dar a nota como bipada</span></p>
+   <div class="rl-ord" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px"><span class="sub" style="margin:0">Ordem (Ctrl+V):</span>${OPROMORD.map((o,i)=>`<button type="button" class="btn mini" data-rl-ord="${i}" aria-pressed="${i===_ord.i}" style="${i===_ord.i?'background:var(--acento);color:#fff;border-color:var(--acento)':''}">${o[0]}</button>`).join('')}</div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;overflow:auto;flex:1;min-height:0"><div><h3 style="color:var(--ok);margin:0 0 6px;position:sticky;top:0;background:var(--papel,#0c2b31)">✔ Bipadas (${feitas.length})</h3>${feitas.join('')||'<p class="sub">Nenhuma ainda.</p>'}${foraX.length?`<h3 style="color:var(--mudo);margin:14px 0 2px">🚫 Fora da conta (${foraX.length})</h3><p class="sub" style="margin:0 0 6px">Tiradas da conta (Simulação ou Retiradas): não foram bipadas e não são cobradas hoje.</p>${foraX.map(x=>lin(x,`${fmtN(volNum(x.vol)||1)} vol.`)).join('')}`:''}</div>
    <div><h3 style="color:var(--amar);margin:0 0 6px;position:sticky;top:0;background:var(--papel,#0c2b31)">⏳ Faltando (${falt.length})</h3>${falt.join('')||'<p class="sub" style="color:var(--ok)">Nada faltando ✅</p>'}</div></div>
    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px"><button class="btn" data-a="f">Filtrar a Operação por este romaneio</button><button class="btn pri" data-a="x">Fechar</button></div></div>`;
@@ -9175,6 +9183,11 @@ function opRomLista(id){ const r=(S.romaneios||[]).find(x=>x.id===id); if(!r) re
     /* v10.6.28: redesenha assim que sai da tela local — não espera a internet */
     let atual=f; const redesenha=()=>{ if(atual&&atual.isConnected) atual.remove(); opRomLista(id); const fs=document.querySelectorAll('.fundo'); atual=fs[fs.length-1]; const novo=atual&&atual.querySelector('.modal div[style*="grid-template-columns"]'); if(novo) novo.scrollTop=rolagem; };
     const fez=await opDesbipar(x,redesenha); if(!fez&&f.isConnected) c.disabled=false; },true);
+  /* v10.6.36: A–Z / UF / VALOR / VOLUME, no clique ou no Ctrl+V (fora de campo de texto); as duas colunas seguem a mesma ordem */
+  const trocaOrd=i=>{ const rol=(f.querySelector('.modal div[style*="grid-template-columns"]')||{}).scrollTop||0; try{ LS.setItem('healthSearch.romOrd',String(i)); }catch(e){} f.remove(); opRomLista(id); const fs=document.querySelectorAll('.fundo'); const n=fs[fs.length-1]; const g=n&&n.querySelector('.modal div[style*="grid-template-columns"]'); if(g) g.scrollTop=rol; };
+  f.addEventListener('click',e=>{ const c=e.target.closest('[data-rl-ord]'); if(c){ e.preventDefault(); trocaOrd(+c.dataset.rlOrd); } },true);
+  const tecla=e=>{ if(!f.isConnected){ document.removeEventListener('keydown',tecla,true); return; } if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==='v'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&f===[...document.querySelectorAll('.fundo')].pop()){ e.preventDefault(); e.stopPropagation(); document.removeEventListener('keydown',tecla,true); trocaOrd((_ord.i+1)%OPROMORD.length); } };
+  document.addEventListener('keydown',tecla,true);
   f.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(e.target===f||(b&&b.dataset.a==='x')){ f.remove(); return; } if(b&&b.dataset.a==='f'){ f.remove(); OP.romFiltro=id; opRender(); } });
   document.body.appendChild(f); }
 
