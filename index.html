@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.79', HS_DATA='01/12/2026';
+const HS_VERSAO='10.6.80', HS_DATA='01/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -13496,6 +13496,130 @@ html.rail-ic #t-divergencias #dv-bip:focus{border-color:var(--acento)!important;
  .dvn-q{width:150px}
 }
 @media (pointer:coarse){ .dvn-ac .btn{padding:8px 12px} .dvn-chip{padding:9px 16px} }`; document.head.appendChild(st); })();
+
+/* ================= v10.6.80 · Relatório de desempenho da conferência (padrão Health Log) =================
+   Pedido do Tiago (01/12/2026): relatório só das conferências totais dos dias, por período, mostrando o desempenho:
+   gráficos da % de conferência, % de divergências e reentregas, tendência (melhorou/piorou) e comparação com o
+   período anterior. Fonte: a foto diária do Painel de Gestão (S.gsSnap — fica para sempre no banco), as divergências
+   (S.divergencias) e as reentregas (re:<dia>). Mesmo cabeçalho, cores e rodapé do Relatório de Divergências. */
+function dsDias(de,ate){ const G=S.gsSnap||{}; const D=(RE.ler().dias)||{}; const out=[];
+  const conta=dia=>{ const g=G[dia]; if(!g||!(+g.tn)) return null;
+    const re=(D[dia]||[]).filter(l=>l&&(l.nf||l.cli)).length;
+    const dvAb=dvSo().filter(d=>String(d.d||'').slice(0,10)===dia).length;
+    const tn=+g.tn||0, fn=+g.fn||0, dn=+g.dn||0;
+    const pct=g.pct!=null?+g.pct:(tn?100*(tn-fn)/tn:0);
+    return {dia,tn,fn,conf:tn-fn,dn,dvAb,tv:+g.tv||0,roms:+g.roms||0,bipes:+g.bipes||0,pct,pctDv:tn?100*dn/tn:0,re,pctRe:tn?100*re/tn:0}; };
+  for(const dia of Object.keys(G).sort()) if(/^\d{4}-\d{2}-\d{2}$/.test(dia)&&dia>=de&&dia<=ate){ const x=conta(dia); if(x) out.push(x); }
+  return out; }
+function dsResumo(L){ const s=(k)=>L.reduce((a,x)=>a+(x[k]||0),0); const tn=s('tn'), conf=s('conf'), dn=s('dn'), re=s('re');
+  return {dias:L.length,tn,conf,dn,re,tv:s('tv'),roms:s('roms'),bipes:s('bipes'),dvAb:s('dvAb'),
+    pct:tn?100*conf/tn:0,pctDv:tn?100*dn/tn:0,pctRe:tn?100*re/tn:0,d100:L.filter(x=>x.pct>=99.95).length,
+    media:L.length?L.reduce((a,x)=>a+x.pct,0)/L.length:0}; }
+/* tendência: reta dos mínimos quadrados — quanto a % sobe/desce por dia */
+function dsTend(L,k){ const n=L.length; if(n<3) return null; let sx=0,sy=0,sxy=0,sxx=0; L.forEach((x,i)=>{ sx+=i; sy+=x[k]; sxy+=i*x[k]; sxx+=i*i; });
+  const b=(n*sxy-sx*sy)/((n*sxx-sx*sx)||1), a=(sy-b*sx)/n; return {a,b}; }
+const dsP=v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const dsD=d=>String(d).slice(8,10)+'/'+String(d).slice(5,7);
+/* gráfico de linha (uma série) — SVG puro, imprime certinho; passar o mouse mostra o valor */
+function dsLinha(L,k,{cor='#0C3A40',min=null,max=100,fmt=dsP,tend=true}={}){ const W=1000,H=230,pl=46,pr=14,pt=14,pb=30; if(!L.length) return '<p class="nada">Sem dias no período.</p>';
+  const vs=L.map(x=>x[k]); let lo=min!=null?min:Math.max(0,Math.floor((Math.min(...vs)-5)/10)*10), hi=max!=null?max:Math.ceil(Math.max(...vs)/10)*10||10; if(hi<=lo) hi=lo+10;
+  const X=i=>pl+(L.length===1?(W-pl-pr)/2:i*(W-pl-pr)/(L.length-1)), Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+  let g=''; for(let i=0;i<=4;i++){ const v=lo+(hi-lo)*i/4; g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E8EC"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#6C757D">${Math.round(v)}%</text>`; }
+  const passo=Math.max(1,Math.ceil(L.length/14)); let xl=''; L.forEach((x,i)=>{ if(i%passo===0||i===L.length-1) xl+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#6C757D">${dsD(x.dia)}</text>`; });
+  const pts=L.map((x,i)=>`${X(i).toFixed(1)},${Y(x[k]).toFixed(1)}`).join(' ');
+  let tl=''; const t=tend&&dsTend(L,k); if(t){ const y0=t.a, y1=t.a+t.b*(L.length-1); tl=`<line x1="${X(0)}" y1="${Y(Math.max(lo,Math.min(hi,y0)))}" x2="${X(L.length-1)}" y2="${Y(Math.max(lo,Math.min(hi,y1)))}" stroke="#868E96" stroke-width="1.5" stroke-dasharray="6 5"/>`; }
+  const dots=L.map((x,i)=>`<g><circle cx="${X(i)}" cy="${Y(x[k])}" r="4.5" fill="${cor}" stroke="#fff" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(x[k])}" r="12" fill="transparent"><title>${fmtData(x.dia)}: ${fmt(x[k])}</title></circle></g>`).join('');
+  const ult=L[L.length-1]; const lab=`<text x="${Math.min(X(L.length-1),W-pr-4)}" y="${Y(ult[k])-10}" text-anchor="end" font-size="12" font-weight="700" fill="#212529">${fmt(ult[k])}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="gráfico">${g}${xl}${tl}<polyline points="${pts}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/>${dots}${lab}</svg>`; }
+/* gráfico de barras (uma série) */
+function dsBarras(L,k,{cor='#2C9C92',fmt=v=>fmtN(v)}={}){ const W=500,H=190,pl=46,pr=14,pt=16,pb=30; if(!L.length) return '<p class="nada">Sem dias no período.</p>';
+  const mx=Math.max(1e-9,...L.map(x=>x[k])); const hi=mx<=1?Math.ceil(mx*10)/10||1:mx<=10?Math.ceil(mx):Math.ceil(mx/5)*5; const Y=v=>pt+(H-pt-pb)*(1-v/hi);
+  const bw=(W-pl-pr)/L.length, w=Math.max(3,Math.min(34,bw-2));
+  let g=''; for(let i=0;i<=4;i++){ const v=hi*i/4; g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E8EC"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#6C757D">${fmt(v)}</text>`; }
+  const passo=Math.max(1,Math.ceil(L.length/7)); let xl='';
+  const bars=L.map((x,i)=>{ const cx=pl+bw*i+bw/2, y=Y(x[k]), h=Math.max(0,H-pb-y); if(i%passo===0||i===L.length-1) xl+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11" fill="#6C757D">${dsD(x.dia)}</text>`;
+    const r=Math.min(4,w/2,h); const path=h<=0?'':`M${cx-w/2},${H-pb} V${y+r} Q${cx-w/2},${y} ${cx-w/2+r},${y} H${cx+w/2-r} Q${cx+w/2},${y} ${cx+w/2},${y+r} V${H-pb} Z`;
+    return `<g>${path?`<path d="${path}" fill="${cor}"/>`:''}<rect x="${cx-bw/2}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent"><title>${fmtData(x.dia)}: ${fmt(x[k])}</title></rect></g>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="gráfico">${g}${xl}<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="#ADB5BD"/>${bars}</svg>`; }
+function dsSeta(atual,ant,melhorSobe,fmt){ if(ant==null||!isFinite(ant)) return '<span class="dl">sem período anterior</span>'; const dif=atual-ant; if(Math.abs(dif)<0.05) return '<span class="dl">= igual ao período anterior</span>';
+  const bom=melhorSobe?dif>0:dif<0; return `<span class="dl ${bom?'bom':'ruim'}">${dif>0?'▲':'▼'} ${fmt(Math.abs(dif)).replace('%',' p.p.')} vs. anterior (${fmt(ant)})</span>`; }
+function dsHTML(de,ate,tit){ const L=dsDias(de,ate), R=dsResumo(L);
+  const nd=Math.round((new Date(ate+'T12:00')-new Date(de+'T12:00'))/864e5)+1; const a2=new Date(de+'T12:00'); a2.setDate(a2.getDate()-1); const d2=new Date(a2); d2.setDate(d2.getDate()-nd+1);
+  const LA=dsDias(d2.toISOString().slice(0,10),a2.toISOString().slice(0,10)), RA=LA.length?dsResumo(LA):null;
+  const t=dsTend(L,'pct'); const tendTxt=!t?'Poucos dias para medir a tendência.':Math.abs(t.b)<0.05?'Conferência estável no período.':(t.b>0?`Conferência <b>subindo</b> em média ${dsP(t.b)} por dia de operação.`:`Conferência <b>caindo</b> em média ${dsP(-t.b)} por dia de operação.`).replace('% por',' p.p. por');
+  const tdv=dsTend(L,'pctDv'); const tdvTxt=!tdv?'':Math.abs(tdv.b)<0.02?'Divergências estáveis.':tdv.b<0?'Divergências <b>diminuindo</b> ao longo do período.':'Divergências <b>aumentando</b> ao longo do período.';
+  const eu=(NV.perfil&&NV.perfil.nome)||''; let logo=''; try{ logo=HS_LOGO_ANIM; }catch(e){}
+  const melhor=L.length?L.reduce((a,x)=>x.pct>a.pct?x:a):null, pior=L.length?L.reduce((a,x)=>x.pct<a.pct?x:a):null;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Desempenho da Conferência ${de} a ${ate}</title>
+<style>@page{size:A4 landscape;margin:10mm 10mm 12mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10pt/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#212529;margin:0;background:#fff}
+header{display:flex;align-items:center;gap:14px;padding:0 0 10px;border-bottom:3px solid #0C3A40;margin-bottom:12px}
+header svg{width:52px;height:52px;flex:none}header .t{flex:1}header h1{margin:0;font-size:20pt;color:#0C3A40;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:#6C757D;font-size:9.5pt}header .q{text-align:right;color:#6C757D;font-size:9pt;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.kpi{border:1px solid #D0D7DE;border-radius:8px;padding:8px 10px;background:#F8FAFB;border-top:4px solid #0C3A40}
+.kpi b{display:block;font-size:19pt;line-height:1.1;color:#0C3A40}.kpi span{font-size:8.3pt;color:#495057;text-transform:uppercase;letter-spacing:.03em;display:block}
+.kpi .dl{display:block;font-size:8pt;color:#6C757D;margin-top:3px;text-transform:none;letter-spacing:0}.kpi .dl.bom{color:#087F5B;font-weight:700}.kpi .dl.ruim{color:#C92A2A;font-weight:700}
+.cx{border:1px solid #D0D7DE;border-radius:8px;padding:8px 12px 4px;margin-bottom:12px;break-inside:avoid}
+.cx h3{margin:0 0 2px;font-size:10pt;color:#0C3A40;text-transform:uppercase;letter-spacing:.03em}.cx p{margin:0 0 4px;color:#495057;font-size:9pt}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nota{background:#F1F7F6;border-left:4px solid #2C9C92;padding:8px 12px;border-radius:6px;margin-bottom:12px;font-size:9.5pt}
+.nada{color:#868E96;margin:8px 0}
+h2{font-size:12pt;color:#0C3A40;margin:4px 0 6px}
+table.dv{width:100%;border-collapse:collapse;font-size:8.3pt}table.dv thead{display:table-header-group}
+table.dv th{background:#0C3A40;color:#fff;text-align:right;padding:5px 6px;font-weight:600;font-size:7.8pt;text-transform:uppercase;letter-spacing:.02em}table.dv th:first-child{text-align:left}
+table.dv td{border-bottom:1px solid #E3E8EC;padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums}table.dv td:first-child{text-align:left;font-weight:700}
+table.dv tbody tr:nth-child(even) td{background:#F6F8FA}table.dv tr{break-inside:avoid}table.dv tfoot td{font-weight:800;border-top:2px solid #0C3A40}
+.pb{display:inline-block;width:60px;height:7px;border-radius:4px;background:#E3E8EC;vertical-align:middle;margin-right:6px;overflow:hidden}.pb i{display:block;height:100%;background:#0C3A40}
+footer{margin-top:12px;color:#6C757D;font-size:8.5pt;border-top:1px solid #D0D7DE;padding-top:6px;display:flex;justify-content:space-between}
+@media screen{body{max-width:1120px;margin:16px auto;padding:0 12px}}</style></head><body>
+<header>${logo}<div class="t"><h1>Desempenho da Conferência</h1><p>Health Log · Grupo VIVEO — conferência de cargas</p></div>
+<div class="q"><b>Período:</b> ${esc(tit)} (${fmtData(de)} a ${fmtData(ate)})<br>${fmtN(R.dias)} dia(s) de operação<br>Gerado em ${new Date().toLocaleString('pt-BR')}${eu?'<br>por '+esc(eu):''}</div></header>
+${L.length?`<div class="kpis">
+<div class="kpi"><b>${dsP(R.pct)}</b><span>Conferência total</span>${dsSeta(R.pct,RA&&RA.pct,true,dsP)}</div>
+<div class="kpi"><b>${fmtN(R.conf)}</b><span>de ${fmtN(R.tn)} notas conferidas</span><span class="dl">${fmtN(R.tv)} volumes · ${fmtN(R.roms)} romaneios</span></div>
+<div class="kpi"><b>${fmtN(R.d100)}</b><span>dia(s) em 100%</span><span class="dl">de ${fmtN(R.dias)} dia(s) · média diária ${dsP(R.media)}</span></div>
+<div class="kpi" style="border-top-color:#D9480F"><b style="color:#D9480F">${dsP(R.pctDv)}</b><span>Notas com divergência</span>${dsSeta(R.pctDv,RA&&RA.pctDv,false,dsP)}</div>
+<div class="kpi" style="border-top-color:#4C6EF5"><b style="color:#4C6EF5">${dsP(R.pctRe)}</b><span>Reentregas sobre as notas</span>${dsSeta(R.pctRe,RA&&RA.pctRe,false,dsP)}</div>
+<div class="kpi"><b>${fmtN(R.bipes)}</b><span>bipes no período</span><span class="dl">${fmtN(R.dn)} nota(s) com divergência · ${fmtN(R.re)} reentrega(s)</span></div></div>
+<div class="nota">${tendTxt} ${tdvTxt}${melhor&&pior&&melhor!==pior?` Melhor dia: <b>${fmtData(melhor.dia)}</b> (${dsP(melhor.pct)}). Dia mais baixo: <b>${fmtData(pior.dia)}</b> (${dsP(pior.pct)}).`:''}</div>
+<div class="cx"><h3>% de conferência por dia</h3><p>Linha cheia: conferência do dia. Tracejada: tendência do período.</p>${dsLinha(L,'pct',{cor:'#0C3A40'})}</div>
+<div class="g2"><div class="cx"><h3>% de notas com divergência</h3><p>Quanto menor, melhor.</p>${dsBarras(L,'pctDv',{cor:'#D9480F',fmt:dsP})}</div>
+<div class="cx"><h3>Reentregas por dia</h3><p>Linhas de reentrega registradas no dia.</p>${dsBarras(L,'re',{cor:'#4C6EF5'})}</div></div>
+<h2>Conferência total por dia</h2>
+<table class="dv"><thead><tr><th>Dia</th><th>Romaneios</th><th>Notas</th><th>Volumes</th><th>Conferidas</th><th>Faltando</th><th>% conferência</th><th>Divergências</th><th>% div.</th><th>Reentregas</th><th>% reent.</th></tr></thead><tbody>
+${L.slice().reverse().map(x=>`<tr><td>${fmtData(x.dia)}</td><td>${fmtN(x.roms)}</td><td>${fmtN(x.tn)}</td><td>${fmtN(x.tv)}</td><td>${fmtN(x.conf)}</td><td>${fmtN(x.fn)}</td><td><span class="pb"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></span>${dsP(x.pct)}</td><td>${fmtN(x.dn)}</td><td>${dsP(x.pctDv)}</td><td>${fmtN(x.re)}</td><td>${dsP(x.pctRe)}</td></tr>`).join('')}
+</tbody><tfoot><tr><td>Total</td><td>${fmtN(R.roms)}</td><td>${fmtN(R.tn)}</td><td>${fmtN(R.tv)}</td><td>${fmtN(R.conf)}</td><td>${fmtN(R.tn-R.conf)}</td><td>${dsP(R.pct)}</td><td>${fmtN(R.dn)}</td><td>${dsP(R.pctDv)}</td><td>${fmtN(R.re)}</td><td>${dsP(R.pctRe)}</td></tr></tfoot></table>`
+:'<div class="nada" style="padding:30px;text-align:center;border:1px dashed #ced4da;border-radius:8px">Nenhum dia de operação com foto do Painel de Gestão nesse período.</div>'}
+<footer><span>© 2026 Health Log · Grupo VIVEO — uso interno</span><span>Health Search</span></footer>
+</body></html>`; }
+function dsCSV(de,ate){ const L=dsDias(de,ate); const n=v=>String(Math.round(v*10)/10).replace('.',',');
+  const linhas=[['Dia','Romaneios','Notas','Volumes','Conferidas','Faltando','% conferência','Divergências','% divergência','Reentregas','% reentregas','Bipes']];
+  for(const x of L) linhas.push([fmtData(x.dia),x.roms,x.tn,x.tv,x.conf,x.fn,n(x.pct),x.dn,n(x.pctDv),x.re,n(x.pctRe),x.bipes]);
+  const csv='﻿'+linhas.map(l=>l.join(';')).join('\r\n'); baixar(new Blob([csv],{type:'text/csv;charset=utf-8'}),`Desempenho_Conferencia_${de}_a_${ate}.csv`); }
+function dsJanela(){ if(document.getElementById('ds-j')) return; const h=hojeISO(), m=h.slice(0,7);
+  const mesAnt=dvnMesDe(h,-1); const fimMes=mm=>{ const t=new Date(mm+'-15T12:00'); t.setMonth(t.getMonth()+1); t.setDate(0); return t.toISOString().slice(0,10); };
+  const menos=n=>{ const t=new Date(h+'T12:00'); t.setDate(t.getDate()-n+1); return t.toISOString().slice(0,10); };
+  const OP2={mes:['Este mês',m+'-01',h],mesant:['Mês passado',mesAnt+'-01',fimMes(mesAnt)],d30:['Últimos 30 dias',menos(30),h],d90:['Últimos 90 dias',menos(90),h],ano:['Este ano',h.slice(0,4)+'-01-01',h]};
+  const f=document.createElement('div'); f.className='fundo'; f.id='ds-j'; f.style.zIndex='1700';
+  f.innerHTML=`<div class="modal" role="dialog" aria-modal="true" style="max-width:480px"><h2 style="margin-top:0">📈 Desempenho da conferência</h2>
+    <p class="sub" style="margin:0 0 10px">Conferência total de cada dia, divergências e reentregas, com gráficos de evolução e comparação com o período anterior.</p>
+    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Período<select id="ds-p" style="padding:9px;border:1.5px solid var(--linha);border-radius:8px;background:var(--sup);color:inherit">${Object.entries(OP2).map(([k,o])=>`<option value="${k}">${o[0]}</option>`).join('')}<option value="x">Escolher datas…</option></select></label>
+    <div id="ds-x" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><label>De<input type="date" id="ds-de" value="${m}-01" style="width:100%;padding:8px;border:1.5px solid var(--linha);border-radius:8px;background:var(--sup);color:inherit"></label><label>Até<input type="date" id="ds-ate" value="${h}" style="width:100%;padding:8px;border:1.5px solid var(--linha);border-radius:8px;background:var(--sup);color:inherit"></label></div>
+    <p class="sub" id="ds-n" style="margin:10px 0 0"></p>
+    <div class="botoes"><button class="btn" type="button" data-ds="x">Fechar</button><button class="btn" type="button" data-ds="csv">⬇ Excel</button><button class="btn pri" type="button" data-ds="pdf">📄 Gerar relatório (PDF)</button></div></div>`;
+  document.body.appendChild(f); const sel=f.querySelector('#ds-p');
+  const per=()=>{ const k=sel.value; if(k==='x'){ const de=f.querySelector('#ds-de').value, ate=f.querySelector('#ds-ate').value; return [de<=ate?de:ate,de<=ate?ate:de,`${fmtData(de)} a ${fmtData(ate)}`]; } const o=OP2[k]; return [o[1],o[2],o[0]]; };
+  const conta=()=>{ f.querySelector('#ds-x').hidden=sel.value!=='x'; f.querySelector('#ds-x').style.display=sel.value==='x'?'grid':'none'; const [de,ate]=per(); const n=dsDias(de,ate).length; f.querySelector('#ds-n').textContent=n?`${n} dia(s) de operação com dados nesse período.`:'Nenhum dia de operação com dados nesse período.'; };
+  conta(); f.addEventListener('change',conta);
+  f.addEventListener('click',e=>{ const b=e.target.closest('[data-ds]'); if(!b) return; const a=b.dataset.ds; if(a==='x'){ f.remove(); return; } const [de,ate,tit]=per();
+    if(a==='csv'){ dsCSV(de,ate); return; }
+    const w=window.open('','_blank'); if(!w){ toast('Libere as janelas (pop-up) para gerar o PDF.'); return; } w.document.write(dsHTML(de,ate,tit)); w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch(x){} },600); }); }
+/* entra na aba Relatórios como o primeiro relatório; o "Conferência · relatório diário" antigo passa a abrir este */
+try{ for(let i=REL.length-1;i>=0;i--) if(REL[i][3]==='__conf__') REL.splice(i,1); REL.unshift(['📈 Desempenho da conferência · por período','','','__ds__']); }catch(e){}
+document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('[data-rel]'); if(!c) return; const r=REL[+c.dataset.rel]; if(r&&r[3]==='__ds__'){ e.stopImmediatePropagation(); dsJanela(); } },true);
+try{ if(document.getElementById('rel-lista')) relTela(); }catch(e){}
 </script>
 
 </body>

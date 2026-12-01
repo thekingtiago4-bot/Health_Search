@@ -1770,5 +1770,10 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(','); }
       finally{ S.divergencias=JSON.parse(d0); Object.assign(DVN,JSON.parse(g0)); window.opAdmin=adm; document.querySelectorAll('.fundo').forEach(f=>f.remove()); irPara('operacao'); } });
     ok(dn==='true,true,true,true','divergências nova tela: "02 de 07", filtro do mês, edição em lista no histórico, Baixa resolve ('+dn+')'); }
+  { const ds=await p.evaluate(()=>{ const g0=S.gsSnap; try{ S.gsSnap={'2026-11-02':{tn:100,fn:10,pct:90,dn:4,tv:500,roms:5},'2026-11-03':{tn:100,fn:0,pct:100,dn:2,tv:500,roms:5},'2026-10-30':{tn:50,fn:0,pct:100,dn:1}};
+        const L=dsDias('2026-11-01','2026-11-30'); const R=dsResumo(L); const h=dsHTML('2026-11-01','2026-11-30','Teste');
+        return [L.length,Math.round(R.pct*10)/10,R.pctDv,/Desempenho da Conferência/.test(h)&&/Health Log/.test(h)&&/<svg/.test(h),REL[0][3]].join(','); }
+      finally{ S.gsSnap=g0; } });
+    ok(ds==='2,95,3,true,__ds__','relatório de desempenho: dias do período, % total e % divergência, gráficos, primeiro da aba Relatórios ('+ds+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

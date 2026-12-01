@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 01/12/2026 10:16 · versão 10.6.79
+Gerado em 01/12/2026 10:22 · versão 10.6.80
 
 
 ## a1
@@ -283,6 +283,17 @@ Gerado em 01/12/2026 10:16 · versão 10.6.79
 - `diaMais` — linha 3143
 - `difDias` — linha 3144
 - `digitos` — linha 1584
+
+## ds
+- `dsBarras` — linha 13535
+- `dsCSV` — linha 13597
+- `dsDias` — linha 13505
+- `dsHTML` — linha 13546
+- `dsJanela` — linha 13601
+- `dsLinha` — linha 13524
+- `dsResumo` — linha 13514
+- `dsSeta` — linha 13544
+- `dsTend` — linha 13519
 
 ## du
 - `duBaixa` — linha 10095

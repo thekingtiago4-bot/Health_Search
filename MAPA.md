@@ -970,6 +970,15 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.80 (01/12/2026) — Relatório de desempenho da conferência
+- `dsDias(de,ate)` monta um registro por dia a partir de `S.gsSnap` (tn, fn, pct, dn, tv, roms, bipes) +
+  reentregas do dia (`RE.ler().dias`). `dsResumo` soma o período, `dsTend` calcula a tendência (mínimos quadrados).
+- `dsHTML`: relatório no padrão Health Log (mesmo cabeçalho, cores e rodapé de `dvrHTML`), com 6 números e
+  comparação com o período anterior do mesmo tamanho (`dsSeta`), texto de tendência, gráficos em SVG (`dsLinha` para
+  a % de conferência com a reta de tendência; `dsBarras` para a % de divergência e as reentregas) e tabela por dia.
+- `dsJanela`: escolhe o período (este mês, mês passado, 30/90 dias, este ano, datas) e gera PDF ou Excel (`dsCSV`).
+  Entra como o primeiro item da aba Relatórios e substitui o antigo "Conferência · relatório diário" (`confRelTela`).
+
 ### v10.6.79 (01/12/2026) — Divergências com cara nova
 - Bloco `DVN` (só com `html.rail-ic`; celular igual): `dvnMontar` desenha `#dvn` (4 números, chips Abertas/Apareceram/
   Resolvidas/Todas, período `dvnPeriodo` — tudo/este mês/mês passado/escolher mês/de-até, filtro, Excel) e esconde
