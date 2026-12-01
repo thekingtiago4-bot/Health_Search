@@ -970,6 +970,17 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.79 (01/12/2026) — Divergências com cara nova
+- Bloco `DVN` (só com `html.rail-ic`; celular igual): `dvnMontar` desenha `#dvn` (4 números, chips Abertas/Apareceram/
+  Resolvidas/Todas, período `dvnPeriodo` — tudo/este mês/mês passado/escolher mês/de-até, filtro, Excel) e esconde
+  `#dv-cards`, `.barra` e `#dv-lista` (ficam no DOM: `dvnAcao` clica nos botões antigos `data-dv`).
+- Obs. com `dvnQtdTxt` ("Faltam 02 de 07"; total por `dvnTot`: d.tot → romaneio → Banco). Valor por `dvnValor`.
+- Baixa = `dvnBaixa` → `dvBaixaPeloBipe` (pergunta quantas chegaram, X de N). `dvEscolha` no computador vira o aviso
+  `#dvn-match` na própria tela (Enter = Dar baixa). O wrapper novo de `dvBipar` manda a baixa para `dvnBaixa`.
+- Admin: "Editar em lista" (`dvnEditar`): cada campo grava na hora, entra no histórico ("Corrigida na lista…"),
+  `dvnHist` mostra o histórico. Menu ⋯ (`dvnMenu`): editar no formulário, resolver com observação, reabrir, apagar.
+- Preferência do filtro em `localStorage['healthSearch.dvn']`.
+
 ### v10.6.78 (01/12/2026) — Dados para sempre
 - Migração `2026-12-01-003-dados-para-sempre.sql`:
   - `hs_sync_diario` (AFTER UPDATE): o valor de ANTES vai para `hs_versoes` tipo `diario`. Se tirou item (`hs_perdeu`),

@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 01/12/2026 08:35 · versão 10.6.78
+Gerado em 01/12/2026 10:16 · versão 10.6.79
 
 
 ## a1
@@ -333,6 +333,22 @@ Gerado em 01/12/2026 08:35 · versão 10.6.78
 - `dvavDaNota` — linha 10213
 - `dvavFoto` — linha 10247
 - `dvavVoltar` — linha 10248
+- `dvnAcao` — linha 13398
+- `dvnBaixa` — linha 13399
+- `dvnDia` — linha 13339
+- `dvnEditar` — linha 13410
+- `dvnGuardar` — linha 13331
+- `dvnHist` — linha 13400
+- `dvnLista` — linha 13350
+- `dvnMenu` — linha 13403
+- `dvnMesDe` — linha 13332
+- `dvnMontar` — linha 13355
+- `dvnNoPeriodo` — linha 13340
+- `dvnPeriodo` — linha 13333
+- `dvnQtdTxt` — linha 13347
+- `dvnTipo` — linha 13349
+- `dvnTot` — linha 13342
+- `dvnValor` — linha 13344
 - `dvrConta` — linha 12009
 - `dvrDias` — linha 11991
 - `dvrHTML` — linha 12094

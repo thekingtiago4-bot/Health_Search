@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.78', HS_DATA='01/12/2026';
+const HS_VERSAO='10.6.79', HS_DATA='01/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -13320,6 +13320,182 @@ function dvEscolha(d){ return new Promise(res=>{ const f=document.createElement(
 function hsTxtK(t){ return rpNz(t).replace(/\s+/g,' '); }
 function hsMotTirar(campo,lista){ const T=S.listaTirados=S.listaTirados||{}; const t=T[campo]=T[campo]||{}; const ag=new Date().toISOString(); for(const m of (lista||[])) if(m) t[hsTxtK(m)]=ag; }
 function hsMotVolta(campo,lista){ const T=S.listaTirados=S.listaTirados||{}; const t=T[campo]=T[campo]||{}; const ag='volta:'+new Date().toISOString(); for(const m of (lista||[])){ const k=hsTxtK(m); if(m&&t[k]&&!String(t[k]).startsWith('volta:')) t[k]=ag; } }
+
+/* ================= v10.6.79 · Divergências com cara nova (computador e tablet), período e edição em lista =================
+   Pedido do Tiago (01/12/2026): tabela limpa como Romaneios/Conferência total; "02 de 07" na observação; achar a nota
+   pela busca e dar baixa ali mesmo (também quando ela está no romaneio do dia); abrir por mês, período ou todas;
+   o administrador corrige qualquer campo direto na lista (fica no histórico da divergência e vale para todo o app).
+   Só aparece com a barra de ícones (html.rail-ic); no celular continua a tela de antes. */
+const DVN={f:'abertas',per:'tudo',mes:'',de:'',ate:'',q:'',edit:false};
+try{ const g=JSON.parse(localStorage.getItem('healthSearch.dvn')||'{}'); for(const k of ['f','per','mes','de','ate']) if(g[k]!=null) DVN[k]=g[k]; }catch(e){}
+function dvnGuardar(){ try{ localStorage.setItem('healthSearch.dvn',JSON.stringify({f:DVN.f,per:DVN.per,mes:DVN.mes,de:DVN.de,ate:DVN.ate})); }catch(e){} }
+function dvnMesDe(iso,delta){ const t=new Date(iso.slice(0,7)+'-15T12:00:00'); t.setMonth(t.getMonth()+delta); return t.toISOString().slice(0,7); }
+function dvnPeriodo(){ const h=hojeISO();
+  if(DVN.per==='mes') return [h.slice(0,7)+'-01',h.slice(0,7)+'-31'];
+  if(DVN.per==='mesant'){ const m=dvnMesDe(h,-1); return [m+'-01',m+'-31']; }
+  if(DVN.per==='escolher'&&DVN.mes) return [DVN.mes+'-01',DVN.mes+'-31'];
+  if(DVN.per==='intervalo'&&(DVN.de||DVN.ate)) return [DVN.de||'0000-00-00',DVN.ate||'9999-99-99'];
+  return null; }
+function dvnDia(d){ return String((d.st==='resolvida'&&d.res&&d.res.d)||d.d||'').slice(0,10); }
+function dvnNoPeriodo(d,P){ if(!P) return true; const a=String(d.d||'').slice(0,10), r=String((d.res&&d.res.d)||'').slice(0,10);
+  return (a>=P[0]&&a<=P[1])||(r&&r>=P[0]&&r<=P[1]); }
+function dvnTot(d){ if(+d.tot) return +d.tot; try{ const h=todasLinhas().find(({row})=>(d.nf&&opK(row.nf)===opK(d.nf))||(d.ped&&opK(row.ped)===opK(d.ped))); if(h&&volNum(h.row.vol)) return volNum(h.row.vol); }catch(e){}
+  try{ const b=dvNoBanco(d.ped,d.nf); if(b&&volNum(b.row.vol)) return volNum(b.row.vol); }catch(e){} return null; }
+function dvnValor(d){ try{ let v=valNota({nf:d.nf,ped:d.ped}); if(v!=null) return v;
+    const h=todasLinhas().find(({row})=>(d.nf&&opK(row.nf)===opK(d.nf))||(d.ped&&opK(row.ped)===opK(d.ped))); if(h) return valNota(h.row); }catch(e){} return null; }
+const dv2=n=>String(n).padStart(2,'0');
+function dvnQtdTxt(d){ const q=+d.qtd||0, t=dvnTot(d); if(!q) return ''; const pal=/sobra/i.test(d.tipo||'')?'Sobram':'Faltam';
+  return t?`${pal} ${dv2(q)} de ${dv2(t)}`:`${pal} ${dv2(q)} vol.`; }
+function dvnTipo(d){ const t=String(d.tipo||''); if(/falta/i.test(t)) return ['Falta','dvn-f']; if(/sobra/i.test(t)) return ['Sobra','dvn-s']; return [t||'Outro','dvn-o']; }
+function dvnLista(){ const P=dvnPeriodo(), q=N(DVN.q||''); const base=dvSo().filter(d=>dvnNoPeriodo(d,P)).filter(d=>!q||N([d.ped,d.nf,d.cli,d.rem,d.tipo,d.obs,dvNum(d),d.rom].join(' ')).includes(q));
+  const c={abertas:base.filter(d=>d.st!=='resolvida').length,apareceu:base.filter(d=>d.st==='apareceu').length,resolvida:base.filter(d=>d.st==='resolvida').length,todas:base.length};
+  const L=base.filter(d=>DVN.f==='todas'||(DVN.f==='abertas'?d.st!=='resolvida':d.st===DVN.f))
+    .sort((a,b)=>(b.st==='apareceu')-(a.st==='apareceu')||String(dvnDia(b)).localeCompare(String(dvnDia(a)))||(b.n||0)-(a.n||0));
+  return {base,L,c}; }
+function dvnMontar(){ const sec=document.getElementById('t-divergencias'); if(!sec) return;
+  let box=document.getElementById('dvn'); if(!box){ box=document.createElement('div'); box.id='dvn'; const det=sec.querySelector('details'); (det||sec.querySelector('.op-bip')).insertAdjacentElement('afterend',box); }
+  let mt=document.getElementById('dvn-match'); if(!mt){ mt=document.createElement('div'); mt.id='dvn-match'; mt.hidden=true; sec.querySelector('.op-bip').insertAdjacentElement('afterend',mt); }
+  if(!document.documentElement.classList.contains('rail-ic')) return;
+  const {base,L,c}=dvnLista(); const adm=(typeof opAdmin==='function')&&opAdmin(); if(!adm) DVN.edit=false;
+  const ab=base.filter(d=>d.st!=='resolvida'); const nF=ab.filter(d=>/falta/i.test(d.tipo||'')).length, nS=ab.filter(d=>/sobra/i.test(d.tipo||'')).length;
+  const volF=ab.filter(d=>/falta/i.test(d.tipo||'')).reduce((s,d)=>s+(+d.qtd||0),0); let valAb=0; for(const d of ab){ const v=dvnValor(d); if(v) valAb+=v; }
+  const P=dvnPeriodo(); const hoje=hojeISO(); const mesAt=hoje.slice(0,7);
+  const nomeMes=m=>{ try{ const t=new Date(m+'-15T12:00:00'); const s=t.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}); return s.charAt(0).toUpperCase()+s.slice(1); }catch(e){ return m; } };
+  const perTxt=DVN.per==='mes'?nomeMes(mesAt):DVN.per==='mesant'?nomeMes(dvnMesDe(hoje,-1)):DVN.per==='escolher'&&DVN.mes?nomeMes(DVN.mes):DVN.per==='intervalo'&&P?`${fmtData(P[0])} a ${fmtData(P[1])}`.replace(/00\/00\/0000|99\/99\/9999/g,'…'):'Todas as datas';
+  const chip=(f,t,n)=>`<button type="button" class="dvn-chip" data-dvn-f="${f}" aria-pressed="${DVN.f===f}">${t} <b>${n}</b></button>`;
+  const col=DVN.edit?'dvn-ed':'';
+  const linha=d=>{ const [tt,tc]=dvnTipo(d); const v=dvnValor(d); const qt=dvnQtdTxt(d); const st=DV_ST[d.st]||DV_ST.aberta; const rom=d.rom||(d.apareceu&&d.apareceu.rom)||'';
+    if(DVN.edit){ const inp=(k,val,extra)=>`<input class="dvn-in" data-dvn-ed="${k}" data-id="${esc(d.id)}" value="${esc(val==null?'':val)}" ${extra||''}>`;
+      return `<div class="dvn-tr ${col}"><span><b>${dvNum(d)}</b>${inp('d',String(d.d||'').slice(0,10),'type="date"')}</span>
+        <span><select class="dvn-in" data-dvn-ed="tipo" data-id="${esc(d.id)}">${DV_TIPOS.map(t=>`<option ${d.tipo===t?'selected':''}>${t}</option>`).join('')}</select><select class="dvn-in" data-dvn-ed="st" data-id="${esc(d.id)}">${Object.entries(DV_ST).map(([k,o])=>`<option value="${k}" ${d.st===k?'selected':''}>${o.t}</option>`).join('')}</select></span>
+        <span>${inp('cli',d.cli)}</span><span>${inp('nf',d.nf,'inputmode="numeric"')}</span><span>${inp('ped',d.ped,'inputmode="numeric"')}</span>
+        <span class="dvn-qt">${inp('qtd',d.qtd,'type="number" min="0"')}<small>de</small>${inp('tot',d.tot||'','type="number" min="0" placeholder="'+(dvnTot(d)||'')+'"')}</span>
+        <span>${inp('obs',d.obs)}</span><span class="dvn-ac"><button class="btn mini" type="button" data-dvn-hist="${esc(d.id)}" title="Histórico">🕘</button></span></div>`; }
+    return `<div class="dvn-tr"><span><b>${dvNum(d)}</b><small>${fmtData(d.d)}${d.st!=='aberta'?` · <i style="color:${st.c};font-style:normal">${d.st==='apareceu'?'apareceu':esc(st.t)}</i>`:''}</small></span>
+      <span><i class="dvn-tag ${tc}">${esc(tt)}</i></span>
+      <span class="dvn-cli"><b>${esc(d.cli||'—')}</b>${dvCidade(d)?`<small>${esc(dvCidade(d))}</small>`:''}</span>
+      <span class="num">${esc(d.nf||'—')}</span><span class="num">${esc(d.ped||'—')}</span><b class="num">${v?fmtR(v):'—'}</b>
+      <span class="dvn-obs">${qt?`<b>${esc(qt)}</b>`:''}<small>${[d.obs&&!/^falta(vam|ram)/i.test(d.obs)?esc(d.obs):'',rom?'rom. '+esc(rom):''].filter(Boolean).join(' · ')}</small></span>
+      <span class="dvn-ac">${d.st!=='resolvida'?`<button class="btn mini dvn-bx" type="button" data-dvn-baixa="${esc(d.id)}">Baixa</button>`:`<button class="btn mini" type="button" data-dvn-ac="reabrir" data-id="${esc(d.id)}">Reabrir</button>`}<button class="btn mini" type="button" data-dvn-mais="${esc(d.id)}" title="Mais">⋯</button></span></div>`; };
+  box.innerHTML=`<div class="dvn-k">
+      <div class="dvn-c"><span>Abertas</span><b>${fmtN(ab.length)}</b><small>${valAb?fmtR(valAb)+' em notas':'no período'}</small></div>
+      <div class="dvn-c"><span>Falta</span><b style="color:#E8590C">${fmtN(nF)}</b><small>${fmtN(volF)} volume(s) faltando</small></div>
+      <div class="dvn-c"><span>Sobra</span><b style="color:#e03131">${fmtN(nS)}</b><small>aberta(s)</small></div>
+      <div class="dvn-c"><span>Resolvidas</span><b style="color:var(--ok)">${fmtN(c.resolvida)}</b><small>${esc(perTxt)}</small></div></div>
+    <div class="dvn-bar">${chip('abertas','Abertas',c.abertas)}${chip('apareceu','Apareceram',c.apareceu)}${chip('resolvida','Resolvidas',c.resolvida)}${chip('todas','Todas',c.todas)}
+      <span class="dvn-esp"></span>
+      <select id="dvn-per" class="dvn-sel" title="Período">${[['tudo','Todas as datas'],['mes','Este mês'],['mesant','Mês passado'],['escolher','Escolher mês…'],['intervalo','De… até…']].map(([k,t])=>`<option value="${k}" ${DVN.per===k?'selected':''}>${t}</option>`).join('')}</select>
+      ${DVN.per==='escolher'?`<input id="dvn-mes" class="dvn-sel" type="month" value="${esc(DVN.mes||mesAt)}">`:''}
+      ${DVN.per==='intervalo'?`<input id="dvn-de" class="dvn-sel" type="date" value="${esc(DVN.de)}"><input id="dvn-ate" class="dvn-sel" type="date" value="${esc(DVN.ate)}">`:''}
+      <input id="dvn-q" class="dvn-sel dvn-q" placeholder="Filtrar NF, pedido, cliente…" value="${esc(DVN.q)}" autocomplete="off">
+      ${adm?`<button type="button" class="btn mini ${DVN.edit?'pri':''}" id="dvn-edit" title="Corrigir os dados direto na lista">${DVN.edit?'✔ Terminar edição':'✏️ Editar em lista'}</button>`:''}
+      <button type="button" class="btn mini" id="dvn-csv" title="Baixar as divergências da tela">⬇ Excel</button></div>
+    ${DVN.edit?'<p class="dvn-aviso">Modo de edição do administrador: o que você muda aqui é gravado na hora, vai para o histórico da divergência e vale em todas as abas e relatórios.</p>':''}
+    <div class="dvn-tab"><div class="dvn-tr dvn-th ${col}"><span>Nº</span><span>Tipo</span><span>Cliente</span><span>NF</span><span>Pedido</span><span>${DVN.edit?'Falta / total':'Valor'}</span><span>Obs.</span><span></span></div>
+      ${L.length?L.map(linha).join(''):`<div class="dvn-vazio">Nenhuma divergência ${DVN.f==='abertas'?'aberta':DVN.f==='resolvida'?'resolvida':''} ${P?'nesse período':''}.</div>`}</div>`; }
+{ const _r=dvRender; dvRender=function(){ const r=_r.apply(this,arguments); try{ dvnMontar(); }catch(e){ console.error('dvn',e); } return r; }; }
+/* ações */
+function dvnAcao(acao,id){ const lista=document.getElementById('dv-lista'); if(!lista) return; const b=document.createElement('button'); b.type='button'; b.hidden=true; b.dataset.dv=acao; b.dataset.id=id; lista.appendChild(b); b.click(); setTimeout(()=>b.remove(),0); }
+function dvnBaixa(d){ if(!d||d.st==='resolvida') return; dvBaixaPeloBipe(d,'(baixa manual na aba Divergências)'); setTimeout(()=>{ try{ dvRender(); }catch(e){} },400); }
+function dvnHist(d){ const f=document.createElement('div'); f.className='fundo'; f.style.zIndex='4000';
+  f.innerHTML=`<div class="modal" role="dialog" style="max-width:560px"><h2 style="margin-top:0">Histórico ${esc(dvNum(d))}</h2><div style="max-height:60vh;overflow:auto">${(d.hist||[]).slice().reverse().map(h=>`<div style="padding:8px 0;border-bottom:1px solid var(--linha)"><small class="sub" style="margin:0">${esc(h.em?new Date(h.em).toLocaleString('pt-BR'):'')}${h.por?' · '+esc(h.por):''}</small><div>${esc(h.t||'')}</div></div>`).join('')||'<p class="sub">Sem histórico.</p>'}</div><div class="botoes"><button class="btn pri" type="button" data-x="1">Fechar</button></div></div>`;
+  document.body.appendChild(f); f.addEventListener('click',e=>{ if(e.target===f||e.target.closest('[data-x]')) f.remove(); }); }
+function dvnMenu(btn,d){ document.querySelectorAll('.dvn-pop').forEach(x=>x.remove()); const adm=(typeof opAdmin==='function')&&opAdmin();
+  const p=document.createElement('div'); p.className='dvn-pop';
+  p.innerHTML=`<button type="button" data-m="editar">✏️ Editar (formulário)</button>${d.st!=='resolvida'?'<button type="button" data-m="resolver">📝 Resolver com observação</button>':'<button type="button" data-m="reabrir">↩ Reabrir</button>'}<button type="button" data-m="hist">🕘 Histórico</button>${adm||!opOnline()?'<button type="button" data-m="apagar" class="dvn-pg">🗑 Apagar</button>':''}`;
+  document.body.appendChild(p); const r=btn.getBoundingClientRect(); p.style.top=(r.bottom+window.scrollY+4)+'px'; p.style.left=Math.max(8,r.right+window.scrollX-p.offsetWidth)+'px';
+  p.addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(!b) return; p.remove(); const m=b.dataset.m; if(m==='hist') dvnHist(d); else dvnAcao(m,d.id); });
+  setTimeout(()=>document.addEventListener('click',function fx(e){ if(!p.contains(e.target)){ p.remove(); document.removeEventListener('click',fx,true); } },true),0); }
+const DVN_ROT={d:'data',tipo:'tipo',st:'situação',cli:'cliente',nf:'NF',ped:'pedido',qtd:'volumes',tot:'volumes da nota',obs:'observação'};
+function dvnEditar(d,k,v){ if(!(typeof opAdmin==='function'&&opAdmin())){ toast('Só o administrador corrige na lista.'); return false; }
+  if(k==='nf'||k==='ped') v=z(v); else if(k==='cli') v=String(v||'').trim().toUpperCase(); else if(k==='qtd'||k==='tot') v=+v||null; else v=String(v||'').trim();
+  const antes=d[k]; if(String(antes??'')===String(v??'')) return false;
+  if(k==='d'&&!/^\d{4}-\d{2}-\d{2}$/.test(v)){ toast('Data inválida.'); return false; }
+  const eu=(typeof opEu==='function'?opEu():''), ag=new Date().toISOString();
+  d[k]=v;
+  if(k==='st'){ if(v==='resolvida'&&!d.res) d.res={d:hojeISO(),em:ag,obs:'Corrigida pelo administrador na lista',por:eu}; if(v!=='resolvida') delete d.res; if(v==='aberta') delete d.apareceu; }
+  if(k==='qtd'&&Array.isArray(d.falt)&&d.falt.length&&d.falt.length!==v){ d.falt=null; }
+  (d.hist=d.hist||[]).push({em:ag,por:eu,t:`Corrigida na lista pelo administrador: ${DVN_ROT[k]||k} “${antes??'—'}” → “${v??'—'}”.`});
+  salvar(); try{ dvVarrer(false); }catch(e){} try{ dvBadge(); }catch(e){} try{ opRender(); }catch(e){} try{ gsFotoAgendar&&gsFotoAgendar(); }catch(e){}
+  return true; }
+document.addEventListener('click',e=>{ const t=e.target; if(!t.closest||!t.closest('#dvn')) return;
+  const f=t.closest('[data-dvn-f]'); if(f){ DVN.f=f.dataset.dvnF; dvnGuardar(); dvnMontar(); return; }
+  const bx=t.closest('[data-dvn-baixa]'); if(bx){ dvnBaixa(dvS().find(x=>x.id===bx.dataset.dvnBaixa)); return; }
+  const ac=t.closest('[data-dvn-ac]'); if(ac){ dvnAcao(ac.dataset.dvnAc,ac.dataset.id); return; }
+  const mm=t.closest('[data-dvn-mais]'); if(mm){ e.stopPropagation(); const d=dvS().find(x=>x.id===mm.dataset.dvnMais); if(d) dvnMenu(mm,d); return; }
+  const hs=t.closest('[data-dvn-hist]'); if(hs){ const d=dvS().find(x=>x.id===hs.dataset.dvnHist); if(d) dvnHist(d); return; }
+  if(t.closest('#dvn-edit')){ DVN.edit=!DVN.edit; dvnMontar(); return; }
+  if(t.closest('#dvn-csv')){ const {L}=dvnLista(); const linhas=[['Nº','Aberta em','Situação','Tipo','Cliente','Cidade','NF','Pedido','Valor','Volumes','Volumes da nota','Observação','Romaneio','Resolvida em','Solução']];
+    for(const d of L){ const v=dvnValor(d); linhas.push([dvNum(d),fmtData(d.d),(DV_ST[d.st]||{}).t||d.st,d.tipo,d.cli,dvCidade(d),d.nf,d.ped,v?String(v).replace('.',','):'',d.qtd||'',dvnTot(d)||'',d.obs,d.rom||'',d.res?fmtData(d.res.d):'',d.res?d.res.obs:'']); }
+    const csv='﻿'+linhas.map(l=>l.map(v=>{ v=String(v??''); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(';')).join('\r\n'); baixar(new Blob([csv],{type:'text/csv;charset=utf-8'}),`Divergencias_${hojeISO()}.csv`); return; } });
+document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.closest('#dvn')) return;
+  if(t.id==='dvn-per'){ DVN.per=t.value; if(DVN.per==='escolher'&&!DVN.mes) DVN.mes=hojeISO().slice(0,7); dvnGuardar(); dvnMontar(); return; }
+  if(t.id==='dvn-mes'){ DVN.mes=t.value; dvnGuardar(); dvnMontar(); return; }
+  if(t.id==='dvn-de'||t.id==='dvn-ate'){ DVN[t.id==='dvn-de'?'de':'ate']=t.value; dvnGuardar(); dvnMontar(); return; }
+  if(t.dataset&&t.dataset.dvnEd){ const d=dvS().find(x=>x.id===t.dataset.id); if(!d) return; if(dvnEditar(d,t.dataset.dvnEd,t.value)){ t.classList.add('dvn-ok'); setTimeout(()=>t.classList.remove('dvn-ok'),900); } } });
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='dvn-q'){ DVN.q=t.value; clearTimeout(dvnMontar._q); dvnMontar._q=setTimeout(()=>{ const pos=t.selectionStart; dvnMontar(); const n=document.getElementById('dvn-q'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(x){} } },180); } });
+/* achou divergência aberta pela busca/bipe: no computador o aviso fica na própria tela (como na referência) */
+{ const _de=dvEscolha; dvEscolha=function(d){ const mt=document.getElementById('dvn-match');
+    if(!document.documentElement.classList.contains('rail-ic')||!mt||!document.getElementById('t-divergencias')||document.getElementById('t-divergencias').hidden) return _de.apply(this,arguments);
+    return new Promise(res=>{ const qt=dvnQtdTxt(d); const [tt]=dvnTipo(d);
+      mt.innerHTML=`<div class="dvn-mt"><div><b>${d.ped?'Pedido '+esc(d.ped):'NF '+esc(d.nf)} já é divergência aberta (${esc(dvNum(d))})</b><small>NF ${esc(d.nf||'—')} · ${esc(d.cli||'')} · ${esc(tt)}${qt?' · '+esc(qt):''} · desde ${esc(fmtData(d.d))}</small></div>
+        <button type="button" class="btn dvn-bxg" data-e="baixa">✅ Dar baixa agora</button><button type="button" class="btn" data-e="atualizar">✏️ Atualizar</button><button type="button" class="op-x" data-e="x" title="Fechar">✕</button></div>`;
+      mt.hidden=false; const fim=v=>{ mt.hidden=true; mt.innerHTML=''; document.removeEventListener('keydown',tec,true); res(v); };
+      const tec=e=>{ if(mt.hidden) return; if(e.key==='Escape'){ e.preventDefault(); fim('x'); } else if(e.key==='Enter'&&document.activeElement&&mt.contains(document.activeElement)){ e.preventDefault(); fim(document.activeElement.dataset.e||'baixa'); } };
+      document.addEventListener('keydown',tec,true);
+      mt.onclick=e=>{ const b=e.target.closest('[data-e]'); if(b) fim(b.dataset.e); };
+      setTimeout(()=>{ const b=mt.querySelector('[data-e="baixa"]'); if(b) b.focus(); },30); }); }; }
+/* "Dar baixa" da escolha (janela ou aviso) passa a perguntar quantas chegaram (X de N) e dá baixa de verdade */
+{ const _db=dvBipar; dvBipar=async function(textos){ if(window.__dvSemPergunta) return _db.apply(this,arguments);
+    try{ const l=dvLeitura(textos); const d=l&&(l.ped||l.nf)?dvAcha(l.ped,l.nf):null;
+      if(d&&d.st!=='resolvida'){ const r=await dvEscolha(d); if(r==='x') return; if(r==='baixa'){ dvnBaixa(d); return; }
+        window.__dvSemPergunta=true; try{ return await _db.apply(this,arguments); }finally{ window.__dvSemPergunta=false; } } }catch(e){ console.error(e); }
+    window.__dvSemPergunta=true; try{ return await _db.apply(this,arguments); }finally{ window.__dvSemPergunta=false; } }; }
+(function(){ const st=document.createElement('style'); st.textContent=`
+#dvn,#dvn-match{display:none}
+html.rail-ic #dvn{display:block} html.rail-ic #dvn-match:not([hidden]){display:block}
+html.rail-ic #t-divergencias #dv-cards,html.rail-ic #t-divergencias > .barra,html.rail-ic #t-divergencias #dv-lista{display:none!important}
+html.rail-ic #t-divergencias .op-bip{gap:10px}
+html.rail-ic #t-divergencias #dv-bip{border:1px solid var(--linha)!important;border-radius:12px!important;background:var(--sup)!important}
+html.rail-ic #t-divergencias #dv-bip:focus{border-color:var(--acento)!important;outline:none}
+.dvn-mt{display:flex;align-items:center;gap:12px;background:var(--sup);border:1.5px solid var(--acento);border-radius:14px;padding:14px 18px;margin:10px 0 14px}
+.dvn-mt > div{flex:1;min-width:0}.dvn-mt b{display:block;font-size:16px}.dvn-mt small{color:var(--tinta2)}
+.dvn-bxg,.dvn-bx{background:#1f7a4d!important;border-color:#1f7a4d!important;color:#fff!important;font-weight:700}
+.dvn-k{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 16px}
+.dvn-c{background:var(--sup);border:1px solid var(--linha);border-radius:14px;padding:16px 20px;min-width:0}
+.dvn-c span{color:var(--tinta2);font-size:13px;font-weight:600;display:block}.dvn-c b{display:block;font-size:30px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}.dvn-c small{color:var(--mudo);font-size:12.5px}
+.dvn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.dvn-esp{flex:1}
+.dvn-chip{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--linha);font-size:13.5px;font-weight:600}
+.dvn-chip b{opacity:.75;margin-left:3px}.dvn-chip[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#06302c}
+.dvn-sel{padding:7px 10px;border:1px solid var(--linha);border-radius:10px;background:var(--sup);color:inherit;font:inherit;font-size:13.5px}.dvn-q{width:200px}
+.dvn-aviso{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--acento) 14%,transparent);font-size:13px}
+.dvn-tab{background:var(--sup);border:1px solid var(--linha);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.dvn-tr{display:grid;grid-template-columns:96px 84px minmax(160px,1.4fr) 92px 100px 110px minmax(150px,1.3fr) 128px;gap:14px;align-items:center;padding:11px 20px;border-bottom:1px solid var(--linha)}
+.dvn-tr.dvn-ed{grid-template-columns:128px 150px minmax(140px,1.2fr) 100px 100px 130px minmax(140px,1.2fr) 44px;gap:8px;padding:8px 14px}
+.dvn-tr:last-child{border-bottom:0}.dvn-tr > *{min-width:0}
+.dvn-tr small{display:block;color:var(--mudo);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvn-th{color:var(--mudo);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.dvn-cli b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvn-obs b{display:block;font-size:13.5px}
+.dvn-tag{font-style:normal;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.dvn-f{background:color-mix(in srgb,#E8590C 20%,transparent);color:#F08C4A}.dvn-s{background:color-mix(in srgb,#e03131 20%,transparent);color:#ff8787}.dvn-o{background:color-mix(in srgb,#4dabf7 20%,transparent);color:#74c0fc}
+.dvn-ac{display:flex;gap:6px;justify-content:flex-end}
+.dvn-vazio{padding:26px;text-align:center;color:var(--mudo)}
+.dvn-in{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--linha);border-radius:8px;background:var(--sup2,var(--sup));color:inherit;font:inherit;font-size:13px;margin-top:2px}
+.dvn-in:focus{border-color:var(--acento);outline:none}.dvn-in.dvn-ok{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 35%,transparent)}
+.dvn-qt{display:flex;align-items:center;gap:4px}.dvn-qt small{flex:none}
+.dvn-pop{position:absolute;z-index:4500;background:var(--sup);border:1px solid var(--linha);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35);padding:6px;display:flex;flex-direction:column;min-width:210px}
+.dvn-pop button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;font-size:14px}.dvn-pop button:hover{background:var(--sup2,rgba(255,255,255,.06))}.dvn-pop .dvn-pg{color:var(--no)}
+@media (max-width:1280px){
+ .dvn-k{grid-template-columns:1fr 1fr}
+ .dvn-tr{grid-template-columns:84px 70px minmax(120px,1.3fr) 82px 90px minmax(120px,1.2fr) 112px;gap:10px;padding:10px 14px}
+ .dvn-tr > :nth-child(6){display:none}
+ .dvn-tr.dvn-ed{grid-template-columns:120px 130px minmax(110px,1fr) 90px 90px 120px minmax(110px,1fr) 40px}
+ .dvn-tr.dvn-ed > :nth-child(6){display:flex}
+ .dvn-tab{overflow-x:auto}
+ .dvn-q{width:150px}
+}
+@media (pointer:coarse){ .dvn-ac .btn{padding:8px 12px} .dvn-chip{padding:9px 16px} }`; document.head.appendChild(st); })();
 </script>
 
 </body>

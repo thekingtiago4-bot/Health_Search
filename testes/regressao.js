@@ -1751,12 +1751,24 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(ro==='123|231|312|213|true|false|EDITADO','reentregas: ordem Entrada/A–Z/Valor/Volume, sem Perecível, edição vai para a linha certa ('+ro+')'); }
   { const db=await p.evaluate(async()=>{ const d0=JSON.stringify(S.divergencias||[]); const R=[];
       try{ S.divergencias=[{id:'dvz',n:777,d:hojeISO(),ped:'753399',nf:'760111',tipo:'Falta de volume',qtd:14,st:'aberta',cli:'CLINICA TESTE'}]; irPara('divergencias'); dvRender();
-        const pr=dvBipar('753399'); await new Promise(r=>setTimeout(r,60)); let m=[...document.querySelectorAll('.fundo .modal')].pop(); R.push(/já tem divergência/.test(m?m.textContent:''));
-        m.querySelector('[data-e="baixa"]').click(); await new Promise(r=>setTimeout(r,120)); m=[...document.querySelectorAll('.fundo .modal')].pop(); R.push(/Resolver divergência|Como foi resolvida/.test(m?m.textContent:''));
+        const pr=dvBipar('753399'); await new Promise(r=>setTimeout(r,60)); const mt=document.getElementById('dvn-match'); let m=(mt&&!mt.hidden)?mt:[...document.querySelectorAll('.fundo .modal')].pop(); R.push(/já tem divergência|já é divergência/.test(m?m.textContent:''));
+        m.querySelector('[data-e="baixa"]').click(); await new Promise(r=>setTimeout(r,120)); m=[...document.querySelectorAll('.fundo .modal')].pop(); R.push(/Quantos chegaram/.test(m?m.textContent:''));
         document.querySelectorAll('.fundo').forEach(f=>f.remove()); await pr.catch(()=>{});
         SIM.on=true; const sel0=JSON.stringify(SIM.cids||null); const h=simCidLista(); R.push(!/sim-cid-b/.test(h)||/sim-cid-b on/.test(h));
         return R.join(','); }
       finally{ S.divergencias=JSON.parse(d0); SIM.on=false; irPara('operacao'); } });
     ok(db==='true,true,true','divergências: pedido com divergência aberta oferece dar baixa na hora; cidades avulsas só mostra as tiradas ('+db+')'); }
+  { const dn=await p.evaluate(async()=>{ const d0=JSON.stringify(S.divergencias||[]); const R=[]; const g0=JSON.stringify(DVN); const adm=window.opAdmin;
+      try{ document.documentElement.classList.add('rail-ic'); window.opAdmin=()=>true;
+        S.divergencias=[{id:'a1',n:1,d:hojeISO(),ped:'111',nf:'222',tipo:'Falta de volume',qtd:2,tot:7,st:'aberta',cli:'X',hist:[]},{id:'a2',n:2,d:'2025-01-10',ped:'333',nf:'444',tipo:'Falta de volume',qtd:1,st:'aberta',cli:'Y',hist:[]}];
+        irPara('divergencias'); DVN.f='abertas'; DVN.per='tudo'; DVN.q=''; DVN.edit=false; dvRender();
+        R.push(/Faltam 02 de 07/.test(document.getElementById('dvn').textContent));
+        DVN.per='mes'; dvnMontar(); R.push(document.querySelectorAll('#dvn .dvn-tr:not(.dvn-th)').length===1);
+        DVN.per='tudo'; DVN.edit=true; dvnMontar(); const inp=document.querySelector('#dvn [data-dvn-ed="obs"][data-id="a2"]'); inp.value='CORRIGIDO'; inp.dispatchEvent(new Event('change',{bubbles:true}));
+        const d2=S.divergencias.find(x=>x.id==='a2'); R.push(d2.obs==='CORRIGIDO'&&/Corrigida na lista/.test((d2.hist.slice(-1)[0]||{}).t||''));
+        DVN.edit=false; dvnMontar(); document.querySelector('#dvn [data-dvn-baixa="a2"]').click(); await new Promise(r=>setTimeout(r,100)); R.push(d2.st==='resolvida');
+        return R.join(','); }
+      finally{ S.divergencias=JSON.parse(d0); Object.assign(DVN,JSON.parse(g0)); window.opAdmin=adm; document.querySelectorAll('.fundo').forEach(f=>f.remove()); irPara('operacao'); } });
+    ok(dn==='true,true,true,true','divergências nova tela: "02 de 07", filtro do mês, edição em lista no histórico, Baixa resolve ('+dn+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();
