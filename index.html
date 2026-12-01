@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.73', HS_DATA='01/12/2026';
+const HS_VERSAO='10.6.74', HS_DATA='01/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -13134,6 +13134,92 @@ addEventListener('resize',()=>{ try{ ferLargura(); }catch(e){} });
         const th=tb.querySelector('thead tr'); if(th) th.insertAdjacentHTML('beforeend','<th class="vol">Valor</th>');
         for(const tr of tb.querySelectorAll('tbody tr')){ const ro=(S.romaneios||[]).find(x=>x.id===tr.dataset.rom); const row=ro&&ro.rows&&ro.rows[+tr.dataset.i];
           if(row) tr.insertAdjacentHTML('beforeend',`<td class="vol val">${valTxt(row)}</td>`); else { const c=tr.querySelector('td[colspan]'); if(c) c.colSpan=(+c.colSpan||1)+1; } } } } }catch(e){} return r; }; }
+/* ================= v10.6.74 · VISUAL NOVO NO COMPUTADOR (escolha do Tiago: A1 na Conferência total + B2 nos Romaneios) =================
+   Só no computador (html.rail-ic). Celular e tablet não mudam. Nada de função some: as ações novas chamam as mesmas de antes
+   (janela do romaneio, Editar, Excel, Ver notas, Remover, Atualizar a conta, busca para dar baixa, cartões). */
+(function(){ const st=document.createElement('style'); st.textContent=`
+html.rail-ic #t-conftotal > p.sub, html.rail-ic #t-romaneios > p.sub, html.rail-ic #rom-carregados > p.sub{display:none}
+html.rail-ic #t-conftotal .ct-big, html.rail-ic #op-porrom{display:none!important}
+html.rail-ic #ct-a1{display:block} #ct-a1{display:none}
+#ct-a1 .a1-k{display:grid;grid-template-columns:1.9fr 1fr 1fr 1fr;gap:14px;margin:4px 0 16px}
+#ct-a1 .a1-c{background:var(--sup);border:1px solid var(--linha);border-radius:14px;padding:18px 20px;min-width:0}
+#ct-a1 .a1-c.clic{cursor:pointer}#ct-a1 .a1-c.clic:hover{border-color:var(--acento)}
+#ct-a1 .a1-t{color:var(--tinta2);font-size:13px;font-weight:600}#ct-a1 .a1-big{display:block;font-size:30px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+#ct-a1 .a1-s{color:var(--mudo);font-size:12.5px}
+#ct-a1 .a1-g{display:flex;gap:20px;align-items:center}
+#ct-a1 .a1-ring{width:104px;height:104px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative}
+#ct-a1 .a1-ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--sup)}
+#ct-a1 .a1-ring b{position:relative;font-size:21px}
+#ct-a1 .a1-bar{height:8px;border-radius:99px;background:var(--linha);overflow:hidden;display:flex}#ct-a1 .a1-bar i{display:block;height:100%}
+#ct-a1 .a1-tab{background:var(--sup);border:1px solid var(--linha);border-radius:14px;overflow:hidden;margin-bottom:16px}
+#ct-a1 .a1-tr{display:grid;grid-template-columns:minmax(170px,1.2fr) minmax(120px,1fr) 110px 2.4fr 64px 150px;gap:16px;align-items:center;padding:11px 22px;border-bottom:1px solid var(--linha);font:inherit;color:inherit;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+#ct-a1 .a1-tr:last-child{border-bottom:0}#ct-a1 button.a1-tr{cursor:pointer}#ct-a1 button.a1-tr:hover{background:var(--sup2)}
+#ct-a1 .a1-th{color:var(--mudo);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+#ct-a1 .a1-pc{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.a1-base{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;padding:2px 7px;border-radius:6px;margin-right:6px}
+.a1-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.a1-ok{background:var(--okBg);color:var(--ok)}.a1-ag{background:var(--agBg);color:var(--ag)}.a1-mu{background:var(--sup2);color:var(--tinta2)}
+/* ---- Romaneios (B2) ---- */
+html.rail-ic #t-romaneios #soltar{padding:12px 18px!important;min-height:0!important;border-radius:12px}
+html.rail-ic #t-romaneios #soltar .pilha{width:28px;height:28px}
+html.rail-ic #rom-b2{display:block} #rom-b2{display:none}
+html.rail-ic #lista-rom > .rom{display:none} html.rail-ic #lista-rom > .rom.b2-aberto{display:block}
+#rom-b2 .b2-tab{background:var(--sup);border:1px solid var(--linha);border-radius:14px;overflow:hidden;margin:12px 0 16px}
+#rom-b2 .b2-tr{display:grid;grid-template-columns:minmax(140px,1.1fr) minmax(100px,1fr) 48px 62px 112px 118px minmax(110px,1.3fr) 246px;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--linha)}
+#rom-b2 .b2-th{color:var(--mudo);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+#rom-b2 .b2-tot{background:var(--tealBg);font-weight:700;border-bottom:0}
+#rom-b2 .b2-cf{display:flex;align-items:center;gap:10px}#rom-b2 .b2-cf .a1-bar{flex:1;height:8px;border-radius:99px;background:var(--linha);overflow:hidden;display:flex}#rom-b2 .b2-cf .a1-bar i{display:block;height:100%}
+#rom-b2 .b2-ac{display:flex;gap:5px;justify-content:flex-end}#rom-b2 .b2-ac .btn{padding:4px 8px;font-size:12px}#rom-b2 .b2-arq .rm-arqs{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+#rom-b2 .num{font-variant-numeric:tabular-nums}
+#rom-b2 .b2-arq .rm-q{font-size:11px}
+`; document.head.appendChild(st); })();
+function a1Base(b){ const c=opCorBase(b); return `<span class="a1-base" style="background:color-mix(in srgb, ${c} 18%, transparent);color:${c}">${esc(String(b||'?').toUpperCase())}</span>`; }
+function a1Barra(feito,tot,dn){ dn=Math.min(+dn||0,feito); const pv=tot?100*(feito-dn)/tot:100, pd=tot?100*dn/tot:0; const ok=tot&&feito>=tot;
+  return `<div class="a1-bar"><i style="width:${pv}%;background:${ok?'var(--ok)':'var(--acento)'}"></i><i style="width:${pd}%;background:var(--ag)"></i></div>`; }
+function a1Montar(){ const sec=document.getElementById('t-conftotal'); if(!sec) return; let box=document.getElementById('ct-a1');
+  if(!box){ box=document.createElement('div'); box.id='ct-a1'; const ref=document.getElementById('ct-geral'); if(ref) ref.insertAdjacentElement('beforebegin',box); else return; }
+  if(!document.documentElement.classList.contains('rail-ic')){ box.innerHTML=''; return; }
+  let L=[]; try{ L=opPorRom(); }catch(e){} if(!L.length){ box.innerHTML=''; return; }
+  const tn=L.reduce((s,x)=>s+x.tn,0), fn=L.reduce((s,x)=>s+x.fn,0), fv=L.reduce((s,x)=>s+(x.fv||0),0), dn=L.reduce((s,x)=>s+(x.dn||0),0), ok=tn-fn;
+  const pct=tn?100*ok/tn:0, pdv=tn?100*Math.min(dn,ok)/tn:0;
+  let pend=[]; OP._semFiltro=true; try{ pend=opPendentes(); }catch(e){} finally{ OP._semFiltro=false; }
+  const valF=pend.reduce((s,it)=>s+(+it.valor||0),0), altos=pend.filter(it=>(+it.valor||0)>=2000).length;
+  const fmtK=v=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e4?'R$ '+Math.round(v/1e3).toLocaleString('pt-BR')+' mil':fmtR(v);
+  const ring=`background:conic-gradient(var(--ok) 0 ${pct-pdv}%,var(--ag) ${pct-pdv}% ${pct}%,var(--linha) ${pct}%)`;
+  const linhas=L.slice().sort((a,b)=>String(a.base).localeCompare(String(b.base))||String(a.r.numero||'').localeCompare(String(b.r.numero||''))).map(x=>{ const feito=x.tn-x.fn, p=x.tn?100*feito/x.tn:100;
+    const st=!x.tn||x.fn===0?'<span class="a1-pill a1-ok">✓ completo</span>':feito===0?'<span class="a1-pill a1-mu">não começou</span>':'<span class="a1-pill a1-ag">● em andamento</span>';
+    return `<button type="button" class="a1-tr" data-op-rom="${esc(x.r.id)}" title="Abrir as notas deste romaneio"><span>${a1Base(x.base&&x.base!=='?'?x.base:(x.r.base||'?'))}<b>${esc(x.r.numero||'')}</b></span><span style="color:var(--tinta2)">${esc(x.r.motorista||'—')}</span><span>${fmtN(feito)} de ${fmtN(x.tn)}${x.dn?` <small style="color:var(--ag)">· ${fmtN(x.dn)} div.</small>`:''}</span>${a1Barra(feito,x.tn,x.dn)}<span class="a1-pc">${pctConf(p)}%</span><span>${st}</span></button>`; }).join('');
+  const h=`<div class="a1-k">
+     <div class="a1-c a1-g"><div class="a1-ring" style="${ring}"><b>${pctConf(pct)}%</b></div><div style="min-width:0;flex:1"><div class="a1-t">Conferência de hoje</div><div style="font-size:20px;margin-top:2px"><b>${fmtN(ok)}</b> de <b>${fmtN(tn)}</b> notas</div><div style="margin:10px 0 6px">${a1Barra(ok,tn,dn)}</div><div class="a1-s">${fmtN(fn)} faltando · ${fmtN(dn)} em divergência · ${fmtN(L.length)} romaneio(s)</div></div></div>
+     <div class="a1-c clic" data-a1-card="2"><div class="a1-t">Faltando</div><b class="a1-big">${fmtN(fn)}</b><div class="a1-s">${fmtN(fv)} volume(s)</div></div>
+     <div class="a1-c clic" data-a1-card="4"><div class="a1-t">Valor faltando</div><b class="a1-big" style="color:${valF?'var(--ag)':'inherit'}">${fmtK(valF)}</b><div class="a1-s">${fmtN(altos)} nota(s) acima de R$ 2 mil</div></div>
+     <div class="a1-c"><div class="a1-t">Divergências hoje</div><b class="a1-big" style="color:${dn?'var(--ag)':'inherit'}">${fmtN(dn)}</b><div class="a1-s">${tn?pctConf(100*dn/tn):'0'}% das notas</div></div></div>
+   <div class="a1-tab"><div class="a1-tr a1-th"><span>Romaneio</span><span>Motorista</span><span>Notas</span><span>Conferência</span><span></span><span>Situação</span></div>${linhas}</div>`;
+  if(box.dataset.h!==h){ box.innerHTML=h; box.dataset.h=h; } }
+/* cartões novos abrem as mesmas listas dos cartões antigos (Baixa volumetria faltando / Alto valor faltando) */
+document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('[data-a1-card]'); if(!c) return; const bt=document.querySelectorAll('#op-cards .op-card')[+c.dataset.a1Card]; if(bt){ bt.click(); bt.scrollIntoView({block:'nearest',behavior:'smooth'}); } });
+{ const _cm=ctMontar; ctMontar=function(){ const r=_cm.apply(this,arguments); try{ a1Montar(); }catch(e){ console.error('a1',e); } return r; }; }
+setInterval(()=>{ try{ if(!document.getElementById('t-conftotal').hidden) a1Montar(); }catch(e){} },3000);
+/* ---------- Romaneios (B2) ---------- */
+function b2Montar(){ const lista=document.getElementById('lista-rom'); if(!lista) return; let box=document.getElementById('rom-b2');
+  if(!box){ box=document.createElement('div'); box.id='rom-b2'; const car=document.getElementById('rom-carregados'); if(car) car.prepend(box); else lista.insertAdjacentElement('beforebegin',box); }
+  if(!document.documentElement.classList.contains('rail-ic')){ box.innerHTML=''; return; }
+  const R=S.romaneios||[]; if(!R.length){ box.innerHTML=''; return; }
+  let cf=new Map(); try{ for(const x of opPorRom()) cf.set(x.r.id,x); }catch(e){}
+  let TN=0,TV=0,TVal=0,ok=0,tot=0;
+  const lin=R.map(r=>{ const rows=(r.rows||[]).filter(x=>opK(x.nf)||opK(x.ped)); const notas=rows.length, vols=rows.reduce((s,x)=>s+(volNum(x.vol)||0),0); let val=0; for(const x of rows){ const v=valNota(x); if(v) val+=v; }
+    TN+=notas; TV+=vols; TVal+=val; const c=cf.get(r.id); let conf='<span style="color:var(--mudo)">—</span>';
+    if(c){ const feito=c.tn-c.fn; ok+=feito; tot+=c.tn; const p=c.tn?100*feito/c.tn:100; conf=`<span class="b2-cf">${a1Barra(feito,c.tn,c.dn)}<b class="num" style="min-width:48px;text-align:right">${pctConf(p)}%</b></span>`; }
+    const card=document.getElementById('rom-'+r.id); const arq=card&&card.querySelector('.rm-arqs'); 
+    return `<div class="b2-tr"><span>${a1Base(r.base)}<b>${esc(r.numero||'')}</b></span><span style="color:var(--tinta2)">${esc(r.motorista||'—')}</span><span class="num">${fmtN(notas)}</span><span class="num">${fmtN(vols)}</span><b class="num">${val?fmtR(val):'—'}</b><span class="b2-arq">${arq?arq.innerHTML:''}</span>${conf}<span class="b2-ac"><button class="btn mini" type="button" data-b2="abrir" data-id="${esc(r.id)}">Ver notas</button><button class="btn mini" type="button" data-b2="ed" data-id="${esc(r.id)}">Editar</button><button class="btn mini" type="button" data-b2="xl" data-id="${esc(r.id)}">Excel</button><button class="btn mini perigo" type="button" data-b2="rm" data-id="${esc(r.id)}">Remover</button></span></div>`; }).join('');
+  const h=`<div class="b2-tab"><div class="b2-tr b2-th"><span>Romaneio</span><span>Motorista</span><span>Notas</span><span>Volumes</span><span>Valor</span><span>Arquivos</span><span>Conferência</span><span></span></div>${lin}<div class="b2-tr b2-tot"><span>${fmtN(R.length)} romaneio(s)</span><span></span><span class="num">${fmtN(TN)}</span><span class="num">${fmtN(TV)}</span><span class="num">${TVal?fmtR(TVal):'—'}</span><span></span><span style="color:var(--tinta2)">${tot?pctConf(100*ok/tot)+'% conferido':''}</span><span></span></div></div>`;
+  if(box.dataset.h!==h){ box.innerHTML=h; box.dataset.h=h; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-b2]'); if(!b) return; e.preventDefault(); const id=b.dataset.id, card=document.getElementById('rom-'+id); if(!card) return;
+  const sel={abrir:'[data-abrir]',ed:'[data-rom-ed]',xl:'[data-xl-rom]',rm:'[data-remover]'}[b.dataset.b2]; const alvo=card.querySelector(sel); if(!alvo) return;
+  if(b.dataset.b2==='abrir'||b.dataset.b2==='ed'){ for(const c of document.querySelectorAll('#lista-rom > .rom.b2-aberto')) if(c!==card) c.classList.remove('b2-aberto'); card.classList.add('b2-aberto'); alvo.click(); setTimeout(()=>card.scrollIntoView({block:'start',behavior:'smooth'}),60); }
+  else alvo.click(); });
+{ const _rr=renderRomaneios; renderRomaneios=function(){ const ab=[...document.querySelectorAll('#lista-rom > .rom.b2-aberto')].map(c=>c.id); const r=_rr.apply(this,arguments); try{ for(const id of ab){ const c=document.getElementById(id); if(c) c.classList.add('b2-aberto'); } b2Montar(); }catch(e){ console.error('b2',e); } return r; }; }
+setInterval(()=>{ try{ if(!document.getElementById('t-romaneios').hidden) b2Montar(); }catch(e){} },3000);
 </script>
 
 </body>

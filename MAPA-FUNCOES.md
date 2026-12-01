@@ -1,8 +1,13 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 01/12/2026 05:29 · versão 10.6.73
+Gerado em 01/12/2026 06:39 · versão 10.6.74
 
+
+## a1
+- `a1Barra` — linha 13177
+- `a1Base` — linha 13176
+- `a1Montar` — linha 13179
 
 ## ab
 - `abrir` — linha 1227
@@ -75,6 +80,9 @@ Gerado em 01/12/2026 05:29 · versão 10.6.73
 - `avisoDiario` — linha 3297
 - `avisoGravar` — linha 11641
 - `avisoLer` — linha 11640
+
+## b2
+- `b2Montar` — linha 13204
 
 ## ba
 - `baixar` — linha 2743

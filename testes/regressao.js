@@ -1726,5 +1726,17 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         OP._semFiltro=true; const f=opPendentes().map(i=>i.nf).join(','); OP._semFiltro=false; return f+'|'+OP.bipes.map(b=>b.nf).join(','); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; renderTudo(); } });
     ok(mk==='760111|755767','baixa manual: NF igual ao pedido de outra nota dá baixa na NF clicada, não na outra ('+mk+')'); }
+  { const vi=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, d0=OP.dia; const arq=n=>'Romaneio '+n+' '+h.split('-').reverse().slice(0,2).join('-')+'.pdf'; const R=[];
+      try{ document.documentElement.classList.add('rail-ic'); OP.dia=h; S.romaneios=[{id:'v1',numero:'0239900',base:'CAJ',motorista:'TESTE',arquivo:arq('A'),rows:[{nf:'9001',ped:'1',vol:'1',dest:'A',valor:'100,00'},{nf:'9002',ped:'2',vol:'1',dest:'B'}]}];
+        OP.bipes=[{local_id:'x',dia:h,nf:'9001',ped:'1',vol:1,tot:1,status:'ok'}]; renderTudo(); irPara('conftotal'); ctMontar(); await new Promise(r=>setTimeout(r,30));
+        const lin=document.querySelector('#ct-a1 [data-op-rom="v1"]'); R.push(!!lin, /1 de 2/.test(lin?lin.textContent:''));
+        lin.click(); await new Promise(r=>setTimeout(r,30)); const m=[...document.querySelectorAll('.fundo .modal')].pop(); R.push(!!m&&/0239900/.test(m.textContent)); if(m) m.closest('.fundo').remove();
+        irPara('romaneios'); renderRomaneios(); b2Montar(); await new Promise(r=>setTimeout(r,30));
+        R.push(!!document.querySelector('#rom-b2 [data-b2="abrir"][data-id="v1"]'));
+        document.querySelector('#rom-b2 [data-b2="abrir"][data-id="v1"]').click(); await new Promise(r=>setTimeout(r,60)); R.push(document.getElementById('rom-v1').classList.contains('b2-aberto'));
+        document.querySelector('#rom-b2 [data-b2="rm"][data-id="v1"]').click(); await new Promise(r=>setTimeout(r,60)); const c=[...document.querySelectorAll('.fundo .modal')].pop(); R.push(!!c&&/Remover/.test(c.textContent)); if(c) c.closest('.fundo').remove();
+        return R.join(','); }
+      finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; renderTudo(); irPara('operacao'); } });
+    ok(vi==='true,true,true,true,true,true','visual novo (computador): linha abre o romaneio; Ver notas abre o cartão; Remover pede confirmação ('+vi+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

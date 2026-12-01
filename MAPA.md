@@ -957,3 +957,11 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `opMarcarMao` mandava o número solto para `opLer`; NFs e pedidos têm a mesma faixa (755767), então quando outra nota tinha
   PEDIDO igual à NF clicada a baixa ia para ela e a clicada ficava em Faltando. Agora vai sempre "NF"+nf. Caso real: NF 755767
   (MESA EXTRA I) — nenhum bipe dela no banco. Migração só leitura `2026-12-01-002` lista as baixas manuais que foram para outra nota.
+
+### v10.6.74 (01/12/2026) — visual novo no computador (A1 na Conferência total, B2 nos Romaneios)
+- Só com `html.rail-ic` (computador). Conferência: `a1Montar` (#ct-a1 antes de #ct-geral) — 4 números (anel %, Faltando, Valor
+  faltando, Divergências hoje) + tabela de romaneios (linha `data-op-rom` = mesma janela). Esconde `.ct-big` e `#op-porrom`; busca,
+  Atualizar e cartões continuam. Cartões Faltando/Valor clicam nos cartões antigos.
+- Romaneios: `b2Montar` (#rom-b2 no topo de #rom-carregados) — tabela com base, motorista, notas, volumes, valor, arquivos,
+  conferência e as 4 ações (`data-b2` → clica no botão do cartão original; Ver notas/Editar abrem o cartão `.b2-aberto`).
+  Linha de total. Cartões antigos escondidos no computador.
