@@ -1738,5 +1738,16 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(','); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; renderTudo(); irPara('operacao'); } });
     ok(vi==='true,true,true,true,true,true','visual novo (computador): linha abre o romaneio; Ver notas abre o cartão; Remover pede confirmação ('+vi+')'); }
+  { const ro=await p.evaluate(async()=>{ const d0=JSON.stringify(RE.ler()), o0=LS.getItem('healthSearch.reOrd'); const dia=reHoje();
+      try{ const D=RE.ler(); D.dias[dia]=[{nf:'1',cli:'ZETA',qtd:5,val:100,obs:'A',per:'Não'},{nf:'2',cli:'ALFA',qtd:50,val:10,obs:'B',per:'Não'},{nf:'3',cli:'MEIO',qtd:1,val:999,obs:'C',per:'Não'}]; D.atual=dia; RE.gravar(); irPara('reentregas');
+        const ordem=()=>[...document.querySelectorAll('#re-tab tbody tr')].map(tr=>(tr.querySelector('[data-f="nf"]')||{}).value).join('');
+        const R=[]; for(const k of [0,1,2,3]){ LS.setItem('healthSearch.reOrd',String(k)); reTela(); R.push(ordem()); }
+        const per=!!document.querySelector('#re-tab select[data-f="per"]')&&document.querySelector('#re-tab select[data-f="per"]').closest('td').style.display==='none';
+        const totPer=/Perec/.test(document.getElementById('re-tot').textContent);
+        /* edita o primeiro da tela (ordem Volume = NF 2) e confere que foi para a NF 2 */
+        const inp=document.querySelector('#re-tab tbody tr [data-f="obs"]'); inp.value='EDITADO'; inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,50));
+        const L=RE.ler().dias[dia]; return R.join('|')+'|'+per+'|'+totPer+'|'+(L.find(l=>l.nf==='2')||{}).obs; }
+      finally{ RE.d=JSON.parse(d0); RE.gravar(); LS.setItem('healthSearch.reOrd',o0||'0'); irPara('operacao'); } });
+    ok(ro==='123|231|312|213|true|false|EDITADO','reentregas: ordem Entrada/A–Z/Valor/Volume, sem Perecível, edição vai para a linha certa ('+ro+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

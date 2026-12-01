@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 01/12/2026 06:39 · versão 10.6.74
+Gerado em 01/12/2026 06:43 · versão 10.6.75
 
 
 ## a1
@@ -1012,6 +1012,8 @@ Gerado em 01/12/2026 06:39 · versão 10.6.74
 - `reMesmoRomaneio` — linha 6538
 - `reMotivosRender` — linha 7838
 - `reNoDia` — linha 5796
+- `reOrdI` — linha 13227
+- `reOrdenarTela` — linha 13228
 - `rePopGravar` — linha 12626
 - `rePopLer` — linha 12625
 - `reRapida` — linha 10245

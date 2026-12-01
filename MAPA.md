@@ -965,3 +965,7 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - Romaneios: `b2Montar` (#rom-b2 no topo de #rom-carregados) — tabela com base, motorista, notas, volumes, valor, arquivos,
   conferência e as 4 ações (`data-b2` → clica no botão do cartão original; Ver notas/Editar abrem o cartão `.b2-aberto`).
   Linha de total. Cartões antigos escondidos no computador.
+
+### v10.6.75 (01/12/2026) — Reentregas: sem Perecível na tela; ordem no Ctrl+V
+- `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
+  Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).

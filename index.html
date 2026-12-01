@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.74', HS_DATA='01/12/2026';
+const HS_VERSAO='10.6.75', HS_DATA='01/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -13220,6 +13220,29 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   else alvo.click(); });
 { const _rr=renderRomaneios; renderRomaneios=function(){ const ab=[...document.querySelectorAll('#lista-rom > .rom.b2-aberto')].map(c=>c.id); const r=_rr.apply(this,arguments); try{ for(const id of ab){ const c=document.getElementById(id); if(c) c.classList.add('b2-aberto'); } b2Montar(); }catch(e){ console.error('b2',e); } return r; }; }
 setInterval(()=>{ try{ if(!document.getElementById('t-romaneios').hidden) b2Montar(); }catch(e){} },3000);
+/* ================= v10.6.75 · Reentregas: sem "Perecível" na tela + ordem no Ctrl+V (pedido do Tiago, 01/12) =================
+   A coluna e o total de Perecíveis saem da TELA (o dado continua guardado). Ordem: Entrada → A–Z (cliente) → Valor → Volume (Qtd),
+   no Ctrl+V (fora de campo de texto) ou clicando. Só muda a ordem de exibição: cada linha continua ligada à mesma reentrega. */
+const REORD=['Entrada','A–Z','Valor','Volume'];
+function reOrdI(){ let i=0; try{ i=+(LS.getItem('healthSearch.reOrd')||0); }catch(e){} return (i>=0&&i<REORD.length)?i:0; }
+function reOrdenarTela(){ try{ const tab=document.getElementById('re-tab'); if(!tab) return; const tb=tab.querySelector('tbody'); if(!tb) return;
+    for(const th of tab.querySelectorAll('thead th')) if(/^Perec[íi]vel$/i.test(th.textContent.trim())) th.style.display='none';
+    for(const s of tb.querySelectorAll('select[data-f="per"]')){ const td=s.closest('td'); if(td) td.style.display='none'; }
+    const tot=document.getElementById('re-tot'); if(tot) for(const d of tot.children) if(/^Perec/i.test(d.textContent.trim())) d.remove();
+    let bar=document.getElementById('re-ord'); const i=reOrdI();
+    if(!bar&&tot){ bar=document.createElement('div'); bar.id='re-ord'; bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0'; tot.insertAdjacentElement('afterend',bar); }
+    if(bar) bar.innerHTML='<span class="sub" style="margin:0">Ordem (Ctrl+V):</span>'+REORD.map((o,k)=>`<button type="button" class="btn mini" data-re-ord="${k}" aria-pressed="${k===i}" style="${k===i?'background:var(--acento);color:#fff;border-color:var(--acento)':''}">${o}</button>`).join('');
+    if(!i) return; const L=reDia(); const trs=[...tb.children].filter(tr=>tr.querySelector('[data-i]'));
+    const lin=tr=>L[+tr.querySelector('[data-i]').dataset.i]||{}; const num=v=>+String(v??'').replace(/\./g,'').replace(',','.')||0;
+    const cmp=[null,(a,b)=>String(lin(a).cli||'').localeCompare(String(lin(b).cli||''),'pt-BR',{sensitivity:'base'}),(a,b)=>num(lin(b).val)-num(lin(a).val),(a,b)=>num(lin(b).qtd)-num(lin(a).qtd)][i];
+    trs.sort(cmp); for(const tr of trs) tb.appendChild(tr);
+    trs.forEach((tr,k)=>{ const n=tr.querySelector('.re-n'); if(n) n.textContent=k+1; }); }catch(e){ console.error('reOrd',e); } }
+{ const _rt=reTela; reTela=function(){ const r=_rt.apply(this,arguments); try{ reOrdenarTela(); }catch(e){} return r; }; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-re-ord]'); if(!b) return; e.preventDefault(); try{ LS.setItem('healthSearch.reOrd',b.dataset.reOrd); }catch(er){} reTela(); });
+document.addEventListener('keydown',e=>{ if(!((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==='v')) return; const sec=document.getElementById('t-reentregas'); if(!sec||sec.hidden) return;
+  if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')) return; if(document.querySelector('.fundo')) return;
+  e.preventDefault(); try{ LS.setItem('healthSearch.reOrd',String((reOrdI()+1)%REORD.length)); }catch(er){} reTela(); toast('Ordem: '+REORD[reOrdI()]); },true);
+setTimeout(()=>{ try{ reOrdenarTela(); }catch(e){} },1500);
 </script>
 
 </body>
