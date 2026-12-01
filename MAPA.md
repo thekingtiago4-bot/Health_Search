@@ -969,3 +969,7 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 ### v10.6.75 (01/12/2026) — Reentregas: sem Perecível na tela; ordem no Ctrl+V
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
+
+### v10.6.76 (01/12/2026) — Romaneios: totais no topo, Simulação limpa
+- `b2Topo`: #tot-box e #rom-criar-bar antes de #rom-b2 (computador). `#sim-pn` em 2 colunas (opções em pílulas + cidades à
+  esquerda; resumo, agendamentos e cenários à direita), texto explicativo escondido. Só `html.rail-ic`.

@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 01/12/2026 06:43 · versão 10.6.75
+Gerado em 01/12/2026 06:47 · versão 10.6.76
 
 
 ## a1
@@ -83,6 +83,7 @@ Gerado em 01/12/2026 06:43 · versão 10.6.75
 
 ## b2
 - `b2Montar` — linha 13204
+- `b2Topo` — linha 13270
 
 ## ba
 - `baixar` — linha 2743

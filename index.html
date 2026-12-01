@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.75', HS_DATA='01/12/2026';
+const HS_VERSAO='10.6.76', HS_DATA='01/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -13243,6 +13243,34 @@ document.addEventListener('keydown',e=>{ if(!((e.ctrlKey||e.metaKey)&&!e.altKey&
   if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')) return; if(document.querySelector('.fundo')) return;
   e.preventDefault(); try{ LS.setItem('healthSearch.reOrd',String((reOrdI()+1)%REORD.length)); }catch(er){} reTela(); toast('Ordem: '+REORD[reOrdI()]); },true);
 setTimeout(()=>{ try{ reOrdenarTela(); }catch(e){} },1500);
+/* ================= v10.6.76 · Romaneios (computador): totais e "+ Criar romaneio" no topo; Simulação mais limpa ================= */
+(function(){ const st=document.createElement('style'); st.textContent=`
+html.rail-ic #sim-pn:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:12px 18px;grid-auto-flow:dense;align-items:start}
+html.rail-ic #sim-pn > p.sub{display:none}
+html.rail-ic #sim-pn > *{grid-column:2;min-width:0}
+html.rail-ic #sim-pn > .sim-op, html.rail-ic #sim-pn > .sim-cid{grid-column:1}
+html.rail-ic #sim-pn .sim-op{margin:0;gap:6px}
+html.rail-ic #sim-pn .sim-op label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--linha);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;background:var(--sup)}
+html.rail-ic #sim-pn .sim-op label:has(input:checked){border-color:var(--acento);background:var(--tealBg);color:var(--tinta)}
+html.rail-ic #sim-pn .sim-op input{accent-color:var(--acento)}
+html.rail-ic #sim-pn .sim-cid{margin:0;padding:12px 14px;background:var(--sup);border-radius:14px}
+html.rail-ic #sim-pn .sim-cid-top{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left;gap:8px 12px;margin-bottom:10px}
+html.rail-ic #sim-pn .sim-cid-top h3{margin:0;font-size:14px}
+html.rail-ic #sim-pn .sim-cid-top input{flex:1;min-width:180px;max-width:320px;padding:7px 12px!important;font-size:13px!important;height:auto!important}
+html.rail-ic #sim-pn .sim-cid-top small{flex-basis:100%;color:var(--mudo)}
+html.rail-ic #sim-pn .sim-cid-l{justify-content:flex-start;max-height:150px;gap:5px}
+html.rail-ic #sim-pn .sim-cid-b{padding:3px 9px;font-size:12px;border-width:1px}
+html.rail-ic #sim-pn .sim-cid-b small{opacity:.7}
+html.rail-ic #sim-pn > .sim-tab{grid-row:span 2}
+html.rail-ic #sim-pn .sim-tab{background:var(--sup);border-radius:14px;overflow:hidden;border:1px solid var(--linha)}
+html.rail-ic #sim-pn .sim-tab td, html.rail-ic #sim-pn .sim-tab th{padding:7px 12px}
+html.rail-ic #sim-pn .sim-cen{margin-top:0;border:1px solid var(--linha);border-radius:14px;padding:10px 12px;background:var(--sup)}
+html.rail-ic #sim-pn .sim-cads{display:flex;flex-wrap:wrap;gap:5px}
+`; document.head.appendChild(st); })();
+function b2Topo(){ if(!document.documentElement.classList.contains('rail-ic')) return; const car=document.getElementById('rom-carregados'), b2=document.getElementById('rom-b2'); if(!car||!b2) return;
+  const tot=document.getElementById('tot-box'), cri=document.getElementById('rom-criar-bar');
+  if(tot&&b2.previousElementSibling!==(cri||tot)){ car.insertBefore(tot,b2); if(cri) car.insertBefore(cri,b2); } }
+{ const _b=b2Montar; b2Montar=function(){ const r=_b.apply(this,arguments); try{ b2Topo(); }catch(e){} return r; }; }
 </script>
 
 </body>
