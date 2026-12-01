@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 01/12/2026 06:47 · versão 10.6.76
+Gerado em 01/12/2026 06:57 · versão 10.6.77
 
 
 ## a1
@@ -316,6 +316,7 @@ Gerado em 01/12/2026 06:47 · versão 10.6.76
 - `dvDesbipada` — linha 12257
 - `dvDesfazChegadas` — linha 12268
 - `dvDiaLocal` — linha 12267
+- `dvEscolha` — linha 13277
 - `dvJanelaFalta` — linha 6185
 - `dvLeitura` — linha 6173
 - `dvMeusAvisos` — linha 9791

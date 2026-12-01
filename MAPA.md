@@ -970,6 +970,13 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.77 (01/12/2026) — Divergências: baixa na hora; cidades tiradas; tablet
+- `simCidLista`: sem pesquisa, a lista de cidades avulsas mostra só as já tiradas.
+- `dvEscolha` + wrapper de `dvBipar`: pedido/NF que bate com divergência aberta pergunta
+  "Dar baixa agora" (clica no `data-dv="resolver"`) ou "Atualizar a divergência" (`__dvSemPergunta`).
+- Bloco de CSS para telas até 1280 px (tablet deitado): A1 com 3 números por linha, B2 sem a coluna
+  Arquivos e, até 1180 px, ações da B2 viram ícones (👁 ✏️ 📊 🗑, com `title`); Simulação em uma coluna.
+
 ### v10.6.76 (01/12/2026) — Romaneios: totais no topo, Simulação limpa
 - `b2Topo`: #tot-box e #rom-criar-bar antes de #rom-b2 (computador). `#sim-pn` em 2 colunas (opções em pílulas + cidades à
   esquerda; resumo, agendamentos e cenários à direita), texto explicativo escondido. Só `html.rail-ic`.

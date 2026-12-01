@@ -1692,12 +1692,12 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         const q=atuDevolver(); return q+'|'+RE.ler().dias[dia].map(l=>l.obs||'(vazio)').join(',')+'|'+[pctConf(100*2/416),pctConf(0),pctConf(99.97),pctConf(100),pctConf(37.4)].join(' '); }
       finally{ ATU.snap=sn; RE.d=JSON.parse(d0); RE.gravar(); } });
     ok(ad==='0|CLIENTE FECHADO|0,48 0 99,9 100 37','atualização não recoloca linha velha (sem motivo) por cima da corrigida; porcentagem com decimais ('+ad+')'); }
-  { const ms=await p.evaluate(()=>{ const rs=S.romaneios, cr=S.clientesReq, sim=JSON.stringify(SIM);
+  { const ms=await p.evaluate(()=>{ const rs=S.romaneios, cr=S.clientesReq, on0=SIM.on, cf0=SIM.cf;
       try{ S.clientesReq=[{id:'cm1',nome:'HDL LOGISTICA HOSPITALAR LTDA.',cids:[],fixo:true}];
         S.romaneios=[{id:'m1',numero:'0018018',base:'MESA',arquivo:'Romaneio - MESA 27-11.pdf',rows:[{nf:'10',dest:'HDL LOGISTICA HOSPITALAR LTDA.',cid:'CRAVINHOS',vol:'5'}]},
                      {id:'c1',numero:'0237896',base:'CAJ',arquivo:'Romaneio III - CAJ 27-11.pdf',rows:[{nf:'11',dest:'HDL LOGISTICA HOSPITALAR LTDA.',cid:'CRAVINHOS',vol:'3'},{nf:'12',dest:'OUTRO',cid:'X',vol:'1'}]}];
         SIM.on=true; SIM.cf=true; SIM._fc=null; const {a,d}=simCalc(); return a.notas+'>'+d.notas+'|'+(SIM._fica||[]).map(x=>x.row.nf).sort().join(','); }
-      finally{ S.romaneios=rs; S.clientesReq=cr; Object.assign(SIM,JSON.parse(sim)); SIM._fc=null; } });
+      finally{ S.romaneios=rs; S.clientesReq=cr; SIM.on=on0; SIM.cf=cf0; SIM._fc=null; } });
     ok(ms==='3>2|10,12','simulação: agendado na MESA fica na conta; agendado em outro romaneio sai ('+ms+')'); }
   { const nx=await p.evaluate(async()=>{ const mo=Store.modo, us=NV.user, pf=NV.perfil, cg=JSON.stringify(S.cargos||{}); const R=[]; let marcou=false; const mm=opMarcarMao;
       try{ Store.modo='nuvem'; NV.user={id:'u-nx'}; NV.perfil={id:'u-nx',nome:'Ana',papel:'usuario',ativo:true};
@@ -1749,5 +1749,14 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         const L=RE.ler().dias[dia]; return R.join('|')+'|'+per+'|'+totPer+'|'+(L.find(l=>l.nf==='2')||{}).obs; }
       finally{ RE.d=JSON.parse(d0); RE.gravar(); LS.setItem('healthSearch.reOrd',o0||'0'); irPara('operacao'); } });
     ok(ro==='123|231|312|213|true|false|EDITADO','reentregas: ordem Entrada/A–Z/Valor/Volume, sem Perecível, edição vai para a linha certa ('+ro+')'); }
+  { const db=await p.evaluate(async()=>{ const d0=JSON.stringify(S.divergencias||[]); const R=[];
+      try{ S.divergencias=[{id:'dvz',n:777,d:hojeISO(),ped:'753399',nf:'760111',tipo:'Falta de volume',qtd:14,st:'aberta',cli:'CLINICA TESTE'}]; irPara('divergencias'); dvRender();
+        const pr=dvBipar('753399'); await new Promise(r=>setTimeout(r,60)); let m=[...document.querySelectorAll('.fundo .modal')].pop(); R.push(/já tem divergência/.test(m?m.textContent:''));
+        m.querySelector('[data-e="baixa"]').click(); await new Promise(r=>setTimeout(r,120)); m=[...document.querySelectorAll('.fundo .modal')].pop(); R.push(/Resolver divergência|Como foi resolvida/.test(m?m.textContent:''));
+        document.querySelectorAll('.fundo').forEach(f=>f.remove()); await pr.catch(()=>{});
+        SIM.on=true; const sel0=JSON.stringify(SIM.cids||null); const h=simCidLista(); R.push(!/sim-cid-b/.test(h)||/sim-cid-b on/.test(h));
+        return R.join(','); }
+      finally{ S.divergencias=JSON.parse(d0); SIM.on=false; irPara('operacao'); } });
+    ok(db==='true,true,true','divergências: pedido com divergência aberta oferece dar baixa na hora; cidades avulsas só mostra as tiradas ('+db+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.76', HS_DATA='01/12/2026';
+const HS_VERSAO='10.6.77', HS_DATA='01/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -4843,9 +4843,9 @@ function simRender(){ const p=$('#sim-pn'); if(!p) return; try{ renderTotais(); 
     ${simCidLista()}
     <table class="sim-tab"><thead><tr><th></th><th>Hoje</th><th>Sem essas notas</th><th>Diferença</th></tr></thead><tbody>${lin('Romaneios','rom')}${lin('Notas','notas')}${lin('Volumes','vol')}</tbody></table>${simCadResumo()}`; }
 function simCidLista(){ const m=new Map(); for(const {row} of todasLinhas()){ if(volNum(row.vol)===0) continue; const k=N(row.cid||''); if(!k) continue; const o=m.get(k)||{nome:String(row.cid||'').toUpperCase(),uf:String(row.uf||'').toUpperCase(),n:0,v:0}; o.n++; o.v+=volNum(row.vol)||0; m.set(k,o); }
-  const sel=simCidSel(), q=N(SIM.cidQ||''); const L=[...m.entries()].sort((a,b)=>b[1].v-a[1].v); const vis=L.filter(([k,o])=>sel.has(k)||!q||k.includes(q));
+  const sel=simCidSel(), q=N(SIM.cidQ||''); const L=[...m.entries()].sort((a,b)=>b[1].v-a[1].v); const vis=L.filter(([k,o])=>sel.has(k)||(q&&k.includes(q))); /* v10.6.77: sem pesquisa, mostra só as cidades já tiradas */
   return `<div class="sim-cid"><div class="sim-cid-top"><h3>Tirar cidades avulsas</h3><input type="search" id="sim-cid-q" placeholder="🔎 Filtrar cidade" aria-label="Filtrar cidade" value="${esc(SIM.cidQ||'')}" autocomplete="off"><small>Clique numa cidade para tirar da conta; clique de novo para voltar.${sel.size?` <b>${fmtN(sel.size)}</b> tirada(s) · <button type="button" class="btn mini" id="sim-cid-limpa">Voltar todas</button>`:''}</small></div>
-    <div class="sim-cid-l">${vis.length?vis.map(([k,o])=>`<button type="button" class="sim-cid-b${sel.has(k)?' on':''}" data-sim-cid="${esc(k)}" aria-pressed="${sel.has(k)}">${sel.has(k)?'✕ ':''}${esc(o.nome)}${o.uf?'/'+esc(o.uf):''} <small>${fmtN(o.n)} NF · ${fmtN(o.v)} vol.</small></button>`).join(''):'<small class="sub">Nenhuma cidade com esse nome nos romaneios de hoje.</small>'}</div></div>`; }
+    <div class="sim-cid-l">${vis.length?vis.map(([k,o])=>`<button type="button" class="sim-cid-b${sel.has(k)?' on':''}" data-sim-cid="${esc(k)}" aria-pressed="${sel.has(k)}">${sel.has(k)?'✕ ':''}${esc(o.nome)}${o.uf?'/'+esc(o.uf):''} <small>${fmtN(o.n)} NF · ${fmtN(o.v)} vol.</small></button>`).join(''):(q?'<small class="sub">Nenhuma cidade com esse nome nos romaneios de hoje.</small>':'<small class="sub">Nenhuma cidade tirada. Digite no filtro para achar e tirar.</small>')}</div></div>`; }
 function simCadResumo(){ if(!(SIM.cf||SIM.ag)) return ''; const m=new Map(); for(const {row,rom} of todasLinhas()){ if(!simCadastrado(row)||simEhMesa(rom)) continue; const c=cliAcha(row.dest,row.cid); const k=c?c.nome:String(row.dest||'?').toUpperCase()+' (agendada)'; const o=m.get(k)||{n:0,v:0}; o.n++; o.v+=volNum(row.vol)||0; m.set(k,o); }
   if(!m.size) return '<p class="sub" style="margin-top:8px">Nenhum cliente cadastrado em Agendamentos nos romaneios de hoje.</p>';
   const L=[...m.entries()].sort((a,b)=>b[1].v-a[1].v); return `<p class="sub" style="margin:10px 0 4px"><b>Tirados por Agendamentos:</b> ${fmtN(L.reduce((s,x)=>s+x[1].n,0))} nota(s) de ${fmtN(L.length)} cliente(s)</p><div class="sim-cads">${L.map(([n,o])=>`<span class="cli-tag">${esc(n)} · ${fmtN(o.n)} NF · ${fmtN(o.v)} vol.</span>`).join('')}</div>`; }
@@ -13211,7 +13211,7 @@ function b2Montar(){ const lista=document.getElementById('lista-rom'); if(!lista
     TN+=notas; TV+=vols; TVal+=val; const c=cf.get(r.id); let conf='<span style="color:var(--mudo)">—</span>';
     if(c){ const feito=c.tn-c.fn; ok+=feito; tot+=c.tn; const p=c.tn?100*feito/c.tn:100; conf=`<span class="b2-cf">${a1Barra(feito,c.tn,c.dn)}<b class="num" style="min-width:48px;text-align:right">${pctConf(p)}%</b></span>`; }
     const card=document.getElementById('rom-'+r.id); const arq=card&&card.querySelector('.rm-arqs'); 
-    return `<div class="b2-tr"><span>${a1Base(r.base)}<b>${esc(r.numero||'')}</b></span><span style="color:var(--tinta2)">${esc(r.motorista||'—')}</span><span class="num">${fmtN(notas)}</span><span class="num">${fmtN(vols)}</span><b class="num">${val?fmtR(val):'—'}</b><span class="b2-arq">${arq?arq.innerHTML:''}</span>${conf}<span class="b2-ac"><button class="btn mini" type="button" data-b2="abrir" data-id="${esc(r.id)}">Ver notas</button><button class="btn mini" type="button" data-b2="ed" data-id="${esc(r.id)}">Editar</button><button class="btn mini" type="button" data-b2="xl" data-id="${esc(r.id)}">Excel</button><button class="btn mini perigo" type="button" data-b2="rm" data-id="${esc(r.id)}">Remover</button></span></div>`; }).join('');
+    return `<div class="b2-tr"><span>${a1Base(r.base)}<b>${esc(r.numero||'')}</b></span><span style="color:var(--tinta2)">${esc(r.motorista||'—')}</span><span class="num">${fmtN(notas)}</span><span class="num">${fmtN(vols)}</span><b class="num">${val?fmtR(val):'—'}</b><span class="b2-arq">${arq?arq.innerHTML:''}</span>${conf}<span class="b2-ac"><button class="btn mini" type="button" data-b2="abrir" title="Ver notas" data-id="${esc(r.id)}">Ver notas</button><button class="btn mini" type="button" data-b2="ed" title="Editar" data-id="${esc(r.id)}">Editar</button><button class="btn mini" type="button" data-b2="xl" title="Baixar Excel" data-id="${esc(r.id)}">Excel</button><button class="btn mini perigo" type="button" data-b2="rm" title="Remover" data-id="${esc(r.id)}">Remover</button></span></div>`; }).join('');
   const h=`<div class="b2-tab"><div class="b2-tr b2-th"><span>Romaneio</span><span>Motorista</span><span>Notas</span><span>Volumes</span><span>Valor</span><span>Arquivos</span><span>Conferência</span><span></span></div>${lin}<div class="b2-tr b2-tot"><span>${fmtN(R.length)} romaneio(s)</span><span></span><span class="num">${fmtN(TN)}</span><span class="num">${fmtN(TV)}</span><span class="num">${TVal?fmtR(TVal):'—'}</span><span></span><span style="color:var(--tinta2)">${tot?pctConf(100*ok/tot)+'% conferido':''}</span><span></span></div></div>`;
   if(box.dataset.h!==h){ box.innerHTML=h; box.dataset.h=h; } }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-b2]'); if(!b) return; e.preventDefault(); const id=b.dataset.id, card=document.getElementById('rom-'+id); if(!card) return;
@@ -13271,6 +13271,42 @@ function b2Topo(){ if(!document.documentElement.classList.contains('rail-ic')) r
   const tot=document.getElementById('tot-box'), cri=document.getElementById('rom-criar-bar');
   if(tot&&b2.previousElementSibling!==(cri||tot)){ car.insertBefore(tot,b2); if(cri) car.insertBefore(cri,b2); } }
 { const _b=b2Montar; b2Montar=function(){ const r=_b.apply(this,arguments); try{ b2Topo(); }catch(e){} return r; }; }
+/* ================= v10.6.77 · Divergências: bipou/digitou um pedido ou NF que JÁ TEM divergência aberta → oferece dar baixa na hora =================
+   Antes abria direto a janela de registrar falta. Agora pergunta: Dar baixa agora (mesmo caminho do botão do cartão) /
+   Atualizar a divergência (o fluxo de antes) / Cancelar. */
+function dvEscolha(d){ return new Promise(res=>{ const f=document.createElement('div'); f.className='fundo'; f.style.zIndex='4000';
+  const falta=d.qtd?`faltam ${d.qtd} volume(s)`:(d.tipo||'');
+  f.innerHTML=`<div class="modal" role="dialog" style="max-width:460px"><h2 style="margin-top:0">Essa nota já tem divergência</h2>
+    <p><b>${esc(dvNum(d))}</b> · ${esc(d.cli||'')}<br><span class="sub">NF ${esc(d.nf||'—')} · pedido ${esc(d.ped||'—')} · ${esc(falta)}</span></p>
+    <div style="display:grid;gap:8px;margin-top:12px"><button class="btn pri" type="button" data-e="baixa">✅ Dar baixa agora</button><button class="btn" type="button" data-e="atualizar">✏️ Atualizar a divergência</button><button class="btn" type="button" data-e="x">Cancelar</button></div></div>`;
+  document.body.appendChild(f); f.querySelector('[data-e="baixa"]').focus();
+  f.addEventListener('click',e=>{ const b=e.target.closest('[data-e]'); if(!b&&e.target!==f) return; f.remove(); res(b?b.dataset.e:'x'); });
+  f.addEventListener('keydown',e=>{ if(e.key==='Escape'){ f.remove(); res('x'); } }); }); }
+{ const _db=dvBipar; dvBipar=async function(textos){ if(window.__dvSemPergunta) return _db.apply(this,arguments); try{ const l=dvLeitura(textos); const d=l&&(l.ped||l.nf)?dvAcha(l.ped,l.nf):null;
+      if(d&&d.st!=='resolvida'){ const r=await dvEscolha(d); if(r==='x') return; if(r==='baixa'){ const lista=document.getElementById('dv-lista'); if(lista){ const b=document.createElement('button'); b.type='button'; b.hidden=true; b.dataset.dv='resolver'; b.dataset.id=d.id; lista.appendChild(b); b.click(); setTimeout(()=>b.remove(),0); } return; } window.__dvSemPergunta=true; try{ return await _db.apply(this,arguments); }finally{ window.__dvSemPergunta=false; } } }catch(e){ console.error(e); }
+    return _db.apply(this,arguments); }; }
+/* v10.6.77 · visual novo também no tablet deitado / telas menores que 1280 px */
+(function(){ const st=document.createElement('style'); st.textContent=`
+@media (max-width:1280px){
+ html.rail-ic #ct-a1 .a1-k{grid-template-columns:1fr 1fr 1fr}
+ html.rail-ic #ct-a1 .a1-k > :first-child{grid-column:1/-1}
+ html.rail-ic #ct-a1 .a1-tr{grid-template-columns:minmax(130px,1.2fr) minmax(90px,1fr) 88px 1.5fr 56px 128px;gap:12px;padding:11px 16px}
+ html.rail-ic #rom-b2 .b2-tr{grid-template-columns:minmax(120px,1.1fr) minmax(80px,1fr) 44px 56px 100px minmax(90px,1.2fr) 236px;gap:10px;padding:10px 14px}
+ html.rail-ic #rom-b2 .b2-tr > :nth-child(6){display:none}
+ html.rail-ic #sim-pn:not([hidden]){grid-template-columns:1fr}
+ html.rail-ic #sim-pn > *{grid-column:1!important}
+ html.rail-ic #sim-pn > .sim-tab{grid-row:auto}
+}
+@media (max-width:1180px){
+ html.rail-ic #rom-b2 .b2-tr{grid-template-columns:minmax(110px,1.1fr) minmax(80px,1fr) 44px 56px 100px minmax(110px,1.2fr) 176px}
+ html.rail-ic #rom-b2 .b2-ac .btn{font-size:0;width:40px;height:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+ html.rail-ic #rom-b2 .b2-ac .btn::before{font-size:16px}
+ html.rail-ic #rom-b2 .b2-ac [data-b2=abrir]::before{content:'👁'}
+ html.rail-ic #rom-b2 .b2-ac [data-b2=ed]::before{content:'✏️'}
+ html.rail-ic #rom-b2 .b2-ac [data-b2=xl]::before{content:'📊'}
+ html.rail-ic #rom-b2 .b2-ac [data-b2=rm]::before{content:'🗑'}
+}
+@media (pointer:coarse){ html.rail-ic #rom-b2 .b2-ac .btn{padding:7px 10px} html.rail-ic #ct-a1 .a1-tr{padding-top:14px;padding-bottom:14px} }`; document.head.appendChild(st); })();
 </script>
 
 </body>
