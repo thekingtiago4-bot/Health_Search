@@ -970,6 +970,14 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.82 (01/12/2026) — Aparência Grafite + logo lupa com agulha
+- Escolha do Tiago: opção C (Grafite) + logo 3 (lupa com agulha). Bloco `#hs-grafite`: as variáveis de cor (`--papel`,
+  `--sup`, `--teal`…) valem para todos (`:root`, claro e escuro); `aplicarTema` fixa `data-tema="escuro"`; `#bt-tema` some.
+- Logo nova: `.marca img` (barra/celular), favicon, `icon-192.png`/`icon-512.png` (maskable), `manifest.webmanifest`
+  (#111315), `<meta name="theme-color">`. `HS_LOGO_ANIM` virou lupa (mesmas classes → mesma animação; origem 52,52).
+- Abertura `hsCineHtml`: mesma animação, cores Grafite e cabo da lupa (`hc-card`). Mural (`.mu-hero`), capa do manual
+  e `#nv-tela` sem o degradê verde antigo.
+
 ### v10.6.81 (01/12/2026) — NF × pedido pergunta; Desempenho no Painel; nome Health Search
 - `opAmbiguo(num)` + wrapper de `opLer`: número solto que é NF de uma nota E pedido de outra (romaneios do dia)
   abre "Qual nota é essa?" (NF ou Pedido → NF tal). `PED<número>` em `opInterpretar` força pedido (`NF<número>` já forçava NF).
