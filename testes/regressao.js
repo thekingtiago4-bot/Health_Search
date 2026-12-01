@@ -1720,5 +1720,11 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return [valCurto({nf:'5001',valor:'1.234,56'}).replace(/\s/g,' '), f.tn+'/'+f.fn, tn+'/'+fn, f.dn].join('|'); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
     ok(vb==='R$ 1.234,56|2/1|2/1|0','valor do romaneio aparece sem XML; Painel e Conferência dão a mesma conta (divergência antiga conta como conferida) ('+vb+')'); }
+  { const mk=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, d0=OP.dia; const arq=n=>'Romaneio '+n+' '+h.split('-').reverse().slice(0,2).join('-')+'.pdf';
+      try{ OP.dia=h; S.romaneios=[{id:'mx',numero:'EXTRA I',base:'MESA',arquivo:arq('MESA'),rows:[{nf:'755767',ped:'748877',vol:'2',dest:'SANCOR'}]},{id:'cj',numero:'0238100',base:'CAJ',arquivo:arq('CAJ'),rows:[{nf:'760111',ped:'755767',vol:'3',dest:'OUTRO'}]}];
+        OP.bipes=[]; renderTudo(); await new Promise(r=>setTimeout(r,0)); await opMarcarMao(S.romaneios[0].rows[0],'ok',true);
+        OP._semFiltro=true; const f=opPendentes().map(i=>i.nf).join(','); OP._semFiltro=false; return f+'|'+OP.bipes.map(b=>b.nf).join(','); }
+      finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; renderTudo(); } });
+    ok(mk==='760111|755767','baixa manual: NF igual ao pedido de outra nota dá baixa na NF clicada, não na outra ('+mk+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

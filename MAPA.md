@@ -952,3 +952,8 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
   outro conferente não conta como "já bipado".
 - 10.6.72: `opJaBipado` não roda para `origem==="mão"` — o ✔ da lista do romaneio nunca é barrado como duplicado.
 - A partir de 01/12 o Tiago usa uma conversa só (esta).
+
+### v10.6.73 (01/12/2026) — ✔ dava baixa na nota ERRADA
+- `opMarcarMao` mandava o número solto para `opLer`; NFs e pedidos têm a mesma faixa (755767), então quando outra nota tinha
+  PEDIDO igual à NF clicada a baixa ia para ela e a clicada ficava em Faltando. Agora vai sempre "NF"+nf. Caso real: NF 755767
+  (MESA EXTRA I) — nenhum bipe dela no banco. Migração só leitura `2026-12-01-002` lista as baixas manuais que foram para outra nota.
