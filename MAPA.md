@@ -945,3 +945,10 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
   regra do filtro de `opPendentes`; não entra no "em divergência" (só hoje). Antes: Painel 99% × Conferência 100%.
 - `valNota` cai para o valor do romaneio quando não há XML; `valCurto`. Valor no resultado único do Buscar, coluna no lote,
   busca da Conferência total, janela do romaneio (`lin`) e busca do Resolver.
+
+### v10.6.70 a 10.6.72 (30/11/2026) — feitas em outra conversa (registradas aqui em 01/12)
+- 10.6.70: janela do romaneio ordena por A-Z, UF, Valor e Volume (`opRomOrdem`, botões `data-rl-ord`; Ctrl+V alterna).
+- 10.6.71: conferência de duplicado no servidor ignora baixa manual (`tipo` termina em `:mão`) e bipe antigo `fora`/`dup` de
+  outro conferente não conta como "já bipado".
+- 10.6.72: `opJaBipado` não roda para `origem==="mão"` — o ✔ da lista do romaneio nunca é barrado como duplicado.
+- A partir de 01/12 o Tiago usa uma conversa só (esta).
