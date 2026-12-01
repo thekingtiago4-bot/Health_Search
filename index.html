@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.77', HS_DATA='01/12/2026';
+const HS_VERSAO='10.6.78', HS_DATA='01/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -7039,10 +7039,18 @@ async function nuvSinc(){ if(NUV.rodando||!opOnline()) { nuvStatus(); return; } 
     const admOk=nvAdmin()&&(!HS_2ETAPAS||NUV.aal==='aal2'); const soAdm=k=>(k==='s:geo'&&!NUV.publicarGeo)||(!admOk&&NUV_ADMIN.has(k))||(!nvAdmin()&&NUV_SO_ADMIN.has(k)); /* v10.6.04: cargo só o admin sobe (o banco recusa dos outros) */ /* v9.2.0: mapa só sobe pelo 📤 Publicar mapa */
     if(nvAdmin()&&!admOk&&[...agora.keys()].some(k=>NUV_ADMIN.has(k)&&NUV.h[k]!==nuvHash(agora.get(k).valor))) NUV.avisoAal='Suas alterações em regiões/Correção estão guardadas neste aparelho, mas só vão para o banco depois que você entrar com a verificação em 2 etapas (saia e entre de novo).'; for(const [k,o] of agora){ if(soAdm(k)) continue; const h=nuvHash(o.valor); if(NUV.h[k]!==h) sobe.push({chave:k,tipo:o.tipo,valor:o.valor,apagado:false,atualizado_por:eu,_h:h}); }
     for(const k of Object.keys(NUV.h)) if(!agora.has(k)&&NUV.h[k]!=='x'&&/^(dv|rom|xml|rel):/.test(k)&&NUV.sessao.has(k)&&(NUV.apagar&&NUV.apagar.has(k))) /* v10.6.60: só apaga na nuvem o que foi removido NO BOTÃO (antes: qualquer romaneio que saísse do aparelho era apagado de todos) */ sobe.push({chave:k,tipo:k.split(':')[0],valor:null,apagado:true,atualizado_por:eu,_h:'x'});
+    { const pri=k=>/^s:(listaTirados|reTirados|ckApagados)$/.test(k)?0:1; sobe.sort((a,b)=>pri(a.chave)-pri(b.chave)); } /* v10.6.78: exclusão anotada antes, para a trava do banco não devolver o que foi excluído no botão */
     if(NUV.temAp) for(const r of sobe) r.ap=nuvApTab();
     let recusados=[]; for(let i=0;i<sobe.length;i+=50){ const lote=sobe.slice(i,i+50); const {error:e2}=await NV.cli.from('hs_sync').upsert(lote.map(({_h,...r})=>r));
       if(!e2){ for(const r of lote) NUV.h[r.chave]=r._h; continue; }
       for(const r of lote){ const {_h,...x}=r; const {error:e3}=await NV.cli.from('hs_sync').upsert(x); if(e3) recusados.push([r.chave,e3]); else NUV.h[r.chave]=_h; } }
+    /* v10.6.78: o banco é quem manda. Se a trava do banco devolveu algo (motivo, cadastro, linha de reentrega), o aparelho
+       fica com a versão do banco — antes ele achava que estava salvo e continuava sem o item. Sem laço: a marca passa a
+       ser a do que ficou neste aparelho, então só sobe de novo se mudar aqui. */
+    try{ const ks=sobe.filter(r=>!r.apagado&&/^(s|re):/.test(r.chave)&&NUV.h[r.chave]===r._h).map(r=>r.chave);
+      for(let i=0;i<ks.length;i+=100){ const {data:dv2,error:e4}=await NV.cli.from('hs_sync').select('chave,valor,apagado').in('chave',ks.slice(i,i+100)); if(e4||!Array.isArray(dv2)) break;
+        for(const r of dv2){ if(!r||r.apagado||r.valor==null) continue; if(nuvHash(hsCanonChave(r.chave,r.valor))===NUV.h[r.chave]) continue;
+          nuvAplicar(r.chave,r.valor,false); mudou=true; const l2=nuvLocal().get(r.chave); NUV.h[r.chave]=l2?nuvHash(l2.valor):nuvHash(r.valor); } } }catch(e){ console.warn('conferir o que o banco guardou',e); }
     NUV.erro=NUV.avisoAal||''; NUV.avisoAal=''; if(recusados.length){ const adm=recusados.some(([k])=>NUV_ADMIN.has(k)); NUV.erro=adm?'Regiões/Correção NÃO foram salvas no banco: o administrador precisa entrar com a verificação em 2 etapas (saia e entre de novo). Suas alterações continuam guardadas neste aparelho.':('Não salvei '+recusados.length+' item(ns): '+nvTraduz(recusados[0][1].message)); toast(NUV.erro); } NUV.ult=new Date(); NUV.falhas=0; if(sobe.length>recusados.length) nuvPing(); for(const k of nuvLocal().keys()) NUV.sessao.add(k); nuvGuardar();
     if(mudou){ try{ if(!$('#t-reentregas')||!$('#t-reentregas').hidden) reTela(); }catch(e){} try{ rpRender(); }catch(e){} try{ renderTudo(); }catch(e){} }
   }catch(e){ const m=e.message||''; NUV.falhas=(NUV.falhas||0)+1;
@@ -7545,17 +7553,17 @@ document.addEventListener('submit',e=>{ const f=e.target; if(f.id!=='fm-add') re
   const v=String(new FormData(f).get('n')||'').trim(); if(!v) return;
   if(foraMot().some(m=>rpNz(m)===rpNz(v))){ toast('Esse motivo já existe.'); return; }
   /* v9.24.1: sem aviso flutuante — o motivo já aparece na lista logo abaixo */
-  foraMot().push(v); fmMotivosSalvar(); f.reset();
+  hsMotVolta('foraMotivos',[v]); foraMot().push(v); fmMotivosSalvar(); f.reset();
   try{ const n=$('#rb-motivos .cad-it:last-child input'); if(n){ n.style.transition='background .6s'; n.style.background='color-mix(in srgb,var(--ok) 28%,transparent)'; setTimeout(()=>{ n.style.background=''; },900); } }catch(e){} });
 document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('#rb-motivos button[type="button"]'); if(!t) return; const d=t.dataset;
   if(d.fmDel!=null){ const L=foraMot(); if(L.length<=1){ toast('Precisa sobrar pelo menos um motivo.'); return; }
-    if(!await confirmar('Excluir motivo',`Tirar “${L[+d.fmDel]}” da lista?`,'Excluir')) return; L.splice(+d.fmDel,1); fmMotivosSalvar(); return; }
+    if(!await confirmar('Excluir motivo',`Tirar “${L[+d.fmDel]}” da lista?`,'Excluir')) return; hsMotTirar('foraMotivos',[L[+d.fmDel]]); L.splice(+d.fmDel,1); fmMotivosSalvar(); return; }
   if(d.fmSobe!=null){ const i=+d.fmSobe, L=foraMot(); if(i>0){ [L[i-1],L[i]]=[L[i],L[i-1]]; fmMotivosSalvar(); } return; }
-  if(d.fmPadrao){ if(!await confirmar('Motivos de fábrica','Voltar para a lista que veio com o app? Os motivos que você criou aqui saem da lista.','Voltar')) return; S.foraMotivos=FORA_MOT.slice(); fmMotivosSalvar(); return; } });
+  if(d.fmPadrao){ if(!await confirmar('Motivos de fábrica','Voltar para a lista que veio com o app? Os motivos que você criou aqui saem da lista.','Voltar')) return; { const fab=new Set(FORA_MOT.map(hsTxtK)); hsMotTirar('foraMotivos',foraMot().filter(m=>!fab.has(hsTxtK(m)))); hsMotVolta('foraMotivos',FORA_MOT); } S.foraMotivos=FORA_MOT.slice(); fmMotivosSalvar(); return; } });
 document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||t.dataset.fmEd==null) return;
   const v=String(t.value||'').trim(); const L=foraMot(); if(!v){ t.value=L[+t.dataset.fmEd]; return; }
   /* só grava: redesenhar aqui tira o foco do campo que a pessoa está editando */
-  L[+t.dataset.fmEd]=v; t.value=v; salvar(); });
+  { const ant=L[+t.dataset.fmEd]; if(ant&&hsTxtK(ant)!==hsTxtK(v)){ hsMotTirar('foraMotivos',[ant]); hsMotVolta('foraMotivos',[v]); } } L[+t.dataset.fmEd]=v; t.value=v; salvar(); });
 const FORA_ORI=['Cajamar (CAJ)','Brasília (DF)','Cremer','9 de Julho','Macromed','CEI Comércio','Health Quality','Mafra Especialidades','Outra'];
 NUV_CAMPOS.push('foraReg');
 const foraS=()=>S.foraReg=S.foraReg||[];
@@ -7845,7 +7853,7 @@ document.addEventListener('submit',e=>{ const f=e.target; const tipoNovo=f.datas
     if(novo.tipo==='agregado') novo.rast='sim';
     S.cadMot.push(novo); S.cadMot.sort((a,b)=>a.nome.localeCompare(b.nome)); cadMudou(); try{ ckSincronizar(); }catch(er){} toast(v+' cadastrado.'); return; }
   if(f.id==='cad-mot-f'){ if(S.cadMot.some(m=>cadApelidos(m).includes(rpNz(v)))){ toast('Esse nome já está no cadastro.'); return; } S.cadMot.push({nome:v,alias:'',cpf:'',tipo:'agregado',rast:'sim'}); S.cadMot.sort((a,b)=>a.nome.localeCompare(b.nome)); }
-  else { if(S.cadMotivos.some(m=>rpNz(m)===rpNz(v))){ toast('Esse motivo já existe.'); return; } S.cadMotivos.push(v); } cadMudou(); });
+  else { if(S.cadMotivos.some(m=>rpNz(m)===rpNz(v))){ toast('Esse motivo já existe.'); return; } hsMotVolta('motivos2',[v]); S.cadMotivos.push(v); } cadMudou(); });
 /* v9.23.2 · os quadros de cadastro também vivem fora da tela Cadastros (os motivos foram para Reentregas),
    então os cliques e as edições valem em #t-cadastros e em #re-motivos. */
 document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.closest('#t-cadastros, #re-motivos')) return;
@@ -7854,17 +7862,17 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.clos
     if(k==='nome'&&!v){ toast('O nome não pode ficar vazio.'); t.value=m.nome; return; } if(k==='nome'&&rpNz(v)!==rpNz(m.nome)){ try{ listaTirar('cadMot',[listaChave('cadMot',m)]); }catch(er){} } m[k]=v; cadMudou();
     try{ ckSincronizar(); if(!$('#t-checklist').hidden) ckRender(); }catch(e){}
     if(k==='base'||k==='nome'||k==='alias'){ try{ v61Rebase(); }catch(e){} } return; }
-  if(t.dataset.cadMtv!=null){ const v=t.value.trim().toUpperCase(); if(!v) return; S.cadMotivos[+t.dataset.cadMtv]=v; cadMudou(); return; }
+  if(t.dataset.cadMtv!=null){ const v=t.value.trim().toUpperCase(); if(!v) return; { const ant=S.cadMotivos[+t.dataset.cadMtv]; if(ant&&hsTxtK(ant)!==hsTxtK(v)){ hsMotTirar('motivos2',[ant]); hsMotVolta('motivos2',[v]); } } S.cadMotivos[+t.dataset.cadMtv]=v; cadMudou(); return; }
   if(t.dataset.cadMerge!=null&&t.value!==''){ const de=S.cadMot[+t.dataset.cadMerge], para=S.cadMot[+t.value]; try{ listaTirar('cadMot',[listaChave('cadMot',de)]); }catch(er){} para.alias=[para.alias,de.nome,de.alias].filter(Boolean).join(', '); S.cadMot.splice(+t.dataset.cadMerge,1); cadMudou(); toast(de.nome+' juntado em '+para.nome+'.'); return; }
   if(t.dataset.cadJunta!=null&&t.value!==''){ const m=S.cadMot[+t.value]; m.alias=[m.alias,t.dataset.cadJunta].filter(Boolean).join(', '); cadMudou(); toast(t.dataset.cadJunta+' agora conta como '+m.nome+'.'); } });
 document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('#t-cadastros button[type="button"], #re-motivos button[type="button"]'); if(!t) return; const d=t.dataset;
   if(d.cadLimpa){ const {mots}=cadUsados(); const usa=n=>[...mots.keys()].some(k=>motCanon(k)===n); const sem=S.cadMot.filter(m=>!usa(m.nome)); if(!sem.length){ toast('Todos têm reentregas.'); return; } if(await confirmar('Excluir sem uso',`Tirar ${sem.length} nome(s) sem nenhuma reentrega do cadastro?`,'Excluir')){ S.cadMot=S.cadMot.filter(m=>usa(m.nome)); cadMudou(); } return; }
-  if(d.cadLimpaMtv){ const {mtv}=cadUsados(); const sem=S.cadMotivos.filter(m=>!(mtv.get(rpNz(m))||0)); if(!sem.length){ toast('Todos os motivos têm uso.'); return; } if(await confirmar('Excluir motivos sem uso',`Tirar ${sem.length} motivo(s) que nunca foram usados?`,'Excluir')){ S.cadMotivos=S.cadMotivos.filter(m=>mtv.get(rpNz(m))); cadMudou(); } return; }
+  if(d.cadLimpaMtv){ const {mtv}=cadUsados(); const sem=S.cadMotivos.filter(m=>!(mtv.get(rpNz(m))||0)); if(!sem.length){ toast('Todos os motivos têm uso.'); return; } if(await confirmar('Excluir motivos sem uso',`Tirar ${sem.length} motivo(s) que nunca foram usados?`,'Excluir')){ hsMotTirar('motivos2',sem); S.cadMotivos=S.cadMotivos.filter(m=>mtv.get(rpNz(m))); cadMudou(); } return; }
   if(d.cadBase!=null){ const m=S.cadMot[+d.cadBase]; if(!m) return; const bs=cadBases(m); const b=d.b;
     cadBaseSet(m,bs.includes(b)?bs.filter(x=>x!==b):[...bs,b]); cadMudou(); try{ v61Rebase(); }catch(er){} return; }
   if(d.cadNovo){ S.cadMot.push({nome:d.cadNovo,alias:'',cpf:'',tipo:'agregado',rast:'sim'}); S.cadMot.sort((a,b)=>a.nome.localeCompare(b.nome)); cadMudou(); }
   else if(d.cadMotDel!=null){ const m=S.cadMot[+d.cadMotDel]; if(await confirmar('Excluir motorista',`Tirar ${m.nome} do cadastro? As reentregas antigas não mudam.`,'Excluir')){ try{ listaTirar('cadMot',[listaChave('cadMot',m)]); }catch(er){} S.cadMot.splice(+d.cadMotDel,1); cadMudou(); } }
-  else if(d.cadMtvDel!=null){ S.cadMotivos.splice(+d.cadMtvDel,1); cadMudou(); }
+  else if(d.cadMtvDel!=null){ hsMotTirar('motivos2',[S.cadMotivos[+d.cadMtvDel]]); S.cadMotivos.splice(+d.cadMtvDel,1); cadMudou(); }
   else if(d.cadSobe!=null){ const i=+d.cadSobe; if(i>0){ const a=S.cadMotivos; [a[i-1],a[i]]=[a[i],a[i-1]]; cadMudou(); } } });
 { const _rt2=renderTudo; renderTudo=function(){ try{ if(cadInit()) salvar(); cadDatalists(); }catch(e){} return _rt2.apply(this,arguments); }; }
 
@@ -13307,6 +13315,11 @@ function dvEscolha(d){ return new Promise(res=>{ const f=document.createElement(
  html.rail-ic #rom-b2 .b2-ac [data-b2=rm]::before{content:'🗑'}
 }
 @media (pointer:coarse){ html.rail-ic #rom-b2 .b2-ac .btn{padding:7px 10px} html.rail-ic #ct-a1 .a1-tr{padding-top:14px;padding-bottom:14px} }`; document.head.appendChild(st); })();
+
+/* ================= v10.6.78 · Motivos: exclusão só pelo botão (a trava do banco devolve o que sumir sozinho) ================= */
+function hsTxtK(t){ return rpNz(t).replace(/\s+/g,' '); }
+function hsMotTirar(campo,lista){ const T=S.listaTirados=S.listaTirados||{}; const t=T[campo]=T[campo]||{}; const ag=new Date().toISOString(); for(const m of (lista||[])) if(m) t[hsTxtK(m)]=ag; }
+function hsMotVolta(campo,lista){ const T=S.listaTirados=S.listaTirados||{}; const t=T[campo]=T[campo]||{}; const ag='volta:'+new Date().toISOString(); for(const m of (lista||[])){ const k=hsTxtK(m); if(m&&t[k]&&!String(t[k]).startsWith('volta:')) t[k]=ag; } }
 </script>
 
 </body>

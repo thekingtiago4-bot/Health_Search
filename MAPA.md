@@ -970,6 +970,20 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.78 (01/12/2026) — Dados para sempre
+- Migração `2026-12-01-003-dados-para-sempre.sql`:
+  - `hs_sync_diario` (AFTER UPDATE): o valor de ANTES vai para `hs_versoes` tipo `diario`. Se tirou item (`hs_perdeu`),
+    guarda sempre; senão, no máximo 1 a cada 30 min (6 h acima de 50 KB). Vale para s:, re:, dv:, rom:, rel:, nxh:, nxp:, xml:.
+  - `hs_motivos_nunca_somem`: `s:motivos2` (.l) e `s:foraMotivos` — motivo que some volta, menos o anotado em
+    `s:listaTirados.motivos2/.foraMotivos` (chave `hs_txt_k`; valor `volta:…` = recadastrado, volta a ser protegido).
+  - `hs_s_nunca_apaga`: chave s: não fica apagada/vazia. `hs_sync_nao_apaga`: DELETE de s: e re: recusado.
+  - `hs_limpar_antigos` só apaga bkp:/ap:. `hs_versoes_trava` sem exceção nenhuma.
+  - Devolveu os motivos da nota acrescentada depois que sumiram em 30/11 (fonte: snaps em hs_versoes).
+- App: `hsTxtK`, `hsMotTirar`, `hsMotVolta` nos botões Excluir/renomear/limpar/fábrica dos dois cadastros de motivos.
+  `nuvSinc` sobe primeiro os registros de exclusão (listaTirados/reTirados/ckApagados) e, depois de subir s:/re:,
+  relê do banco e fica com a versão que o banco guardou (marca = o que ficou no aparelho → sem laço).
+- Simulação de dois aparelhos (sumiço acidental volta, exclusão no botão sai dos dois, 0 gravação parada).
+
 ### v10.6.77 (01/12/2026) — Divergências: baixa na hora; cidades tiradas; tablet
 - `simCidLista`: sem pesquisa, a lista de cidades avulsas mostra só as já tiradas.
 - `dvEscolha` + wrapper de `dvBipar`: pedido/NF que bate com divergência aberta pergunta
