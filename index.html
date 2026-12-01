@@ -2928,7 +2928,7 @@ function reImprimir(){
   let p=$('#re-print'); if(!p){ p=document.createElement('div'); p.id='re-print'; document.body.appendChild(p); }
   const mes=S2.grupos.length>1||$('#re-abr').value==='mes';
   const qt=todas.reduce((s,[,l])=>s+(+l.qtd||0),0), vt=todas.reduce((s,[,l])=>s+(+l.val||0),0);
-  p.innerHTML=`<h1>Controle de divergências e reentregas — ${esc(S2.titulo)}</h1><p class="s">Health Log · ${todas.length} nota(s) · ${reMoeda(vt)} · impresso em ${new Date().toLocaleString('pt-BR')}</p>
+  p.innerHTML=`<h1>Controle de divergências e reentregas — ${esc(S2.titulo)}</h1><p class="s">Health Search · ${todas.length} nota(s) · ${reMoeda(vt)} · impresso em ${new Date().toLocaleString('pt-BR')}</p>
   <table><thead><tr><th>#</th>${mes?'<th>Data</th>':''}<th>NF</th><th>Pedido</th><th>Cliente</th><th>Cidade</th><th>UF</th><th>Base</th><th>Qtd</th><th>Observação / Motivo</th><th>Perec.</th><th>Valor (R$)</th></tr></thead><tbody>
   ${todas.map(([d,l],i)=>`<tr><td>${i+1}</td>${mes?`<td>${reDataBR(d).slice(0,5)}</td>`:''}<td>${esc(l.nf)}</td><td>${esc(l.ped)}</td><td>${esc(l.cli)}</td><td>${esc(l.cid)}</td><td>${esc(l.uf)}</td><td>${esc(reBase(l.cid,l.uf,l.base))}</td><td class="r">${esc(l.qtd)}</td><td>${esc(l.obs)}</td><td>${esc(l.per)}</td><td class="r">${reMoeda(l.val)}</td></tr>`).join('')}
   </tbody><tfoot><tr><td colspan="${mes?8:7}">${todas.length} nota(s)</td><td class="r">${qt}</td><td colspan="2"></td><td class="r">${reMoeda(vt)}</td></tr></tfoot></table>`;
@@ -3025,7 +3025,7 @@ function rpPdf(){ const sel=RP._sel||[]; if(!sel.length){ toast('Nada no períod
     return `<h2>${tit}</h2><table><thead><tr><th>${col}</th><th>Notas</th><th>Vol</th><th style="width:28%"></th><th>Valor (R$)</th></tr></thead><tbody>${r.map(([k,o])=>`<tr><td class="nm">${esc(k)}</td><td class="r">${o.n}</td><td class="r">${o.q}</td><td><span class="bar" style="width:${Math.max(1,100*o.v/mx)}%"></span></td><td class="r">${reMoeda(o.v)}</td></tr>`).join('')}</tbody></table>`; };
   const re=sel.filter(x=>x.tipo==='Reentrega'); const cli=ag(x=>x.cli); const rec=cli.filter(c=>c[1].n>1).sort((a,b)=>b[1].n-a[1].n);
   let p=$('#re-print'); if(!p){ p=document.createElement('div'); p.id='re-print'; document.body.appendChild(p); }
-  p.innerHTML=`<h1>Relatório de Reentregas e Divergências</h1><p class="s">Health Log · ${esc(filtros)} · gerado em ${new Date().toLocaleString('pt-BR')}</p>
+  p.innerHTML=`<h1>Relatório de Reentregas e Divergências</h1><p class="s">Health Search · ${esc(filtros)} · gerado em ${new Date().toLocaleString('pt-BR')}</p>
   <div class="kp"><div>Notas<b>${sel.length}</b></div><div>Volumes<b>${vol(sel)}</b></div><div>Valor<b>${reMoeda(val(sel))}</b></div><div>Clientes<b>${cli.length}</b></div><div>Só reentregas<b>${re.length} · ${reMoeda(val(re))}</b></div></div>
   ${tb('Por tipo de ocorrência',ag(x=>x.tipo),0,'Tipo')}${tb('Por região',ag(x=>rpRegNome(x.reg)),0,'Região')}${tb('Por estado',ag(x=>(x.l.uf||'?').toUpperCase()),0,'UF')}${tb('Clientes por valor (Unimed por cidade)',cli,15,'Cliente')}
   <h2>Clientes recorrentes (2+ notas)</h2><table><thead><tr><th>Cliente</th><th>Notas</th><th>Valor (R$)</th></tr></thead><tbody>${rec.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="r">${o.n}</td><td class="r">${reMoeda(o.v)}</td></tr>`).join('')||'<tr><td colspan=3>Nenhum</td></tr>'}</tbody></table>
@@ -4482,7 +4482,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.80', HS_DATA='01/12/2026';
+const HS_VERSAO='10.6.81', HS_DATA='01/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -8502,7 +8502,7 @@ async function ckImagem(fmt,filtro){ const L=ckLista(filtro||'todos');
   g.fillStyle='#FFFFFF'; g.font='bold 22px Arial'; g.fillText('CONTROLE DE CHECKLIST · AGREGADOS',pad,42);
   g.font='13px Arial'; g.fillStyle='#BFE3E8';
   const qual=filtro==='ativos'?'somente ativos':filtro==='desativados'?'somente desativados':'ativos e desativados';
-  g.fillText('Health Log · Araraquara (AQA)   ·   '+qual+'   ·   atualizado em '+fmtData(hojeISO()),pad,66);
+  g.fillText('Health Search · Araraquara (AQA)   ·   '+qual+'   ·   atualizado em '+fmtData(hojeISO()),pad,66);
   /* resumo */
   const cont={verde:0,amarelo:0,laranja:0,vermelho:0,cinza:0}; for(const r of L) cont[ckStatus(r).cor]++;
   const chips=[['Válidos',cont.verde,'verde'],['Vencendo',cont.amarelo+cont.laranja,'amarelo'],['Vencidos',cont.vermelho,'vermelho'],['Sem data / desativados',cont.cinza,'cinza']];
@@ -9707,7 +9707,7 @@ function gsPdfProjetor(dia,op){ op=op||{pct:1,orig:1,falta:1,dv:1}; const f=gsFo
   ${op.pessoa?gsTab('Bipes por pessoa',gsPorPessoa(dia),'Pessoa','Bipes'):''}
   ${op.hora?gsTab('Bipes por hora',gsPorHora(dia),'Hora','Bipes'):''}
   ${op.obs?`<h2>Observação</h2><p style="font-size:15pt">${esc(op.obs)}</p>`:''}
-  <footer>Gerado em ${new Date().toLocaleString('pt-BR')} · © 2026 Health Log · Grupo VIVEO — uso interno</footer>
+  <footer>Gerado em ${new Date().toLocaleString('pt-BR')} · © 2026 Health Search · Grupo VIVEO — uso interno</footer>
   </body></html>`);
   w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} },400); }
 document.addEventListener('click',async e=>{ const pv=e.target.closest&&e.target.closest('[data-gs-puxardv]');
@@ -11218,7 +11218,7 @@ setInterval(()=>{ try{ simAvisos(); }catch(e){} },5000);
     L.push(`*Situação:* ${ehAvaria?(AV_ST[d.avst]||AV_ST.aguardando).t:(DV_ST[d.st]||DV_ST.aberta).t}`);
     if(!ehPendente(d)) L.push(`*Baixa:* ${duBaixa(d)}${d.res&&d.res.por?' · '+d.res.por:''}`);
     if(d.obs) L.push(`*Obs:* ${d.obs}`);
-    L.push('','_Health Search · Health Log — uso interno_');
+    L.push('','_Health Search — uso interno_');
     return L.join('\n'); }
 
   /* o WhatsApp é aberto ANTES de qualquer espera: depois de um await o navegador já não reconhece
@@ -12022,7 +12022,7 @@ const DVR_COLS=[['Nº','n',7],['Aberta em','aberta',11],['Dias','dias',6],['Situ
 function dvrXLSX(L,p){ const {zip,xesc,colL}=RomExcel._i; const c=dvrConta(L), R=L.map(dvrLinha), eu=(NV.perfil&&NV.perfil.nome)||'';
   const cel=(ref,s,v)=>{ if(v==null||v==='') return `<c r="${ref}" s="${s}"/>`; if(typeof v==='number') return `<c r="${ref}" s="${s}"><v>${v}</v></c>`; return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`; };
   const ws=(dim,views,cols,rows,extra)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="${dim}"/><sheetViews>${views}</sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rows}</sheetData>${extra||''}</worksheet>`;
-  const sub=`Health Log · Grupo VIVEO   |   Período: ${p.t}   |   ${DVR_ST[DVR.st]}   |   Gerado em ${new Date().toLocaleString('pt-BR')}${eu?' por '+eu:''}`;
+  const sub=`Health Search · Grupo VIVEO   |   Período: ${p.t}   |   ${DVR_ST[DVR.st]}   |   Gerado em ${new Date().toLocaleString('pt-BR')}${eu?' por '+eu:''}`;
   /* aba Resumo */
   let r=`<row r="1" ht="28" customHeight="1">${cel('A1',1,'Relatório de Divergências')}</row><row r="2" ht="18" customHeight="1">${cel('A2',2,sub)}</row>`;
   const kp=[['Total no período',c.tot],['Abertas',c.aberta],['Apareceram no romaneio',c.apareceu],['Resolvidas',c.resolvida],['% resolvidas',c.pctRes/100],['Tempo médio até resolver (dias)',c.media==null?'—':c.media],['Pendentes há mais de 7 dias',c.velhas]];
@@ -12033,7 +12033,7 @@ function dvrXLSX(L,p){ const {zip,xesc,colL}=RomExcel._i; const c=dvrConta(L), R
     if(!arr.length){ r+=`<row r="${lin}">${cel('A'+lin,4,'—')}</row>`; lin++; }
     arr.forEach(([k,v],i)=>{ const z=i%2; r+=`<row r="${lin}">${cel('A'+lin,z?5:4,k)}${cel('B'+lin,z?13:12,v)}${cel('C'+lin,z?19:18,c.tot?v/c.tot:0)}</row>`; lin++; }); };
   bloco('Por tipo',c.tipo); bloco('Por remetente (10 maiores)',c.rem); bloco('Por cliente (10 maiores)',c.cli);
-  lin++; r+=`<row r="${lin}">${cel('A'+lin,2,'© 2026 Health Log · Grupo VIVEO — uso interno')}</row>`;
+  lin++; r+=`<row r="${lin}">${cel('A'+lin,2,'© 2026 Health Search · Grupo VIVEO — uso interno')}</row>`;
   const s1=ws('A1:C'+lin,`<sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/>`,`<col min="1" max="1" width="44" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/>`,r,
     `<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>`);
   /* aba Divergências */
@@ -12046,7 +12046,7 @@ function dvrXLSX(L,p){ const {zip,xesc,colL}=RomExcel._i; const c=dvrConta(L), R
       return cel(colL(i)+rr,z?5:4,v); }).join('')}</row>`; });
   const s2=ws(`A1:${ult}${Math.max(5,fim)}`,`<sheetView showGridLines="0" workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A5" sqref="A5"/></sheetView>`,
     DVR_COLS.map((k,i)=>`<col min="${i+1}" max="${i+1}" width="${k[2]}" customWidth="1"/>`).join(''),t,
-    `<autoFilter ref="A4:${ult}${Math.max(5,fim)}"/><pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L© 2026 Health Log · Grupo VIVEO — uso interno&amp;RPágina &amp;P de &amp;N</oddFooter></headerFooter>`);
+    `<autoFilter ref="A4:${ult}${Math.max(5,fim)}"/><pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L© 2026 Health Search · Grupo VIVEO — uso interno&amp;RPágina &amp;P de &amp;N</oddFooter></headerFooter>`);
   const F=(b,sz,cor)=>`<font>${b?'<b/>':''}<sz val="${sz}"/><color rgb="${cor}"/><name val="Calibri"/><family val="2"/></font>`;
   const fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`;
   const X=(nf,f,fi,b,al,wrap)=>`<xf numFmtId="${nf}" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${al}" vertical="center"${wrap?' wrapText="1"':''}/></xf>`;
@@ -12125,7 +12125,7 @@ table.dv tr{break-inside:avoid}
 .vazio{padding:30px;text-align:center;color:#6C757D;border:1px dashed #ced4da;border-radius:8px}
 footer{margin-top:12px;color:#6C757D;font-size:8.5pt;border-top:1px solid #D0D7DE;padding-top:6px;display:flex;justify-content:space-between}
 @media screen{body{max-width:1120px;margin:16px auto;padding:0 12px}}</style></head><body>
-<header>${logo}<div class="t"><h1>Relatório de Divergências</h1><p>Health Log · Grupo VIVEO — conferência de cargas</p></div>
+<header>${logo}<div class="t"><h1>Relatório de Divergências</h1><p>Health Search · Grupo VIVEO — conferência de cargas</p></div>
 <div class="q"><b>Período:</b> ${esc(p.t)}<br><b>Situação:</b> ${esc(DVR_ST[DVR.st])}<br>Gerado em ${new Date().toLocaleString('pt-BR')}${eu?'<br>por '+esc(eu):''}</div></header>
 <div class="kpis"><div class="kpi"><b>${fmtN(c.tot)}</b><span>Total</span></div><div class="kpi ab"><b>${fmtN(c.aberta)}</b><span>Abertas</span></div>
 <div class="kpi ap"><b>${fmtN(c.apareceu)}</b><span>Apareceram no romaneio</span></div><div class="kpi re"><b>${fmtN(c.resolvida)}</b><span>Resolvidas · ${c.pctRes}%</span></div>
@@ -12139,7 +12139,7 @@ ${R.map(x=>`<tr><td class="n">${esc(x.n)}</td><td>${esc(x.aberta)}<div class="sm
 <td class="c">${esc(x.vol)}${x.falt?`<div class="sm">${esc(x.falt)}</div>`:''}</td><td>${esc(x.obs)}</td>
 <td>${x.apar?`<div class="sm">Apareceu ${esc(x.apar)}</div>`:''}${x.res?`<div><b>Resolvida ${esc(x.res)}</b></div>`:''}${x.sol?`<div class="sm">${esc(x.sol)}</div>`:''}</td></tr>`).join('')}
 </tbody></table>`:'<div class="vazio">Nenhuma divergência nesse período e situação.</div>'}
-<footer><span>© 2026 Health Log · Grupo VIVEO — uso interno</span><span>Health Search</span></footer>
+<footer><span>© 2026 Health Search — uso interno</span><span>Grupo VIVEO</span></footer>
 </body></html>`; }
 function dvrPDF(L,p){ const w=window.open('','_blank'); if(!w){ toast('Libere as janelas (pop-up) para gerar o PDF.'); return false; }
   w.document.write(dvrHTML(L,p)); w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} },500); return true; }
@@ -13497,7 +13497,7 @@ html.rail-ic #t-divergencias #dv-bip:focus{border-color:var(--acento)!important;
 }
 @media (pointer:coarse){ .dvn-ac .btn{padding:8px 12px} .dvn-chip{padding:9px 16px} }`; document.head.appendChild(st); })();
 
-/* ================= v10.6.80 · Relatório de desempenho da conferência (padrão Health Log) =================
+/* ================= v10.6.80 · Relatório de desempenho da conferência (padrão dos relatórios do Health Search) =================
    Pedido do Tiago (01/12/2026): relatório só das conferências totais dos dias, por período, mostrando o desempenho:
    gráficos da % de conferência, % de divergências e reentregas, tendência (melhorou/piorou) e comparação com o
    período anterior. Fonte: a foto diária do Painel de Gestão (S.gsSnap — fica para sempre no banco), as divergências
@@ -13574,7 +13574,7 @@ table.dv tbody tr:nth-child(even) td{background:#F6F8FA}table.dv tr{break-inside
 .pb{display:inline-block;width:60px;height:7px;border-radius:4px;background:#E3E8EC;vertical-align:middle;margin-right:6px;overflow:hidden}.pb i{display:block;height:100%;background:#0C3A40}
 footer{margin-top:12px;color:#6C757D;font-size:8.5pt;border-top:1px solid #D0D7DE;padding-top:6px;display:flex;justify-content:space-between}
 @media screen{body{max-width:1120px;margin:16px auto;padding:0 12px}}</style></head><body>
-<header>${logo}<div class="t"><h1>Desempenho da Conferência</h1><p>Health Log · Grupo VIVEO — conferência de cargas</p></div>
+<header>${logo}<div class="t"><h1>Desempenho da Conferência</h1><p>Health Search · Grupo VIVEO — conferência de cargas</p></div>
 <div class="q"><b>Período:</b> ${esc(tit)} (${fmtData(de)} a ${fmtData(ate)})<br>${fmtN(R.dias)} dia(s) de operação<br>Gerado em ${new Date().toLocaleString('pt-BR')}${eu?'<br>por '+esc(eu):''}</div></header>
 ${L.length?`<div class="kpis">
 <div class="kpi"><b>${dsP(R.pct)}</b><span>Conferência total</span>${dsSeta(R.pct,RA&&RA.pct,true,dsP)}</div>
@@ -13592,7 +13592,7 @@ ${L.length?`<div class="kpis">
 ${L.slice().reverse().map(x=>`<tr><td>${fmtData(x.dia)}</td><td>${fmtN(x.roms)}</td><td>${fmtN(x.tn)}</td><td>${fmtN(x.tv)}</td><td>${fmtN(x.conf)}</td><td>${fmtN(x.fn)}</td><td><span class="pb"><i style="width:${Math.max(0,Math.min(100,x.pct))}%"></i></span>${dsP(x.pct)}</td><td>${fmtN(x.dn)}</td><td>${dsP(x.pctDv)}</td><td>${fmtN(x.re)}</td><td>${dsP(x.pctRe)}</td></tr>`).join('')}
 </tbody><tfoot><tr><td>Total</td><td>${fmtN(R.roms)}</td><td>${fmtN(R.tn)}</td><td>${fmtN(R.tv)}</td><td>${fmtN(R.conf)}</td><td>${fmtN(R.tn-R.conf)}</td><td>${dsP(R.pct)}</td><td>${fmtN(R.dn)}</td><td>${dsP(R.pctDv)}</td><td>${fmtN(R.re)}</td><td>${dsP(R.pctRe)}</td></tr></tfoot></table>`
 :'<div class="nada" style="padding:30px;text-align:center;border:1px dashed #ced4da;border-radius:8px">Nenhum dia de operação com foto do Painel de Gestão nesse período.</div>'}
-<footer><span>© 2026 Health Log · Grupo VIVEO — uso interno</span><span>Health Search</span></footer>
+<footer><span>© 2026 Health Search — uso interno</span><span>Grupo VIVEO</span></footer>
 </body></html>`; }
 function dsCSV(de,ate){ const L=dsDias(de,ate); const n=v=>String(Math.round(v*10)/10).replace('.',',');
   const linhas=[['Dia','Romaneios','Notas','Volumes','Conferidas','Faltando','% conferência','Divergências','% divergência','Reentregas','% reentregas','Bipes']];
@@ -13620,6 +13620,39 @@ function dsJanela(){ if(document.getElementById('ds-j')) return; const h=hojeISO
 try{ for(let i=REL.length-1;i>=0;i--) if(REL[i][3]==='__conf__') REL.splice(i,1); REL.unshift(['📈 Desempenho da conferência · por período','','','__ds__']); }catch(e){}
 document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('[data-rel]'); if(!c) return; const r=REL[+c.dataset.rel]; if(r&&r[3]==='__ds__'){ e.stopImmediatePropagation(); dsJanela(); } },true);
 try{ if(document.getElementById('rel-lista')) relTela(); }catch(e){}
+
+/* ================= v10.6.81 · Número que é NF de uma nota E pedido de outra: o app pergunta =================
+   Caso real (01/12, 10:23): a câmera leu 755767. Essa é a NF 755767, mas também é o PEDIDO da NF 762364 — o app
+   escolhia sempre o pedido e contou as 5 caixas da NF errada. Agora, quando o número bate com as duas, pergunta qual é.
+   "PED<número>" = forçar pedido (a resposta da pergunta usa isso); "NF<número>" já forçava a NF. */
+{ const _oi=opInterpretar; opInterpretar=function(t){ const m=String(t||'').trim().match(/^PED\s*0*(\d{3,})$/i); if(m) return {tipo:'numero',codigo:m[1],num:opK(m[1]),soPed:true}; return _oi(t); }; }
+function opAmbiguo(num){ try{ const idx=opIndice(); const P=idx.ped.get(num)||[], F=idx.nf.get(num)||[]; if(!P.length||!F.length) return null;
+    const outras=P.filter(a=>a&&a.x&&opK(a.x.nf)!==num); if(!outras.length) return null; return {nf:F[0].x,ped:outras[0].x}; }catch(e){ return null; } }
+{ const _ol=opLer; opLer=function(textos,origem){ try{
+      const L=(Array.isArray(textos)?textos:[textos]).map(x=>String(x||'').trim()).filter(Boolean);
+      if(L.length===1&&/^\d{3,}$/.test(L[0])&&L[0].length!==44&&L[0].length!==31){ const num=opK(L[0]); const a=opAmbiguo(num);
+        if(a){ if(OP.ambiguo) return; OP.ambiguo=true; opSom&&opSom('info');
+          const f=document.createElement('div'); f.className='fundo'; f.style.zIndex='9500';
+          f.innerHTML=`<div class="modal" role="dialog" aria-modal="true" style="max-width:480px"><h2 style="margin-top:0">Qual nota é essa?</h2>
+            <p>O número <b>${esc(num)}</b> é a <b>NF ${esc(num)}</b> e também o <b>pedido</b> de outra nota.</p>
+            <div style="display:grid;gap:8px;margin-top:10px">
+              <button class="btn pri" type="button" data-amb="nf" style="text-align:left;padding:12px">📄 NF ${esc(num)}<br><small style="font-weight:400">${esc(a.nf.dest||'')}${volNum(a.nf.vol)?' · '+volNum(a.nf.vol)+' vol.':''}</small></button>
+              <button class="btn" type="button" data-amb="ped" style="text-align:left;padding:12px">📦 Pedido ${esc(num)} → NF ${esc(opK(a.ped.nf))}<br><small style="font-weight:400">${esc(a.ped.dest||'')}${volNum(a.ped.vol)?' · '+volNum(a.ped.vol)+' vol.':''}</small></button>
+              <button class="btn" type="button" data-amb="x">Cancelar</button></div></div>`;
+          const fim=v=>{ f.remove(); setTimeout(()=>{ OP.ambiguo=false; },400); if(v==='nf') _ol.call(this,['NF'+num],origem); else if(v==='ped') _ol.call(this,['PED'+num],origem); };
+          f.addEventListener('click',e=>{ const b=e.target.closest('[data-amb]'); if(b) fim(b.dataset.amb); else if(e.target===f) fim('x'); });
+          f.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); fim('x'); } });
+          document.body.appendChild(f); setTimeout(()=>{ try{ f.querySelector('[data-amb="nf"]').focus(); }catch(e){} },30); return; } }
+    }catch(e){ console.error(e); }
+    if(OP.ambiguo) return; return _ol.apply(this,arguments); }; }
+
+/* v10.6.81 · a aba Relatórios não tem botão no menu desde a v10.0.1 (os relatórios moraram no Painel de Gestão):
+   o Desempenho da conferência entra no Painel de Gestão, logo abaixo do Painel mensal da gerência. */
+{ const _gm=gsMensal; gsMensal=function(){ const h=_gm.apply(this,arguments);
+    return h+`<div class="gs-mensal" id="gs-desemp"><div class="gs-mensal-t"><h2>📈 Desempenho da conferência</h2><p>Conferência total de cada dia, % de divergências e de reentregas, com gráficos de evolução e comparação com o período anterior. PDF ou Excel.</p></div>
+      <div class="gs-mensal-a"><button class="btn pri" type="button" data-ds-abrir="1">📈 Gerar relatório</button></div></div>`; }; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ds-abrir]'); if(b){ e.preventDefault(); dsJanela(); } });
+(function(){ const st=document.createElement('style'); st.textContent='#t-gestor #gs-desemp{margin-top:12px}'; document.head.appendChild(st); })();
 </script>
 
 </body>

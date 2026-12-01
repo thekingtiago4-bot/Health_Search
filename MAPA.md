@@ -970,10 +970,20 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.81 (01/12/2026) — NF × pedido pergunta; Desempenho no Painel; nome Health Search
+- `opAmbiguo(num)` + wrapper de `opLer`: número solto que é NF de uma nota E pedido de outra (romaneios do dia)
+  abre "Qual nota é essa?" (NF ou Pedido → NF tal). `PED<número>` em `opInterpretar` força pedido (`NF<número>` já forçava NF).
+  Caso real: 01/12 10:23 a câmera leu 755767 e contou as 5 caixas da NF 762364 (pedido 755767).
+- Aba Relatórios não tem botão no menu desde a v10.0.1: o "📈 Desempenho da conferência" entra no Painel de Gestão
+  (wrapper de `gsMensal`, `#gs-desemp`, botão `data-ds-abrir`).
+- Relatórios (Desempenho, Divergências, Reentregas, Excel e cabeçalhos) passam a sair com o nome Health Search.
+- Migração `2026-12-01-004-corrigir-baixas-manuais.sql`: 16 baixas da NF 753399 que estavam na NF 760111 voltaram para
+  a 753399 (cópia antes em hs_versoes, tipo `corrigido`). As 7 da 755767 já tinham sido refeitas certas no app.
+
 ### v10.6.80 (01/12/2026) — Relatório de desempenho da conferência
 - `dsDias(de,ate)` monta um registro por dia a partir de `S.gsSnap` (tn, fn, pct, dn, tv, roms, bipes) +
   reentregas do dia (`RE.ler().dias`). `dsResumo` soma o período, `dsTend` calcula a tendência (mínimos quadrados).
-- `dsHTML`: relatório no padrão Health Log (mesmo cabeçalho, cores e rodapé de `dvrHTML`), com 6 números e
+- `dsHTML`: relatório no padrão dos relatórios do app (Health Search) (mesmo cabeçalho, cores e rodapé de `dvrHTML`), com 6 números e
   comparação com o período anterior do mesmo tamanho (`dsSeta`), texto de tendência, gráficos em SVG (`dsLinha` para
   a % de conferência com a reta de tendência; `dsBarras` para a % de divergência e as reentregas) e tabela por dia.
 - `dsJanela`: escolhe o período (este mês, mês passado, 30/90 dias, este ano, datas) e gera PDF ou Excel (`dsCSV`).

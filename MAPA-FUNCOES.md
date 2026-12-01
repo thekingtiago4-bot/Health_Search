@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 01/12/2026 10:22 · versão 10.6.80
+Gerado em 01/12/2026 11:07 · versão 10.6.81
 
 
 ## a1
@@ -821,6 +821,7 @@ Gerado em 01/12/2026 10:22 · versão 10.6.80
 - `opAbrirDia` — linha 5644
 - `opAcharDados` — linha 9147
 - `opAltaVol` — linha 9154
+- `opAmbiguo` — linha 13629
 - `opAoVivo` — linha 5652
 - `opApagar` — linha 5665
 - `opApagarLote` — linha 12281

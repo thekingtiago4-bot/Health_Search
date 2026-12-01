@@ -1772,8 +1772,15 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(dn==='true,true,true,true','divergências nova tela: "02 de 07", filtro do mês, edição em lista no histórico, Baixa resolve ('+dn+')'); }
   { const ds=await p.evaluate(()=>{ const g0=S.gsSnap; try{ S.gsSnap={'2026-11-02':{tn:100,fn:10,pct:90,dn:4,tv:500,roms:5},'2026-11-03':{tn:100,fn:0,pct:100,dn:2,tv:500,roms:5},'2026-10-30':{tn:50,fn:0,pct:100,dn:1}};
         const L=dsDias('2026-11-01','2026-11-30'); const R=dsResumo(L); const h=dsHTML('2026-11-01','2026-11-30','Teste');
-        return [L.length,Math.round(R.pct*10)/10,R.pctDv,/Desempenho da Conferência/.test(h)&&/Health Log/.test(h)&&/<svg/.test(h),REL[0][3]].join(','); }
+        return [L.length,Math.round(R.pct*10)/10,R.pctDv,/Desempenho da Conferência/.test(h)&&/Health Search/.test(h)&&!/Health Log/.test(h)&&/<svg/.test(h),REL[0][3]].join(','); }
       finally{ S.gsSnap=g0; } });
     ok(ds==='2,95,3,true,__ds__','relatório de desempenho: dias do período, % total e % divergência, gráficos, primeiro da aba Relatórios ('+ds+')'); }
+  { const am=await p.evaluate(async()=>{ const r0=S.romaneios, b0=OP.bipes.slice(), d0=OP.dia; try{ document.querySelectorAll('.fundo').forEach(f=>f.remove()); irPara('operacao'); OP.dia=hojeISO();
+        S.romaneios=[{id:'zz',numero:'1',base:'CAJ',importadoEm:new Date().toISOString(),rows:[{nf:'755767',ped:'748877',vol:'2',dest:'A'},{nf:'762364',ped:'755767',vol:'5',dest:'B'}]}];
+        const n0=OP.bipes.length; opLer(['755767'],'teclado'); await new Promise(r=>setTimeout(r,150)); const m=[...document.querySelectorAll('.fundo .modal')].pop(); const perg=/Qual nota é essa/.test(m?m.textContent:''); const nada=OP.bipes.length===n0;
+        m.querySelector('[data-amb="ped"]').click(); await new Promise(r=>setTimeout(r,250)); const u=OP.bipes.find(b=>!b0.includes(b))||{};
+        const gs=/data-ds-abrir/.test(gsMensal()); return [perg,nada,u.nf,gs].join(','); }
+      finally{ S.romaneios=r0; OP.bipes=b0; OP.dia=d0; document.querySelectorAll('.fundo').forEach(f=>f.remove()); OP.ambiguo=false; renderTudo(); } });
+    ok(am==='true,true,762364,true','número que é NF de uma nota e pedido de outra: pergunta qual; Desempenho no Painel de Gestão ('+am+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();
