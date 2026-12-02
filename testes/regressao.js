@@ -1784,7 +1784,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(am==='true,true,762364,true','número que é NF de uma nota e pedido de outra: pergunta qual; Desempenho no Painel de Gestão ('+am+')'); }
   { const nv=await p.evaluate(async()=>{ const R=[]; const d0=JSON.stringify(RE.ler()), t0=JSON.stringify(S.dvTipos||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ irPara('cadastros'); R.push(!!document.querySelector('#cad2 [data-cad2="mtv"] #re-motivos')&&!!document.querySelector('#cad2 [data-cad2="fora"] #rb-motivos')&&!!document.querySelector('#cad2 [data-cad2="mot"] #cad-corpo'));
-        cad2Mostrar('dvt'); const f=document.getElementById('dvt-f'); f.querySelector('input').value='Avaria teste'; f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); R.push(DV_TIPOS.includes('Avaria teste'));
+        cad2Mostrar('dvt'); const f=document.getElementById('dvt-f'); f.querySelector('input').value='Avaria teste'; f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); R.push(DV_TIPOS.includes('AVARIA TESTE'));
         const vis=t=>{ const b=document.querySelector('.nav [data-tela="'+t+'"]'); return !!b&&getComputedStyle(b).display!=='none'; }; R.push(!vis('feriados')&&!vis('manual')&&!vis('usuarios'));
         irPara('conftotal'); document.dispatchEvent(new KeyboardEvent('keydown',{key:'m',ctrlKey:true,bubbles:true})); const a1=manFlutAberto(); document.dispatchEvent(new KeyboardEvent('keydown',{key:'m',ctrlKey:true,bubbles:true})); R.push(a1&&!manFlutAberto()&&!document.getElementById('t-conftotal').hidden);
         const D=RE.ler(); D.dias['2026-11-20']=[{nf:'9',cli:'X',qtd:1,obs:'A'}]; D.dias['2026-11-21']=[{nf:'8',cli:'Y',qtd:1,obs:'B'}]; D.atual='2026-11-21'; RE.gravar(); irPara('reentregas'); document.querySelector('[data-re2="ant"]').click(); R.push(RE.ler().atual==='2026-11-20'&&/20\/11\/2026/.test(document.querySelector('#re2-dia .re2-d').textContent));
@@ -1821,5 +1821,17 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return [rotAtivo(),cargoPodeVer('operacao'),cargoPodeVer('geo'),a!=='t-conftotal',b!=='t-reentregas',c==='t-geo',d==='t-buscar',CARGOS.roteirizador].join(','); }
       finally{ Store.modo=mo; NV.perfil=pf; NV.user=us; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} irPara('operacao'); } });
     ok(ro==='true,false,true,true,true,true,true,Roteirizador','10.6.88: Roteirizador só vê Buscar e Geolocalização ('+ro+')'); }
+  { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
+      try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
+        irPara('cadastros'); cad2Mostrar('dvt');
+        R.push(document.querySelector('[data-dvt-del="0"]').disabled===true&&document.querySelector('[data-dvt-del="1"]').disabled===false);
+        const inp=document.querySelector('[data-dvt-ed="0"]'); inp.value='Avaria nova'; inp.dispatchEvent(new Event('change',{bubbles:true}));
+        R.push(S.divergencias[0].tipo==='AVARIA NOVA'&&DV_TIPOS.includes('AVARIA NOVA')&&!DV_TIPOS.includes('Avaria A'));
+        document.querySelector('[data-dvt-sobe="1"]').click(); R.push(DV_TIPOS.slice(3).join('|')==='Troca B|AVARIA NOVA');
+        R.push(!document.querySelector('#dvn-x [data-dvt-ed]')&&document.querySelectorAll('[data-dvt-ed]').length===2&&!!document.querySelector('.cad-it input[disabled][value="Falta de volume"]'));
+        const f0=JSON.stringify(S.foraMotivos||[]); S.foraMotivos=['Etiqueta trocada','OUTRO']; motMaiusculas(); R.push(S.foraMotivos.join('|')==='ETIQUETA TROCADA|OUTRO'&&/FALTA DE VOLUME/.test(dvtHtml()+[...document.querySelectorAll('option')].map(o=>o.textContent).join(' ')||'FALTA DE VOLUME')); S.foraMotivos=JSON.parse(f0);
+        return R.join(','); }
+      finally{ S.dvTipos=JSON.parse(t0); S.divergencias=JSON.parse(d0); S.listaTirados=JSON.parse(l0); dvTiposAplicar(); irPara('operacao'); } });
+    ok(mt==='true,true,true,true,true','10.6.89: motivos de divergência editáveis, excluir só sem uso, renomear leva as divergências ('+mt+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

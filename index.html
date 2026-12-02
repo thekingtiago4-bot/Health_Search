@@ -1324,7 +1324,7 @@ root.hsFetchComPrazo=function(url,op){ op=op||{}; if(op.signal) return fetch(url
 (function(root){
 const V='1', P={};
 /* versão por arquivo: mudou só um arquivo de a/? suba só a dele aqui (o resto continua guardado no aparelho) */
-const VERS={'manual.js':'3'};
+const VERS={'manual.js':'4'}; /* v11.0.00: fotos novas do manual */
 const url=n=>'a/'+n+'?v='+(VERS[n]||V);
 function js(n){ return new Promise((ok,er)=>{ const s=document.createElement('script'); s.src=url(n); s.async=false;
   s.onload=()=>ok(); s.onerror=()=>{ s.remove(); er(new Error('não carregou '+n+' (sem internet na primeira vez?)')); }; document.head.appendChild(s); }); }
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.88', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.00', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -6103,7 +6103,7 @@ function dvBadge(){ const q=$('#qt-dv'); if(!q) return; const n=dvS().filter(d=>
   <form class="dv-form" id="dv-form" autocomplete="off"><input type="hidden" id="dv-id">
     <label>Pedido<input id="dv-ped" inputmode="numeric" placeholder="Ex.: 722548"></label>
     <label>NF<input id="dv-nf" inputmode="numeric" placeholder="ou bipe a DANFE"></label>
-    <label>Tipo<select id="dv-tipo">${DV_TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></label>
+    <label>Tipo<select id="dv-tipo">${DV_TIPOS.map(t=>`<option value="${esc(t)}">${esc(String(t).toUpperCase())}</option>`).join('')}</select></label>
     <label>Volumes envolvidos<input id="dv-qtd" type="number" min="0" placeholder="Ex.: 5"></label>
     <label>Volumes da nota <small class="sub" style="margin:0;font-weight:400">(total)</small><input id="dv-tot" type="number" min="0" placeholder="Ex.: 31"></label>
     <label>Cliente<input id="dv-cli" placeholder="preenche sozinho se estiver no romaneio"></label>
@@ -6192,7 +6192,7 @@ function dvJanelaFalta(l){ return new Promise(res=>{ const ja=dvAcha(l.ped,l.nf)
     ${(vol&&vol>1&&vol<=VOL_GRADE_MAX)?`<div style="font-weight:600;margin-bottom:4px">Quais caixas <u>faltaram</u>? <span class="sub" style="margin:0;font-weight:400">a nota tem ${vol} — marque as que não chegaram</span></div>${volGradeHtml(vol,(ja&&ja.falt)||[],'dcx')}<p class="sub" id="dvj-r" style="margin:2px 0 8px"></p>`:''}
     ${vol===1?'':'<div class="ve-mao"><button type="button" class="btn mini" data-dvj-mao="1">✍ Escrever as caixas à mão</button><span class="ve-res" id="dvj-m"></span></div>'}
     <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Quantos volumes faltam?${vol?` <span class="sub" style="margin:0;font-weight:400">a nota tem ${vol} volume(s)</span>`:''}<input type="number" min="1" ${vol?`max="${vol}"`:''} inputmode="numeric" id="dvj-q" value="${ja&&ja.qtd?ja.qtd:''}" style="font-size:1.6rem;padding:10px;border:2px solid #C2255C;border-radius:10px;background:var(--sup);color:inherit"></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600;margin-top:10px">Tipo<select id="dvj-t" style="padding:8px;border:1.5px solid var(--linha);border-radius:8px;background:var(--sup);color:inherit">${DV_TIPOS.map(t=>`<option ${(ja?ja.tipo:'Falta de volume')===t?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600;margin-top:10px">Tipo<select id="dvj-t" style="padding:8px;border:1.5px solid var(--linha);border-radius:8px;background:var(--sup);color:inherit">${DV_TIPOS.map(t=>`<option value="${esc(t)}" ${(ja?ja.tipo:'Falta de volume')===t?'selected':''}>${esc(String(t).toUpperCase())}</option>`).join('')}</select></label>
     <label style="display:flex;flex-direction:column;gap:4px;font-weight:600;margin-top:10px">Observação (opcional)<input id="dvj-o" value="${esc(ja&&ja.obs||'')}" style="padding:8px;border:1.5px solid var(--linha);border-radius:8px;background:var(--sup);color:inherit"></label>
     <div class="botoes"><button class="btn" data-r="0" type="button">Cancelar</button><button class="btn pri" data-r="1" type="button">Salvar</button></div></div>`;
   document.body.appendChild(f); const q=f.querySelector('#dvj-q'); setTimeout(()=>q.focus(),30);
@@ -7583,7 +7583,7 @@ function foraDialogo(dados,aoFim){ const f=document.createElement('div'); f.clas
    <form id="fd-f" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
     <label>NF*<input name="nf" value="${esc(dados.nf||'')}" required inputmode="numeric"></label><label>Pedido<input name="ped" value="${esc(dados.ped||'')}"></label>
     <label style="grid-column:span 2">Cliente<input name="dest" value="${esc(dados.dest||'')}"></label><label>Cidade<input name="cid" value="${esc(dados.cid||'')}"></label><label>Volumes<input name="vol" value="${esc(dados.tot||dados.vol||'1')}" inputmode="numeric"></label>
-    <label>Motivo*<select name="motivo" required>${foraMot().map(m=>`<option>${esc(m)}</option>`).join('')}</select></label><label>Origem*<select name="origem" required><option value="">Escolher…</option>${FORA_ORI.map(o=>`<option${o===sug?' selected':''}>${o}</option>`).join('')}</select></label>
+    <label>Motivo*<select name="motivo" required>${foraMot().map(m=>`<option>${esc(String(m).toUpperCase())}</option>`).join('')}</select></label><label>Origem*<select name="origem" required><option value="">Escolher…</option>${FORA_ORI.map(o=>`<option${o===sug?' selected':''}>${o}</option>`).join('')}</select></label>
     <label style="grid-column:span 2">Observação<input name="obs" placeholder="opcional"></label>
     <div class="botoes" style="grid-column:span 2"><button class="btn" type="button" data-x>Cancelar</button><button class="btn pri" type="submit">Acrescentar</button></div></form></div>`;
   document.body.appendChild(f); f.querySelector('[data-x]').onclick=()=>f.remove();
@@ -7602,7 +7602,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 /* no editor de romaneio: motivo e origem para as notas acrescentadas */
 { const _rs=redSalvar; redSalvar=async function(){ if(!RED.r) return; { const b=$('#red-bip'); const v=b?b.value.replace(/\D/g,''):''; if(v.length===44){ b.value=''; try{ $('#red-st').textContent='Buscando no Meu Danfe…'; redAdicionar(await redPelaChave(v),'danfe'); }catch(er){ toast('Não consegui puxar a chave: '+er.message); return; } } }
   const id=RED.r.id; if(!RED.novas.length) return _rs(); const d=await new Promise(res=>{ const f=document.createElement('div'); f.className='fundo'; f.style.zIndex='1500'; const sug=foraOrigemSug(RED.novas[0]);
-    f.innerHTML=`<div class="modal" role="dialog" style="max-width:460px"><h2>Por que essas ${RED.novas.length} nota(s) entraram depois?</h2><form id="fm-f" style="display:grid;gap:8px"><label>Motivo<select name="motivo">${foraMot().map(m=>`<option>${esc(m)}</option>`).join('')}</select></label><label>Origem<select name="origem"><option value="">Escolher…</option>${FORA_ORI.map(o=>`<option${o===sug?' selected':''}>${o}</option>`).join('')}</select></label><label>Observação<input name="obs" placeholder="opcional"></label><div class="botoes"><button class="btn" type="button" data-x>Voltar</button><button class="btn pri" type="submit">Salvar</button></div></form></div>`;
+    f.innerHTML=`<div class="modal" role="dialog" style="max-width:460px"><h2>Por que essas ${RED.novas.length} nota(s) entraram depois?</h2><form id="fm-f" style="display:grid;gap:8px"><label>Motivo<select name="motivo">${foraMot().map(m=>`<option>${esc(String(m).toUpperCase())}</option>`).join('')}</select></label><label>Origem<select name="origem"><option value="">Escolher…</option>${FORA_ORI.map(o=>`<option${o===sug?' selected':''}>${o}</option>`).join('')}</select></label><label>Observação<input name="obs" placeholder="opcional"></label><div class="botoes"><button class="btn" type="button" data-x>Voltar</button><button class="btn pri" type="submit">Salvar</button></div></form></div>`;
     document.body.appendChild(f); f.querySelector('[data-x]').onclick=()=>{ f.remove(); res(null); }; f.querySelector('#fm-f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)); f.remove(); res(d); }; });
   if(!d) return; const novas=RED.novas.slice(); await _rs(); const r=(S.romaneios||[]).find(x=>x.id===id); if(!r) return; for(const x of novas){ const l=r.rows.find(y=>opK(y.nf)===opK(x.nf)); if(!l) continue; Object.assign(l._add||(l._add={}),{motivo:d.motivo,orig:d.origem||foraOrigemSug(l),obs:d.obs}); foraRegistrar(r,l,d.motivo+(d.obs?' — '+d.obs:''),d.origem||foraOrigemSug(l)||'Outra','edição do romaneio'); } salvar(); }; }
 
@@ -13368,7 +13368,7 @@ function dvnMontar(){ const sec=document.getElementById('t-divergencias'); if(!s
   const linha=d=>{ const [tt,tc]=dvnTipo(d); const v=dvnValor(d); const qt=dvnQtdTxt(d); const st=DV_ST[d.st]||DV_ST.aberta; const rom=d.rom||(d.apareceu&&d.apareceu.rom)||'';
     if(DVN.edit){ const inp=(k,val,extra)=>`<input class="dvn-in" data-dvn-ed="${k}" data-id="${esc(d.id)}" value="${esc(val==null?'':val)}" ${extra||''}>`;
       return `<div class="dvn-tr ${col}"><span><b>${dvNum(d)}</b>${inp('d',String(d.d||'').slice(0,10),'type="date"')}</span>
-        <span><select class="dvn-in" data-dvn-ed="tipo" data-id="${esc(d.id)}">${DV_TIPOS.map(t=>`<option ${d.tipo===t?'selected':''}>${t}</option>`).join('')}</select><select class="dvn-in" data-dvn-ed="st" data-id="${esc(d.id)}">${Object.entries(DV_ST).map(([k,o])=>`<option value="${k}" ${d.st===k?'selected':''}>${o.t}</option>`).join('')}</select></span>
+        <span><select class="dvn-in" data-dvn-ed="tipo" data-id="${esc(d.id)}">${DV_TIPOS.map(t=>`<option value="${esc(t)}" ${d.tipo===t?'selected':''}>${esc(String(t).toUpperCase())}</option>`).join('')}</select><select class="dvn-in" data-dvn-ed="st" data-id="${esc(d.id)}">${Object.entries(DV_ST).map(([k,o])=>`<option value="${k}" ${d.st===k?'selected':''}>${o.t}</option>`).join('')}</select></span>
         <span>${inp('cli',d.cli)}</span><span>${inp('nf',d.nf,'inputmode="numeric"')}</span><span>${inp('ped',d.ped,'inputmode="numeric"')}</span>
         <span class="dvn-qt">${inp('qtd',d.qtd,'type="number" min="0"')}<small>de</small>${inp('tot',d.tot||'','type="number" min="0" placeholder="'+(dvnTot(d)||'')+'"')}</span>
         <span>${inp('obs',d.obs)}</span><span class="dvn-ac"><button class="btn mini" type="button" data-dvn-hist="${esc(d.id)}" title="Histórico">🕘</button></span></div>`; }
@@ -14287,6 +14287,139 @@ try{ cargoAplicar(); }catch(e){}
 { const _pv=permVerificar; permVerificar=function(){ if(rotAtivo()) return; return _pv.apply(this,arguments); }; }
 { const _cap=cargoAplicar; cargoAplicar=function(){ const r=_cap.apply(this,arguments); try{ if(rotAtivo()){ const ps=document.getElementById('perm-sheet'); if(ps) ps.remove(); } }catch(e){} return r; }; }
 (function(){ const st=document.createElement('style'); st.textContent='#cf-topo .cf-logo2{background:none!important;padding:0!important;overflow:hidden}#cf-topo .cf-logo2 img{width:100%;height:100%;display:block;border-radius:10px}'; document.head.appendChild(st); })();
+
+/* ================= v10.6.89 · Motivos de divergência editáveis (igual aos de reentrega) =================
+   Os que o Tiago cadastra: renomear no próprio campo (as divergências que usam o nome antigo passam para o novo, com
+   histórico), subir na ordem e Excluir só quando nenhuma divergência usa. Falta de volume / Sobra de volume / Outro ficam
+   travados: o app conta falta e sobra por esses nomes em vários lugares (contas, avisos, relatórios). */
+dvtHtml=function(){ const ex=DV_TIPOS.slice(3); const uso=t=>dvS().filter(d=>hsTxtK(d.tipo)===hsTxtK(t)).length;
+  return `<div class="cad-bx"><h3>⚠ Motivos de divergência</h3><p class="sub" style="margin:0 0 8px">São os tipos que aparecem ao registrar uma divergência; a ordem daqui é a ordem da lista. Só dá para excluir motivo que nenhuma divergência usa.</p>
+    <form class="cad-add" id="dvt-f"><input class="bus" name="n" placeholder="Novo motivo (ex.: Avaria na transferência)" required><button class="btn pri mini">Cadastrar</button></form>
+    ${DV_TIPOS_BASE.map(t=>`<div class="cad-it"><div><input class="bus" value="${esc(t)}" disabled><small class="u">${uso(t)} divergência(s) · 🔒 fixo (o app conta falta e sobra por ele)</small></div><span></span></div>`).join('')}
+    ${ex.map((t,i)=>{ const u=uso(t); return `<div class="cad-it"><div><input class="bus" data-dvt-ed="${i}" value="${esc(t)}"><small class="u">${u} divergência(s)</small></div><span><button class="btn mini" type="button" data-dvt-sobe="${i}" title="Subir" ${i===0?'disabled':''}>▲</button> <button class="btn mini perigo" type="button" data-dvt-del="${i}" ${u?`disabled title="Em uso em ${u} divergência(s): não dá para excluir"`:''}>Excluir</button></span></div>`; }).join('')}</div>`; };
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-dvt-del]'); if(!b) return; const t=DV_TIPOS.slice(3)[+b.dataset.dvtDel];
+  const u=dvS().filter(d=>hsTxtK(d.tipo)===hsTxtK(t)).length; if(u){ e.stopImmediatePropagation(); e.preventDefault(); toast(`“${t}” está em ${u} divergência(s): não dá para excluir.`); } },true);
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-dvt-sobe]'); if(!b) return; const i=+b.dataset.dvtSobe; const L=(S.dvTipos=S.dvTipos||[]);
+  const ex=DV_TIPOS.slice(3); if(i<=0||i>=ex.length) return; const a=ex[i-1], c=ex[i]; const ia=L.findIndex(x=>hsTxtK(x)===hsTxtK(a)), ic=L.findIndex(x=>hsTxtK(x)===hsTxtK(c)); if(ia<0||ic<0) return;
+  [L[ia],L[ic]]=[L[ic],L[ia]]; dvTiposAplicar(); salvar(); cad2Mostrar('dvt'); });
+document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||t.dataset.dvtEd==null) return; const i=+t.dataset.dvtEd; const ex=DV_TIPOS.slice(3); const ant=ex[i]; const v=String(t.value||'').trim();
+  if(!ant) return; if(!v){ t.value=ant; return; } if(hsTxtK(v)===hsTxtK(ant)) return;
+  if(DV_TIPOS.some(x=>hsTxtK(x)===hsTxtK(v))){ toast('Esse motivo já existe.'); t.value=ant; return; }
+  const L=(S.dvTipos=S.dvTipos||[]); const k=L.findIndex(x=>hsTxtK(x)===hsTxtK(ant)); if(k<0) return; L[k]=v; hsMotTirar('dvTipos',[ant]); hsMotVolta('dvTipos',[v]);
+  const eu=(typeof opEu==='function'?opEu():''), ag=new Date().toISOString(); let n=0;
+  for(const d of dvS()) if(hsTxtK(d.tipo)===hsTxtK(ant)){ d.tipo=v; (d.hist=d.hist||[]).push({em:ag,por:eu,t:`Motivo renomeado no cadastro: “${ant}” → “${v}”.`}); n++; }
+  dvTiposAplicar(); salvar(); try{ dvRender(); }catch(x){} cad2Mostrar('dvt'); toast(n?`Motivo renomeado. ${n} divergência(s) acompanharam o nome novo.`:'Motivo renomeado.'); });
+
+/* ================= v10.6.89 · Motivos sempre em MAIÚSCULAS (pedido do Tiago: "todas as abas de motivos") =================
+   Reentrega (já era), divergência e nota acrescentada depois: o campo mostra e grava em maiúsculas; os que já existiam
+   passam para maiúsculas uma vez (o banco compara sem diferenciar, então nada duplica nem volta). Os 3 fixos da
+   divergência só APARECEM em maiúsculas — o valor guardado continua o mesmo, porque as contas usam esse nome. */
+function motMaiusculas(){ let mud=false; try{
+    if(Array.isArray(S.foraMotivos)){ const n=S.foraMotivos.map(m=>String(m).toUpperCase()); if(JSON.stringify(n)!==JSON.stringify(S.foraMotivos)){ S.foraMotivos=n; mud=true; } }
+    if(Array.isArray(S.dvTipos)){ const n=S.dvTipos.map(m=>String(m).toUpperCase()); if(JSON.stringify(n)!==JSON.stringify(S.dvTipos)){ const mapa=new Map(S.dvTipos.map((m,i)=>[m,n[i]])); S.dvTipos=n; for(const d of dvS()) if(mapa.has(d.tipo)) d.tipo=mapa.get(d.tipo); dvTiposAplicar(); mud=true; } }
+  }catch(e){} return mud; }
+{ let n=0; const t=setInterval(()=>{ n++; if(!window.__storeInitFeito){ if(n>40) clearInterval(t); return; } clearInterval(t); try{ if(motMaiusculas()) salvar(); }catch(e){} },1700); }
+{ const _na=nuvAplicar; nuvAplicar=function(chave){ const r=_na.apply(this,arguments); if(chave==='s:foraMotivos'||chave==='s:dvTipos'){ try{ if(motMaiusculas()) salvar(); }catch(e){} } return r; }; }
+/* novos e renomeados já entram em maiúsculas */
+document.addEventListener('submit',e=>{ if(e.target&&(e.target.id==='dvt-f'||e.target.id==='fm-add')){ const i=e.target.querySelector('input[name="n"]'); if(i) i.value=String(i.value||'').toUpperCase(); } },true);
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.dataset&&(t.dataset.dvtEd!=null||t.dataset.fmEd!=null)) t.value=String(t.value||'').toUpperCase(); },true);
+(function(){ const st=document.createElement('style'); st.textContent=`
+#dvt-f input,#fm-add input,#cad-mtv-f input,[data-dvt-ed],[data-fm-ed],[data-cad-mtv],#dvt-box .cad-it input,#rb-motivos .cad-it input{text-transform:uppercase}
+.dvn-tag{text-transform:uppercase;letter-spacing:.03em}`; document.head.appendChild(st); })();
+
+/* ================= v11.0.00 · Manual reescrito para o lançamento (pedido do Tiago: "o manual tá antigo") =================
+   Substitui o conteúdo antigo inteiro (as seções e as fotos de antes descreviam telas que mudaram). Fotos novas em a/manual.js. */
+try{ MAN.splice(0,MAN.length,
+ {id:'inicio',t:'Primeiros passos',img:'v11-mural',intro:'O Health Search reúne romaneios, conferência, reentregas, divergências, agendamentos e o mapa de regiões num só lugar, online, para toda a equipe.',
+  passos:[['Abrir e instalar','Abra o endereço do Health Search no Chrome. No celular ou tablet, toque em “Instalar” quando aparecer: o app fica na tela inicial com o ícone da bússola.'],
+   ['Entrar','Digite seu usuário (ex.: nome.sobrenome) ou e-mail e a senha. No primeiro acesso o app pede para trocar a senha. Esqueceu? Fale com o administrador.'],
+   ['Mural do dia','A tela inicial mostra os números do dia (romaneios, notas, volumes, fora do romaneio, reentregas, divergências e agendados), a conferência de hoje, os romaneios mais atrasados, as divergências abertas, as reentregas do dia, os feriados e os agendados. Toque em qualquer quadro para abrir a tela dele.'],
+   ['Menu','No computador, a barra de ícones fica à esquerda; no celular, no ☰. Os números laranja ao lado dos ícones mostram pendências.'],
+   ['Salvo na nuvem','A bolinha do topo mostra o status: verde = tudo salvo, amarela = salvando ou sem internet (o app guarda e envia sozinho), vermelha = precisa de atenção. O botão Salvar envia na hora.'],
+   ['Atualização','O app se atualiza sozinho quando sai versão nova. A versão aparece no rodapé do menu e na capa deste manual.']]},
+ {id:'operacao',t:'NexBip — conferência por câmera ou leitor',img:'v11-operacao',intro:'Cada bipe é cruzado com os romaneios do dia. Um bipe já conta a nota na porcentagem.',
+  passos:[['Bipar','Toque em 📷 Abrir câmera e aponte para a etiqueta (QR do volume) ou o código de barras da DANFE. Com leitor de mão, é só bipar com o campo selecionado.'],
+   ['Zoom da câmera','O botão 🔍 troca 1×, 2× e 3×. Onde a câmera tem zoom, já abre em 2×; onde não tem, o app amplia o centro (a mira) para ler etiqueta pequena de mais longe.'],
+   ['Cores e sons','A tela pisca na cor do resultado, com o ícone grande: ✔ verde conferido, ✖ vermelho fora do romaneio, ! amarelo sem nota, ⧉ azul duplicado, ↻ roxo reentrega, ⚠ rosa divergência. O som e a força da cor se escolhem em Ajustes › 🔊 Sons do bipe.'],
+   ['⏱ Pausa entre bipes','Uma etiqueta por vez, com 1,5 segundo entre um bipe e outro. A mesma etiqueta parada na frente da câmera não é bipada de novo.'],
+   ['Número que é NF e pedido','Se o número lido for a NF de uma nota e o pedido de outra, o app pergunta qual é antes de contar.'],
+   ['Vários volumes','Nota com mais de um volume: a câmera para e pergunta se todos os volumes estão presentes (✓) ou não (✗). Conte as caixas e responda.'],
+   ['Caixas sem nota e problemas','Ao lado de “Bipes” aparecem “📦 caixas sem nota” (abre a lista) e “🧹 Limpar problemas”, que apaga de uma vez os bipes duplicados e os fora do romaneio do dia.'],
+   ['Desfazer e fechar o turno','“Desfazer meu último bipe” corrige um bipe errado. “Fechamento do turno” monta o resumo do dia para o grupo.']]},
+ {id:'conftotal',t:'Conferência total',img:'v11-conftotal',intro:'O andamento do dia: quanto foi conferido no total e em cada romaneio.',
+  passos:[['Círculo do dia','Mostra a porcentagem conferida. Passe o mouse (ou toque) para ver quanto está conferido, em divergência e faltando.'],
+   ['Faltando e valor','Os quadros mostram as notas e o valor que faltam e as divergências de hoje. Toque para ver a lista.'],
+   ['Romaneios','A tabela traz cada romaneio com a base (CAJ, DF, MESA, MG…), o motorista, as notas e a barra de conferência. Toque na linha para ver as notas.'],
+   ['Dar baixa à mão','Na busca da tela, digite NF, pedido, cliente ou cidade e use ✔ Dar baixa na nota (Líder, NexConf e Administrador).'],
+   ['Divergência conta como conferida','Nota em divergência já foi conferida: ela entra na porcentagem.']]},
+ {id:'buscar',t:'Buscar',img:'v11-buscar',intro:'Encontra qualquer nota nos romaneios carregados, no banco de romaneios e nas divergências.',
+  passos:[['Buscar','Digite ou bipe a NF, o pedido, o cliente ou a chave da DANFE e toque em Buscar. Ctrl+K abre a busca de qualquer tela.'],
+   ['Resultado','Mostra o romaneio, o cliente, a cidade, os volumes e o valor da nota. Se a nota for divergência, aparece o aviso com o número.'],
+   ['Vários números','Cole uma lista de números de uma vez: o app confere todos e mostra o resultado de cada um.']]},
+ {id:'viaminas',t:'Via Minas',img:'v11-viaminas',intro:'Cidades da região Minas Gerais e Região nos romaneios carregados.',
+  passos:[['Cidades','Toque numa cidade para ver em quais romaneios ela tem notas e se já dá para soltar a rota.'],
+   ['Previsão e chegada','Registre a previsão de chegada das transferências e marque quando chegarem.']]},
+ {id:'reentregas',t:'Reentregas',img:'v11-reentregas',intro:'Notas que voltam a sair. Tela enxuta: o dia, a busca, os números e a tabela.',
+  passos:[['Escolher o dia','Use ‹ › para ir ao dia anterior ou ao próximo. Tocando na data, escolha qualquer dia; se ainda não existir, o app pergunta se cria.'],
+   ['Lançar','Bipe a chave da NF-e (44 dígitos) ou digite o número da NF e Enter. O app preenche a linha. O motorista entra como BASE; troque na linha se for outro.'],
+   ['Reentregas detectadas','A linha de aviso mostra as notas que voltaram nos romaneios de hoje. A janela tem duas abas: Reentregas (digite o motivo) e Divergências que chegaram (marque “Dar baixa” — ele vem desmarcado de propósito).'],
+   ['Menu ⋯','Imprimir, Exportar planilha (perguntam se é só o dia ou o mês inteiro), Novo dia, Fazer backup, Api-Key do Meu Danfe e Apagar dia (administrador).'],
+   ['Painel','A aba Painel traz os gráficos: clientes, valores, meses, regiões, tipos e estados.']]},
+ {id:'divergencias',t:'Divergências',img:'v11-divergencias',intro:'Falta, sobra ou outro problema de volume registrado na conferência.',
+  passos:[['Registrar','Bipe a nota ou a etiqueta no campo do topo e diga quantos volumes faltam (ou marque quais caixas). “Ou preencher à mão” abre o formulário completo.'],
+   ['Dar baixa na hora','Se a nota bipada já for divergência aberta, aparece o aviso “✅ Dar baixa agora”: Enter dá a baixa e o app pergunta quantas chegaram (X de N). Chegou só parte: ela continua aberta com o que falta.'],
+   ['Lista','Mostra tipo, cliente, NF, pedido, valor e “Faltam 02 de 07”. Filtre por Abertas, Apareceram, Resolvidas ou Todas e por período (este mês, mês passado, escolher mês, de… até…).'],
+   ['Paradas há mais de 3 dias','O aviso rosa lista as divergências abertas há mais de 3 dias. “📋 Copiar cobrança” e “WhatsApp” montam a mensagem para cobrar a origem.'],
+   ['Editar em lista (administrador)','“✏️ Editar em lista” deixa corrigir qualquer campo direto na tabela; cada mudança vai para o histórico (🕘) e vale em todas as abas e relatórios.']]},
+ {id:'romaneios',t:'Romaneios',img:'v11-romaneios',intro:'Os romaneios do dia e o Banco de romaneios (dias anteriores).',
+  passos:[['Carregar','Arraste os PDFs dos romaneios (e os XMLs das notas) para a área tracejada ou toque nela para escolher. Todos os colegas recebem na hora.'],
+   ['Tabela','Cada romaneio mostra base, motorista, notas, volumes, valor e conferência, com Ver notas, Editar, Excel e Remover.'],
+   ['Nota que chegou depois','Edite o romaneio do dia (ex.: MESA) e bipe a DANFE. O app pergunta o motivo e a origem (inclusive “Diversos”).'],
+   ['Simulação','Tire cidades ou bases da conta para simular a operação; as cidades tiradas aparecem na lista.']]},
+ {id:'geo',t:'Mapa e geolocalização',img:'v11-geo',intro:'Regiões, bases e cidades atendidas. O mapa fica guardado no banco e nunca se perde: se uma gravação vier menor, fica o último mapa bom.',
+  passos:[['Consultar','Digite a cidade para ver a região (rota) e a base que atendem.'],
+   ['Regiões','O Editor de regiões monta e ajusta as regiões; os feriados aparecem no mapa.'],
+   ['Publicar','Só o administrador publica o mapa para a equipe (📤 Publicar mapa).']]},
+ {id:'checklist',t:'Checklist dos agregados',img:'v11-checklist',intro:'Validade dos checklists dos motoristas agregados — 30 dias a partir da realização.',
+  passos:[['Cores','Verde válido, amarelo faltam até 4 dias, laranja falta 1 dia ou vence hoje, vermelho vencido, cinza sem data ou desativado.'],
+   ['Enviar e baixar','“Enviar no WhatsApp” manda a lista para o grupo; “Baixar a de hoje” gera a planilha.']]},
+ {id:'gestor',t:'Painel de Gestão e relatórios',img:'v11-gestor',intro:'Os números da operação para a gerência.',
+  passos:[['Conferência do dia','A porcentagem em destaque, com notas, volumes, romaneios e divergências.'],
+   ['📊 Painel mensal da gerência','Escolha o mês e gere o PDF: reentregas por motivo, divergências por origem e notas fora do romaneio.'],
+   ['📈 Desempenho da conferência','Relatório por período com gráficos de evolução da conferência, das divergências e das reentregas, comparado com o período anterior. PDF ou Excel.'],
+   ['🏆 Ranking de conferência','Bipes, notas, bipes por hora e problemas de cada conferente no dia escolhido.'],
+   ['Quadros do período','Reentregas por motivo, motorista e dia; bipes por hora e por pessoa; conferência por origem (hoje, 7, 15 ou 30 dias).']]},
+ {id:'cadastros',t:'Cadastros',img:'v11-cadastros',intro:'Todo cadastro num lugar só, cada um na sua seção (lista à esquerda).',
+  passos:[['Usuários (administrador)','Crie o acesso de cada pessoa e escolha o cargo. Excluir corta o acesso sem apagar nada do que a pessoa fez.'],
+   ['Motoristas','Agregados e de transferência, com CPF, rastreador, origem e outros jeitos de escrever o nome. BASE é o motorista padrão das reentregas.'],
+   ['Motivos de reentrega','As opções que aparecem ao lançar uma reentrega; a ordem daqui é a ordem das sugestões.'],
+   ['Motivos de divergência','Falta, Sobra e Outro são fixos (o app conta por eles). Os que você cadastrar podem ser renomeados (as divergências acompanham), mudados de ordem e excluídos — só se nenhuma divergência usar.'],
+   ['Motivos da nota acrescentada depois','As opções da pergunta “Por que essas notas entraram depois?”.'],
+   ['Agendamentos','Clientes que exigem agendamento, com as exigências de entrega, e as notas agendadas. O Mural avisa o que vai na rota de hoje.'],
+   ['Sempre em maiúsculas','Todo motivo é gravado em MAIÚSCULAS. Motivo só sai pelo botão Excluir: se sumir por outro caminho, o banco devolve.']]},
+ {id:'cargos',t:'Cargos e acessos',intro:'Cada pessoa vê só o que o cargo permite. A trava vale no aparelho e no banco.',
+  passos:[['Administrador','Tudo, inclusive usuários, mapa, apagar e corrigir dados.'],
+   ['Líder','Toda a operação: conferência com baixa à mão, reentregas, divergências, romaneios e relatórios.'],
+   ['NexConf','Tela simples no celular/tablet: NexBip, Conferência (com baixa à mão), Buscar e Geolocalização.'],
+   ['Conferente','Tela simples: NexBip, Conferência (só consulta), Buscar e Geolocalização.'],
+   ['Roteirizador','Só Buscar e Geolocalização. No celular/tablet abre na tela simples; no computador, direto em Buscar.']]},
+ {id:'ajustes',t:'Ajustes',img:'v11-ajustes',intro:'Preferências deste aparelho e da conta.',
+  passos:[['Manual','“Abrir o Manual” ou Ctrl+M de qualquer tela.'],
+   ['🔊 Sons do bipe','Clássico, Leitor de código, Suave, Alto (galpão) ou Só vibrar, com volume e botão de teste. A cor na tela pode ser forte, suave ou desligada. Vale só para este aparelho.'],
+   ['Trocar senha','Troque a sua senha de acesso.'],
+   ['Ordem do menu','Reorganize os grupos do menu como preferir.']]},
+ {id:'atalhos',t:'Atalhos do teclado',intro:'Atalhos que valem em qualquer tela do computador.',
+  passos:[['Ctrl+M','Abre o Manual numa janela por cima da tela em que você está. Ctrl+M de novo (ou Esc) fecha.'],
+   ['Ctrl+V','Em qualquer tabela (fora de um campo de texto): troca a ordem das linhas — A–Z → maior valor → mais volumes → como veio.'],
+   ['Ctrl+K','Abre a busca de qualquer tela.'],
+   ['Enter','Nos campos de bipe e busca: lança ou procura o que foi bipado ou digitado.'],
+   ['Esc','Fecha a janela aberta.']]},
+ {id:'dados',t:'Seus dados estão seguros',intro:'O que entra no banco fica no banco.',
+  passos:[['Nada se perde','Toda alteração guarda a versão anterior no banco, que ninguém apaga. Cadastros, motivos, reentregas e o mapa só diminuem pelo botão de excluir.'],
+   ['Sem internet','O que você faz fica guardado no aparelho e sobe sozinho quando a conexão voltar (bolinha amarela).'],
+   ['Versão antiga','Aparelho desatualizado não grava na nuvem até atualizar — assim nada antigo volta.'],
+   ['Backup diário','Toda madrugada o banco inteiro é copiado para um lugar separado e privado.']]}
+); }catch(e){ console.error('manual v11',e); }
 </script>
 
 </body>

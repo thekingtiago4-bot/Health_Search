@@ -970,6 +970,16 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.00 (02/12/2026) — LANÇAMENTO (versão pedida pelo Tiago) + motivos editáveis, MAIÚSCULAS e Manual novo
+- Daqui em diante a versão é `11.0.NN` (CLAUDE.md atualizado). Comparações de versão são numéricas (11.0.00 > 10.6.89;
+  `hs_versao_minima` do banco segue 10.6.85).
+- Motivos de divergência (`dvtHtml` novo): os cadastrados podem ser renomeados (divergências acompanham, com histórico),
+  subir na ordem e excluir só sem uso; Falta/Sobra/Outro travados (nomes usados nas contas).
+- MAIÚSCULAS (`motMaiusculas`): divergência e nota acrescentada depois gravam e mostram em maiúsculas; os 3 fixos só
+  aparecem em maiúsculas nas listas (`<option value>` mantém o nome interno).
+- Manual reescrito (`MAN.splice` no fim do script): 17 seções do app 11 (inclui Cargos, Atalhos e Dados seguros); fotos
+  novas em `a/manual.js` (chaves `v11-*`, `VERS['manual.js']='4'`).
+
 ### v10.6.88 (02/12/2026) — Cargo Roteirizador
 - `CARGOS.roteirizador`, `ROT_TELAS` (cfinicio, buscar, geo), `rotAtivo()`. `cfAtivo` inclui o roteirizador (tela simples);
   `cargoPodeVer`/`irPara` barram o resto; tela inicial: celular/tablet em pé `cfinicio` (só Buscar e Geolocalização),

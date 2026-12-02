@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 02/12/2026 06:43 · versão 10.6.88
+Gerado em 02/12/2026 07:24 · versão 11.0.00
 
 
 ## a1
@@ -712,6 +712,7 @@ Gerado em 02/12/2026 06:43 · versão 10.6.88
 - `mostrar` — linha 2465
 - `mostrarBusca` — linha 2526
 - `motCanon` — linha 7770
+- `motMaiusculas` — linha 14317
 - `moverSug` — linha 2618
 
 ## mu
