@@ -970,6 +970,21 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.84 (02/12/2026) — Logo bússola, Gestão Logística, Agendamentos em Cadastros, Mural painel, câmera, segurança
+- Logo: a bússola da abertura (anel com marcações, N/S/L/O, agulha em estrela) SEM o cabo da lupa, em tudo — `.marca`,
+  favicon, `icon-192/512`, capa do Manual, `HS_LOGO_ANIM` (login, carregamento, relatórios; viewBox 44 44 312 312, origem
+  das animações 200,200) e `hsCineHtml` (cabo removido). Frase "Relatórios Precisos" → "Gestão Logística" (7 lugares).
+- Agendamentos: `#t-agenda` inteira vai para Cadastros › Agendamentos (sem a classe `tela`); `irPara('agenda')` desenha
+  como antes e mostra dentro de Cadastros (`cad2So`). Botão Agenda some da lateral. Celular: Fora e Histórico somem do menu.
+- Mural: `muPainelHtml` (`.mu-pc-w` antes de `.mural-g`): Conferência de hoje (anel, `opPorRom`), Romaneios de hoje
+  (mais atrasados primeiro), Divergências abertas, Reentregas de hoje; cada quadro leva à aba (`data-mural-ir`).
+- Câmera (`CAMZ`, wrapper de `opCamAbrir`): zoom da câmera quando existe (2× de início; botão 🔍 1×/2×/3×, guarda em
+  `healthSearch.camZoom`); sem zoom, `OP.det` alterna o quadro inteiro com o centro ampliado (e o 🔍 amplia a imagem);
+  resolução até 2560×1440 quando a câmera aguenta.
+- Segurança: migração `2026-12-02-003` (anon sem permissão em tabelas; sem TRUNCATE/REFERENCES/TRIGGER para anon e
+  authenticated; funções security definer só para logados, menos `hs_email_por_usuario`). `hsLimparHtml` limpa o texto de
+  `confirmar`/`simNao` (nomes do banco não rodam código); `e.por` escapado no histórico; `theme-color` único.
+
 ### v10.6.83 (02/12/2026) — Reentregas enxuta, Cadastros juntos, Feriados no Mural, Manual Ctrl+M, Ctrl+V geral
 - Reentregas (`re2Bar`, `re2Menu`, `re2Aviso`): barra `#re2-bar` com Lançamentos/Painel, `‹ dia ›` (`re2Ir`; tocar na data
   abre `#re2-cal`, cria o dia se não existir) e ⋯ (Imprimir/Planilha perguntam dia×mês em `re2Abrangencia`, Novo dia,

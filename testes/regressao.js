@@ -1791,5 +1791,14 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(','); }
       finally{ RE.d=JSON.parse(d0); RE.gravar(); S.dvTipos=JSON.parse(t0); S.listaTirados=JSON.parse(l0); dvTiposAplicar(); irPara('operacao'); } });
     ok(nv==='true,true,true,true,true','10.6.83: Cadastros juntos, motivo de divergência novo, Feriados/Manual/Usuários fora da lateral, Ctrl+M abre e fecha, ‹ › troca o dia ('+nv+')'); }
+  { const sg=await p.evaluate(async()=>{ const R=[]; window.__xss=0;
+      R.push(hsLimparHtml('Tirar <b>JOAO</b><img src=x onerror="window.__xss=1"><script>window.__xss=2</script> do cadastro?')==='Tirar <b>JOAO</b> do cadastro?');
+      const pr=confirmar('Teste','Motivo <img src=x onerror="window.__xss=3"> <b>ok</b>','Sim'); await new Promise(r=>setTimeout(r,80)); const m=[...document.querySelectorAll('.fundo .modal')].pop();
+      R.push(!!m&&!m.querySelector('img')&&!!m.querySelector('b')); m.querySelector('[data-r="0"]').click(); await pr; R.push(window.__xss===0);
+      irPara('agenda'); R.push(!document.getElementById('t-cadastros').hidden&&CAD2.sec==='ag'&&!!document.querySelector('#cad2 #t-agenda'));
+      const b=document.querySelector('.nav [data-tela="agenda"]'); R.push(!b||getComputedStyle(b).display==='none');
+      R.push(/Gestão Logística/.test(HS_LOGO_ANIM+document.body.innerHTML)&&!/Relatórios Precisos/.test(document.body.innerHTML));
+      irPara('operacao'); return R.join(','); });
+    ok(sg==='true,true,true,true,true,true','10.6.84: janelas sem código escondido, Agendamentos dentro de Cadastros e fora da lateral, frase Gestão Logística ('+sg+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();
