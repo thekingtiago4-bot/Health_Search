@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 02/12/2026 08:31 · versão 11.0.02
+Gerado em 02/12/2026 09:01 · versão 11.0.03
 
 
 ## a1
@@ -22,9 +22,9 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 
 ## ad
 - `addTemplate` — linha 1412
-- `admAjustes` — linha 14447
-- `admAtivo` — linha 14444
-- `admMural` — linha 14450
+- `admAjustes` — linha 14417
+- `admAtivo` — linha 14414
+- `admMural` — linha 14420
 
 ## ag
 - `agDaLinha` — linha 2413
@@ -92,7 +92,7 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 - `baixar` — linha 2743
 
 ## bi
-- `bipFlash` — linha 14127
+- `bipFlash` — linha 14098
 
 ## bk
 - `bkBaixar` — linha 4634
@@ -156,8 +156,6 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 - `cadTipo` — linha 7782
 - `cadUsados` — linha 7761
 - `camLiberar` — linha 6666
-- `camzAplicar` — linha 13994
-- `camzGuardado` — linha 13993
 - `cardDoRomaneio` — linha 2230
 - `cardHTML` — linha 2132
 - `cargoAplicar` — linha 9503
@@ -340,7 +338,7 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 - `dvCancelar` — linha 11759
 - `dvChegou` — linha 12316
 - `dvCidade` — linha 6072
-- `dvCobrancaTxt` — linha 14198
+- `dvCobrancaTxt` — linha 14169
 - `dvDaNota` — linha 12265
 - `dvDesbipada` — linha 12267
 - `dvDesfazChegadas` — linha 12278
@@ -350,8 +348,8 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 - `dvLeitura` — linha 6174
 - `dvMeusAvisos` — linha 9800
 - `dvNoBanco` — linha 6182
-- `dvParadaDias` — linha 14197
-- `dvParadas` — linha 14195
+- `dvParadaDias` — linha 14168
+- `dvParadas` — linha 14166
 - `dvPerguntarChegou` — linha 12323
 - `dvPodeCancelar` — linha 11756
 - `dvRegistrar` — linha 10189
@@ -608,18 +606,18 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 
 ## hs
 - `hsAparelho` — linha 8129
-- `hsAvisoPode` — linha 14427
-- `hsAvisoSemCargo` — linha 14426
+- `hsAvisoPode` — linha 14397
+- `hsAvisoSemCargo` — linha 14396
 - `hsCanon` — linha 13102
 - `hsCanonChave` — linha 13104
 - `hsCineHtml` — linha 10899
-- `hsLimparHtml` — linha 14022
-- `hsLoginOk` — linha 14424
+- `hsLimparHtml` — linha 13993
+- `hsLoginOk` — linha 14394
 - `hsMemo1` — linha 1469
 - `hsMesclarRom` — linha 2745
 - `hsMotTirar` — linha 13323
 - `hsMotVolta` — linha 13324
-- `hsResetAplicar` — linha 14082
+- `hsResetAplicar` — linha 14053
 - `hsSalvarAgora` — linha 8192
 - `hsSplash` — linha 5990
 - `hsTxtK` — linha 13322
@@ -718,7 +716,7 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 - `mostrar` — linha 2465
 - `mostrarBusca` — linha 2526
 - `motCanon` — linha 7770
-- `motMaiusculas` — linha 14317
+- `motMaiusculas` — linha 14288
 - `moverSug` — linha 2618
 
 ## mu
@@ -737,7 +735,7 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 
 ## na
 - `nacionaisCalculados` — linha 3154
-- `navGruposVazios` — linha 14472
+- `navGruposVazios` — linha 14442
 
 ## ne
 - `nexAbrirNotif` — linha 4038
@@ -818,7 +816,7 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 
 ## nv
 - `nvAplicarRE` — linha 4087
-- `nvCargoSelect` — linha 14075
+- `nvCargoSelect` — linha 14046
 - `nvCarregar` — linha 4086
 - `nvCfg` — linha 4065
 - `nvConfigurar` — linha 4073
@@ -1057,7 +1055,7 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 - `reAvisarPopup` — linha 6567
 - `reBackup` — linha 2945
 - `reBase` — linha 2855
-- `reBaseGarantir` — linha 14071
+- `reBaseGarantir` — linha 14042
 - `reBaseIds` — linha 2852
 - `reBaseSel` — linha 2853
 - `reBuscarChave` — linha 2892
@@ -1179,15 +1177,15 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 - `rmXmlStatus` — linha 8938
 
 ## rn
-- `rnkBipes` — linha 14215
-- `rnkCalc` — linha 14219
-- `rnkRender` — linha 14222
+- `rnkBipes` — linha 14186
+- `rnkCalc` — linha 14190
+- `rnkRender` — linha 14193
 
 ## ro
 - `roboChecar` — linha 8404
 - `roboSqlChecar` — linha 10424
 - `romConferirHoje` — linha 13069
-- `rotAtivo` — linha 14273
+- `rotAtivo` — linha 14244
 - `rotDia` — linha 3148
 - `rotulo` — linha 1777
 - `rowsOf` — linha 1486
@@ -1260,10 +1258,10 @@ Gerado em 02/12/2026 08:31 · versão 11.0.02
 - `simVale` — linha 4832
 
 ## so
-- `somCfg` — linha 14113
-- `somGuardar` — linha 14114
-- `somHtml` — linha 14133
-- `somMontar` — linha 14140
+- `somCfg` — linha 14084
+- `somGuardar` — linha 14085
+- `somHtml` — linha 14104
+- `somMontar` — linha 14111
 
 ## st
 - `statusImp` — linha 2623

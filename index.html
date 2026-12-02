@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.02', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.03', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -13984,36 +13984,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 #mural .mu-li small{margin-left:auto;color:var(--mudo);flex:none}
 @media (max-width:900px){#mural .mu-pc{grid-template-columns:1fr}#mural .mu-q,#mural .mu-q-conf,#mural .mu-q-rom{grid-column:auto}#mural .mu-rr{grid-template-columns:110px 1fr 46px}#mural .mu-rm{display:none}}`; document.head.appendChild(st); })();
 
-/* ================= v10.6.84 · Câmera do NexBip lê de mais longe no celular (pedido do Tiago) =================
-   1) Zoom da própria câmera quando o aparelho deixa (Android/Chrome): começa em 2× e o botão 🔍 troca 1×/2×/3×
-      (o aparelho guarda a escolha). 2) Sem zoom na câmera: o leitor alterna o quadro inteiro com o CENTRO ampliado
-      (onde fica a mira) — etiqueta pequena/de longe passa a ser lida; o 🔍 amplia também a imagem na tela.
-   3) Resolução maior quando a câmera aguenta (até 2560 px). Nada muda no que é gravado. */
-const CAMZ={lv:[1,2,3],i:1,hw:false,dig:1,n:0,cv:null};
-function camzGuardado(){ try{ const v=+localStorage.getItem('healthSearch.camZoom'); return v>0?v:null; }catch(e){ return null; } }
-async function camzAplicar(z){ const tr=OP.cam&&OP.cam.getVideoTracks&&OP.cam.getVideoTracks()[0]; const f=document.getElementById('op-cam'); const v=f&&f.querySelector('video');
-  if(CAMZ.hw&&tr){ const c=OP.camCap||{}; const zz=Math.max(c.zoom.min||1,Math.min(c.zoom.max||z,z)); try{ await tr.applyConstraints({advanced:[{zoom:zz}]}); }catch(e){ CAMZ.hw=false; } CAMZ.dig=1; if(v) v.style.transform=''; }
-  if(!CAMZ.hw){ CAMZ.dig=z; if(v){ v.style.transformOrigin='50% 50%'; v.style.transform=z>1?`scale(${z})`:''; } }
-  const b=f&&f.querySelector('[data-a="zoom"]'); if(b) b.textContent='🔍 '+String(z).replace('.',',')+'×';
-  try{ localStorage.setItem('healthSearch.camZoom',String(z)); }catch(e){} }
-{ const _oa=opCamAbrir; opCamAbrir=async function(){ const r=await _oa.apply(this,arguments);
-    try{ const f=document.getElementById('op-cam'); const tr=OP.cam&&OP.cam.getVideoTracks()[0]; if(!f||!tr||f.querySelector('[data-a="zoom"]')) return r;
-      const c=(tr.getCapabilities&&tr.getCapabilities())||OP.camCap||{}; OP.camCap=c;
-      try{ if(c.width&&c.width.max>=2560&&c.height&&c.height.max>=1440) await tr.applyConstraints({width:{ideal:2560},height:{ideal:1440}}); }catch(e){}
-      CAMZ.hw=!!(c.zoom&&c.zoom.max>1); CAMZ.lv=CAMZ.hw?[...new Set([Math.max(1,c.zoom.min||1),Math.min(2,c.zoom.max),Math.min(3,c.zoom.max)])]:[1,1.5,2];
-      const bar=f.querySelector('.bar'); if(bar) bar.insertAdjacentHTML('afterbegin','<button class="btn" type="button" data-a="zoom" title="Aproximar a imagem">🔍 1×</button>');
-      const g=camzGuardado(); let z=g&&CAMZ.lv.includes(g)?g:(CAMZ.hw?CAMZ.lv[Math.min(1,CAMZ.lv.length-1)]:1); CAMZ.i=Math.max(0,CAMZ.lv.indexOf(z)); await camzAplicar(z);
-      f.addEventListener('click',e=>{ const b=e.target.closest('[data-a="zoom"]'); if(!b) return; e.stopPropagation(); CAMZ.i=(CAMZ.i+1)%CAMZ.lv.length; camzAplicar(CAMZ.lv[CAMZ.i]); },true);
-      /* leitor: quadros alternados entre a imagem inteira e o centro ampliado */
-      if(OP.det&&!OP.det.__camz&&OP.formatos){ const base=OP.det; const novo=async v=>{ CAMZ.n++;
-          const usarCentro=(CAMZ.n%2===0)||CAMZ.dig>1; if(!usarCentro||!v||!v.videoWidth) return base(v);
-          const W=v.videoWidth,H=v.videoHeight, fz=Math.max(2,CAMZ.dig*1.6), cw=Math.round(W/fz), ch=Math.round(H/fz);
-          const cv=CAMZ.cv||(CAMZ.cv=document.createElement('canvas')); const esc2=Math.min(2,1600/cw); cv.width=Math.round(cw*esc2); cv.height=Math.round(ch*esc2);
-          const cx=cv.getContext('2d',{willReadFrequently:true}); cx.imageSmoothingEnabled=true; cx.drawImage(v,(W-cw)/2,(H-ch)/2,cw,ch,0,0,cv.width,cv.height);
-          let a=[]; try{ a=await base(cv); }catch(e){} if(a&&a.length) return a; return CAMZ.dig>1?base(v):a; };
-        novo.__camz=true; OP.det=novo; } }catch(e){ console.error('zoom câmera',e); }
-    return r; }; }
-
+/* v10.6.84 · zoom/recorte/2560 px da câmera RETIRADO na v11.0.03 (Tiago: "a câmera que tava antes tava boa"): pesava e travava o NexBip. */
 /* ================= v10.6.84 · Segurança: mensagens das janelas sem código escondido =================
    confirmar() e simNao() mostram o texto como HTML (negrito, quebra de linha). Como alguns textos levam nomes que vêm
    do banco (motorista, região, motivo), um nome com <script>/onerror poderia rodar no aparelho de outra pessoa.
@@ -14339,8 +14310,7 @@ try{ MAN.splice(0,MAN.length,
    ['Atualização','O app se atualiza sozinho quando sai versão nova. A versão aparece no rodapé do menu e na capa deste manual.']]},
  {id:'operacao',t:'NexBip — conferência por câmera ou leitor',img:'v11-operacao',intro:'Cada bipe é cruzado com os romaneios do dia. Um bipe já conta a nota na porcentagem.',
   passos:[['Bipar','Toque em 📷 Abrir câmera e aponte para a etiqueta (QR do volume) ou o código de barras da DANFE. Com leitor de mão, é só bipar com o campo selecionado.'],
-   ['Zoom da câmera','O botão 🔍 troca 1×, 2× e 3×. Onde a câmera tem zoom, já abre em 2×; onde não tem, o app amplia o centro (a mira) para ler etiqueta pequena de mais longe.'],
-   ['Cores e sons','A tela pisca na cor do resultado, com o ícone grande: ✔ verde conferido, ✖ vermelho fora do romaneio, ! amarelo sem nota, ⧉ azul duplicado, ↻ roxo reentrega, ⚠ rosa divergência. O som e a força da cor se escolhem em Ajustes › 🔊 Sons do bipe.'],
+   ['Cores e sons','A tela pisca na cor do resultado (com a câmera aberta, só a borda, para não tapar a mira), com o ícone grande fora da câmera: ✔ verde conferido, ✖ vermelho fora do romaneio, ! amarelo sem nota, ⧉ azul duplicado, ↻ roxo reentrega, ⚠ rosa divergência. O som e a força da cor se escolhem em Ajustes › 🔊 Sons do bipe.'],
    ['⏱ Pausa entre bipes','Uma etiqueta por vez, com 1,5 segundo entre um bipe e outro. A mesma etiqueta parada na frente da câmera não é bipada de novo.'],
    ['Número que é NF e pedido','Se o número lido for a NF de uma nota e o pedido de outra, o app pergunta qual é antes de contar.'],
    ['Vários volumes','Nota com mais de um volume: a câmera para e pergunta se todos os volumes estão presentes (✓) ou não (✗). Conte as caixas e responda.'],
@@ -14476,6 +14446,9 @@ function navGruposVazios(){ try{ for(const box of document.querySelectorAll('.na
 { const _ma=muralAbrir; muralAbrir=function(){ const r=_ma.apply(this,arguments); try{ if(admAtivo()) document.querySelectorAll('#mural .mural-c button,#mural .mural-c a').forEach(b=>{ const t=b.dataset.muralIr||b.dataset.muralIr2||''; if(/Cadastrar|editar feriados/i.test(b.textContent)||(t&&!ADM_TELAS.includes(t))) b.classList.add('adm-off'); }); }catch(e){} return r; }; }
 (function(){ const st=document.createElement('style'); st.textContent='.nav .ng-vazio{display:none!important}'; document.head.appendChild(st); })();
 try{ cargoAplicar(); }catch(e){}
+
+/* v11.0.03 · dentro da câmera o bipe só pisca a borda: nada na frente da mira */
+(function(){ const st=document.createElement('style'); st.textContent='#op-cam .bip-fl .bip-ic{display:none!important}#op-cam .bip-fl{background:transparent!important;box-shadow:inset 0 0 0 8px var(--bc)!important}'; document.head.appendChild(st); })();
 </script>
 
 </body>

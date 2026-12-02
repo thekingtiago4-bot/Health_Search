@@ -970,6 +970,14 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.03 (02/12/2026) — URGENTE: NexBip volta à câmera de antes
+- Tiago: "tá travando, tem que ficar saindo da câmera, não bipa a etiqueta… a câmera que tava antes tava boa".
+- RETIRADO o bloco da v10.6.84 (CAMZ/camzAplicar): zoom 2× ao abrir, troca para 2560 px e leitura alternada com recorte do
+  centro ampliado (canvas de até 1600 px a cada 2 quadros). Pesava no celular e o 2× desfocava etiqueta de perto.
+  Cópia do bloco retirado só no scratchpad da sessão. Não voltar com zoom automático sem teste em aparelho de verdade.
+- Dentro da câmera (`#op-cam`) o `bipFlash` só pisca a borda: o ícone grande não tapa mais a mira.
+- Manual: tirado o passo "Zoom da câmera"; "Cores e sons" explica a borda na câmera.
+
 ### v11.0.02 (02/12/2026) — cargo Administrativo no lugar de Conferente; janela de reentregas com Vol. e Valor; 5 bipes da NF 762364
 - Bloco no fim do script: `CARGOS` = administrativo, nexconf, lider, admin, roteirizador. `cargoDe` lê "conferente"/"usuario"/sem cargo
   como `administrativo` (o s:cargos não é regravado: nada se perde). `ADM_TELAS` = reentregas, divergencias, geo, checklist, ajustes
