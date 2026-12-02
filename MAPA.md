@@ -970,6 +970,15 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.86 (02/12/2026) — Sons do bipe, cor ao bipar, pente fino, mapa protegido
+- Sons (`SOM_PERFIS`, `somCfg` em `localStorage['healthSearch.som']`, wrapper de `opSom`): Clássico, Leitor de código,
+  Suave, Alto (galpão), Só vibrar + volume; Ajustes › 🔊 (`somMontar`) com teste por resultado.
+- Cor ao bipar (`bipFlash`, `BIP_COR`, wrapper de `opMostrar`): moldura + ícone grande na cor (forte/suave/desligado).
+- Pente fino: `.tela` com espaço para o Salvar flutuante; `#cam-liberar` longe do sino; frase solta da Conferência some;
+  Reentregas no tablet (≤1180 px sem Pedido/UF, colunas justas); tabelas largas do celular rolam para o lado.
+- Migração `2026-12-02-005-geo-protegido.sql`: `hs_geo_nunca_some` — s:geo com menos regiões ou < 90% das cidades é
+  recusado (fica o último mapa bom). Para tirar uma região de propósito, fazer por migração.
+
 ### v10.6.85 (02/12/2026) — LANÇAMENTO: zerar divergências e reentregas + ajustes
 - Backup antes: robô de backup disparado na hora (arquivo de 02/12 05:56 UTC, enviado ao Tiago com planilha) + cópia
   permanente no banco (`hs_versoes` chave `reset:2026-12-02`). Migração `2026-12-02-004-lancamento-zerar.sql` apaga dv:/re:

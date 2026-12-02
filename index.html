@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.85', HS_DATA='02/12/2026';
+const HS_VERSAO='10.6.86', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14105,6 +14105,87 @@ html.rail-ic #ct-a1 .a1-ring{width:156px!important;height:156px!important}html.r
 #ct-a1 .a1-tr > span:first-child{display:flex;align-items:center;white-space:nowrap}
 @media (min-width:1300px){#mural .mural-in{max-width:min(1680px,96vw)!important}}
 [data-op-puxar]{display:none!important} /* v10.6.85: a conta já se atualiza sozinha */`; document.head.appendChild(st); })();
+
+/* ================= v10.6.86 · Sons do bipe (escolha por aparelho) e cor na tela ao bipar (pedido do Tiago) =================
+   Ajustes › 🔊 Sons do bipe: Clássico (o de sempre), Leitor de código, Suave, Alto (galpão) e Só vibrar, com volume.
+   Ao bipar, a tela pisca uma moldura na cor do resultado com o ícone grande no centro (forte, suave ou desligado). */
+const SOM_PERFIS={classico:'Clássico',leitor:'Leitor de código',suave:'Suave',alto:'Alto (galpão)',mudo:'Só vibrar'};
+const BIP_COR={ok:['#22C55E','✔','Conferido'],semnota:['#F59E0B','!','Sem nota'],fora:['#EF4444','✖','Fora do romaneio'],dup:['#3B82F6','⧉','Duplicado'],reent:['#A855F7','↻','Reentrega'],dvg:['#EC4899','⚠','Divergência'],pit:['#F59E0B','!','Atenção'],agend:['#F97316','📅','Agendada (fora da rota)'],div:['#06B6D4','📦','Caixa da divergência'],info:['#2DD4BF','i','']};
+function somCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('healthSearch.som')||'{}'); }catch(e){} return {perfil:SOM_PERFIS[c.perfil]?c.perfil:'classico',vol:c.vol!=null?Math.max(0,Math.min(1,+c.vol)):.7,flash:['forte','suave','off'].includes(c.flash)?c.flash:'forte'}; }
+function somGuardar(c){ try{ localStorage.setItem('healthSearch.som',JSON.stringify(c)); }catch(e){} }
+{ const _os=opSom; opSom=function(st){ const c=somCfg();
+    if(c.perfil==='classico'&&c.vol>=.69) return _os.apply(this,arguments);
+    try{ if(navigator.vibrate) navigator.vibrate({ok:60,semnota:[80,60,80],fora:[200,100,200],dup:[200,80,200,80,200],reent:[120,60,120,60,120],dvg:[150,60,150]}[st]||40); }catch(e){}
+    if(c.perfil==='mudo'||c.vol<=0) return;
+    try{ OP_AC=OP_AC||new (window.AudioContext||window.webkitAudioContext)(); const ac=OP_AC; if(ac.state==='suspended') ac.resume();
+      const P={
+        classico:{w:'square',s:{ok:[[1400,.09]],semnota:[[900,.1],[0,.06],[900,.1]],fora:[[220,.45]],dup:[[700,.08],[0,.04],[1100,.08],[0,.04],[700,.08]],reent:[[1200,.12],[0,.05],[800,.12],[0,.05],[1200,.12]],dvg:[[1000,.12],[0,.05],[600,.18]]},g:.18},
+        leitor:{w:'square',s:{ok:[[2700,.06]],semnota:[[2000,.07],[0,.05],[2000,.07]],fora:[[400,.12],[0,.04],[300,.3]],dup:[[2700,.05],[0,.04],[2700,.05],[0,.04],[2700,.05]],reent:[[2400,.08],[0,.04],[1800,.1]],dvg:[[2200,.08],[0,.04],[1500,.14]]},g:.14},
+        suave:{w:'sine',s:{ok:[[880,.09],[1320,.14]],semnota:[[660,.12],[0,.05],[660,.12]],fora:[[392,.18],[0,.03],[294,.3]],dup:[[740,.09],[0,.04],[740,.09]],reent:[[988,.1],[784,.1],[988,.14]],dvg:[[880,.1],[587,.2]]},g:.3},
+        alto:{w:'sawtooth',s:{ok:[[1500,.14]],semnota:[[900,.16],[0,.06],[900,.16]],fora:[[200,.6]],dup:[[700,.12],[0,.05],[1100,.12],[0,.05],[700,.12]],reent:[[1200,.16],[0,.06],[800,.16],[0,.06],[1200,.16]],dvg:[[1000,.16],[0,.06],[600,.24]]},g:.32}}[c.perfil]||null;
+      if(!P) return; const seq=P.s[st]||[[600,.08]]; let t=ac.currentTime;
+      for(const [f,d] of seq){ if(f){ const o=ac.createOscillator(), g=ac.createGain(); o.type=P.w; o.frequency.value=f; g.gain.setValueAtTime(P.g*c.vol*1.4,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d+.02); } t+=d; } }catch(e){} }; }
+function bipFlash(st,titulo){ const c=somCfg(); if(c.flash==='off') return; const k=BIP_COR[st]?st:'info'; const [cor,ic,nome]=BIP_COR[k];
+  const alvo=document.getElementById('op-cam')||document.body; let f=alvo.querySelector(':scope>.bip-fl'); if(!f){ f=document.createElement('div'); f.className='bip-fl'; alvo.appendChild(f); }
+  f.style.setProperty('--bc',cor); f.classList.toggle('suave',c.flash==='suave'); f.innerHTML=`<div class="bip-ic"><b>${ic}</b><span>${esc(nome||titulo||'')}</span></div>`;
+  f.classList.remove('vai'); void f.offsetWidth; f.classList.add('vai'); clearTimeout(f._t); f._t=setTimeout(()=>f.classList.remove('vai'),900); }
+{ const _om=opMostrar; opMostrar=function(r){ const out=_om.apply(this,arguments); try{ if(r&&r.status&&r.status!=='info') bipFlash(r.status,r.titulo); }catch(e){} return out; }; }
+/* Ajustes */
+function somHtml(){ const c=somCfg();
+  return `<div class="aj-card" id="aj-som"><h2>🔊 Sons do bipe <small class="sub" style="font-weight:400">(vale só para este aparelho)</small></h2>
+   <div class="som-g">${Object.entries(SOM_PERFIS).map(([k,t])=>`<button type="button" class="btn${c.perfil===k?' pri':''}" data-som-p="${k}">${t}</button>`).join('')}</div>
+   <label class="som-v">Volume <input type="range" min="0" max="1" step="0.05" value="${c.vol}" data-som-vol></label>
+   <div class="som-g som-t"><span class="sub" style="margin:0">Testar:</span>${['ok','semnota','fora','dup','reent','dvg'].map(s=>`<button type="button" class="btn mini" data-som-t="${s}" style="border-color:${BIP_COR[s][0]};color:${BIP_COR[s][0]}">${BIP_COR[s][1]} ${BIP_COR[s][2]}</button>`).join('')}</div>
+   <h3 style="margin:14px 0 6px;font-size:15px">Cor na tela ao bipar</h3>
+   <div class="som-g">${[['forte','Piscar forte'],['suave','Piscar suave'],['off','Desligado']].map(([k,t])=>`<button type="button" class="btn${c.flash===k?' pri':''}" data-som-f="${k}">${t}</button>`).join('')}</div></div>`; }
+function somMontar(){ const aj=document.getElementById('t-ajustes'); if(!aj) return; const ex=document.getElementById('aj-som'); const h=somHtml();
+  if(ex){ ex.outerHTML=h; return; } const man=document.getElementById('aj-manual'); if(man) man.insertAdjacentHTML('afterend',h); else { const h1=aj.querySelector('h1'); if(h1) h1.insertAdjacentHTML('afterend',h); } }
+{ const _ir=irPara; irPara=function(t){ const r=_ir.apply(this,arguments); if(t==='ajustes') try{ somMontar(); }catch(e){} return r; }; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-som-p],[data-som-t],[data-som-f]'); if(!b) return; const c=somCfg();
+  if(b.dataset.somP){ c.perfil=b.dataset.somP; somGuardar(c); somMontar(); opSom('ok'); }
+  else if(b.dataset.somF){ c.flash=b.dataset.somF; somGuardar(c); somMontar(); bipFlash('ok'); }
+  else { opSom(b.dataset.somT); bipFlash(b.dataset.somT); } });
+document.addEventListener('change',e=>{ if(!e.target.matches||!e.target.matches('[data-som-vol]')) return; const c=somCfg(); c.vol=+e.target.value; somGuardar(c); opSom('ok'); });
+(function(){ const st=document.createElement('style'); st.textContent=`
+.bip-fl{position:fixed;inset:0;pointer-events:none;z-index:5200;opacity:0;box-shadow:inset 0 0 0 12px var(--bc),inset 0 0 120px 30px color-mix(in srgb,var(--bc) 45%,transparent);background:color-mix(in srgb,var(--bc) 10%,transparent);display:grid;place-items:center}
+#op-cam>.bip-fl{position:absolute}
+.bip-fl.suave{box-shadow:inset 0 0 0 5px var(--bc);background:transparent}
+.bip-fl .bip-ic{display:flex;flex-direction:column;align-items:center;gap:6px;transform:scale(.6);opacity:0}
+.bip-fl .bip-ic b{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bc);color:#fff;font-size:64px;font-weight:900;box-shadow:0 12px 40px color-mix(in srgb,var(--bc) 60%,transparent)}
+.bip-fl .bip-ic span{background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:18px;padding:6px 14px;border-radius:99px}
+.bip-fl.suave .bip-ic{display:none}
+.bip-fl.vai{animation:bipFl .9s ease-out}.bip-fl.vai .bip-ic{animation:bipIc .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bipFl{0%{opacity:0}8%{opacity:1}60%{opacity:1}100%{opacity:0}}
+@keyframes bipIc{0%{transform:scale(.5);opacity:0}15%{transform:scale(1.08);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bip-fl.vai,.bip-fl.vai .bip-ic{animation-duration:.01s}}
+#op-res{border-radius:14px;transition:background .2s}
+#aj-som .som-g{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#aj-som .som-v{display:flex;align-items:center;gap:10px;font-weight:600;margin:6px 0}#aj-som .som-v input{width:220px;accent-color:var(--teal)}`; document.head.appendChild(st); })();
+
+/* ================= v10.6.86 · Pente fino visual (computador, tablet e celular) ================= */
+(function(){ const st=document.createElement('style'); st.textContent=`
+/* o botão flutuante Salvar não cobre mais o fim das telas */
+.tela{padding-bottom:96px!important}
+/* NexBip: "Liberar câmera" não fica embaixo do sino */
+#cam-liberar{margin-right:58px}
+@media (max-width:860px){#cam-liberar{margin-right:0}}
+/* Conferência total: sem a frase solta (o botão de atualizar saiu; o aviso de bipes pendentes continua) */
+.ct-juntar > .sub{display:none}.ct-juntar:not(:has(.ct-fila)){display:none}
+/* Reentregas no tablet: colunas mais justas, tudo cabe */
+@media (max-width:1280px){
+ #re-tab{font-size:13px}#re-tab th,#re-tab td{padding-left:5px!important;padding-right:5px!important}
+ #re-tab select{max-width:104px!important;min-width:0!important;width:104px!important;text-overflow:ellipsis;font-size:11.5px!important;padding-left:6px!important;padding-right:18px!important}
+ #re-tab td:has(select){max-width:112px}
+}
+@media (max-width:1180px){ #re-tab th:nth-child(3),#re-tab td:nth-child(3),#re-tab th:nth-child(6),#re-tab td:nth-child(6){display:none} #re-tab td:nth-child(4){max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #re-tab td:nth-child(5){max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #re-tab [data-f="obs"]{min-width:96px!important;width:118px} #re-tab td:last-child,#re-tab th:last-child{padding-left:2px!important}
+ #re-tab th:first-child,#re-tab td:first-child{display:none}
+ #re-tab [data-f="obs"]{min-width:110px}#re-tab [data-f="mot"]{min-width:80px;max-width:110px}
+}
+.re-tab-wrap{overflow-x:auto}
+/* Correção e outras tabelas largas no celular: rolam para o lado em vez de cortar */
+@media (max-width:860px){#t-correcao table,#t-checklist table,#t-romaneios table{display:block;overflow-x:auto;max-width:100%}}
+/* Painel de Gestão no computador: o quadro do dia não deixa meia tela vazia */
+html.rail-ic #t-gestor .gs-dia{max-width:none}`; document.head.appendChild(st); })();
 </script>
 
 </body>

@@ -1802,5 +1802,9 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(sg==='true,true,true,true,true,true','10.6.84: janelas sem código escondido, Agendamentos dentro de Cadastros e fora da lateral, frase Gestão Logística ('+sg+')'); }
   { const bs=await p.evaluate(()=>{ const D=RE.ler(), h='2026-12-03'; const d0=JSON.stringify(D); try{ D.dias[h]=[{nf:'7001',cli:'X',qtd:1,obs:'FALTA'}]; RE.gravar(); const m=RE.ler().dias[h][0].mot; return [m, FORA_ORI.includes('Diversos')].join(','); } finally{ RE.d=JSON.parse(d0); RE.gravar(); } });
     ok(bs==='BASE,true','10.6.85: reentrega sem motorista entra como BASE; origem Diversos ('+bs+')'); }
+  { const sm=await p.evaluate(async()=>{ const R=[]; const c0=localStorage.getItem('healthSearch.som'); try{ irPara('ajustes'); R.push(!!document.getElementById('aj-som'));
+        document.querySelector('[data-som-p="leitor"]').click(); R.push(somCfg().perfil==='leitor'); opMostrar({status:'fora',titulo:'Fora',linha:''}); await new Promise(r=>setTimeout(r,60));
+        const f=document.querySelector('.bip-fl'); R.push(!!f&&f.classList.contains('vai')&&/✖/.test(f.textContent)); return R.join(','); } finally{ if(c0==null) localStorage.removeItem('healthSearch.som'); else localStorage.setItem('healthSearch.som',c0); irPara('operacao'); } });
+    ok(sm==='true,true,true','10.6.86: sons do bipe em Ajustes, escolha guardada, cor e ícone na tela ao bipar ('+sm+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

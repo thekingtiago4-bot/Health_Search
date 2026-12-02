@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 02/12/2026 06:09 · versão 10.6.85
+Gerado em 02/12/2026 06:18 · versão 10.6.86
 
 
 ## a1
@@ -87,6 +87,9 @@ Gerado em 02/12/2026 06:09 · versão 10.6.85
 
 ## ba
 - `baixar` — linha 2743
+
+## bi
+- `bipFlash` — linha 14128
 
 ## bk
 - `bkBaixar` — linha 4634
@@ -1238,6 +1241,12 @@ Gerado em 02/12/2026 06:09 · versão 10.6.85
 - `simRender` — linha 4842
 - `simTexto` — linha 4918
 - `simVale` — linha 4832
+
+## so
+- `somCfg` — linha 14114
+- `somGuardar` — linha 14115
+- `somHtml` — linha 14134
+- `somMontar` — linha 14141
 
 ## st
 - `statusImp` — linha 2623
