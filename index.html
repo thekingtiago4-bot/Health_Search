@@ -3975,7 +3975,7 @@ async function nexAbrirSuspeitas(){ const n=nexS(); const l=nexSuspeitas(); if(!
     <datalist id="nx-mots">${NEX_MOTIVOS.map(m=>`<option value="${esc(m)}">`).join('')}</datalist><datalist id="nx-motoristas">${[...new Set([...(S.reMotoristas||[]),...(S.romaneios||[]).map(r=>String(r.motorista||'').trim().toUpperCase()).filter(Boolean)])].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
     <div class="rolagem" style="max-height:55vh;overflow:auto"><table class="nx-tab"><thead><tr><th>NF</th><th>Destinatário</th><th>Cidade</th><th>Antes</th><th>Agora</th><th>Motivo</th><th>Motorista</th><th></th></tr></thead><tbody>${
     l.map(([k,r])=>{ const row=linha(k,r); const dj=(typeof dvAcha==='function')?dvAcha(row.ped,row.nf):null; return `<tr data-k="${esc(k)}"${dj?` data-dvid="${esc(dj.id)}" class="nx-dv"`:''}><td class="forte">${esc(z(row.nf)||'—')}${row.ped?`<small class="sec"> ped. ${esc(z(row.ped))}</small>`:''}</td><td>${esc(row.dest||'')}</td><td>${esc(row.cid||'')}${row.uf?'/'+esc(row.uf):''}</td><td>${esc(fmtData(r.anterior))}<small class="sec"> ${esc(r.romAnt)}</small></td><td>${esc(fmtData(r.d))}<small class="sec"> ${esc(r.num)}</small></td>
-      ${dj?`<td colspan="2" class="nx-dvtxt">📦 <b>Volume que faltou chegou</b> · divergência ${dvNum(dj)}${dj.qtd?` (faltavam ${dj.qtd} vol.)`:''} — não é reentrega, vou dar baixa nela.</td><td><label class="nx-ign"><input type="checkbox" data-baixa checked> Dar baixa</label>${(+dj.qtd||0)>1?`<label class="nx-chq">chegaram <input type="number" data-chq min="1" max="${+dj.qtd}" value="${+dj.qtd}" inputmode="numeric"> de ${+dj.qtd}</label>`:''}</td>`:`<td><input list="nx-mots" data-mot placeholder="Motivo" autocomplete="off"></td><td><input list="nx-motoristas" data-mot2 placeholder="Motorista" autocomplete="off" style="max-width:150px"></td><td><label class="nx-ign"><input type="checkbox" data-ign> Não é reentrega</label></td>`}</tr>`; }).join('')}</tbody></table></div>
+      ${dj?`<td colspan="2" class="nx-dvtxt">📦 <b>Volume que faltou chegou</b> · divergência ${dvNum(dj)}${dj.qtd?` (faltavam ${dj.qtd} vol.)`:''} — não é reentrega, vou dar baixa nela.</td><td><label class="nx-ign"><input type="checkbox" data-baixa> Dar baixa</label>${(+dj.qtd||0)>1?`<label class="nx-chq">chegaram <input type="number" data-chq min="1" max="${+dj.qtd}" value="${+dj.qtd}" inputmode="numeric"> de ${+dj.qtd}</label>`:''}</td>`:`<td><input list="nx-mots" data-mot placeholder="Motivo" autocomplete="off"></td><td><input list="nx-motoristas" data-mot2 placeholder="Motorista" autocomplete="off" style="max-width:150px"></td><td><label class="nx-ign"><input type="checkbox" data-ign> Não é reentrega</label></td>`}</tr>`; }).join('')}</tbody></table></div>
     <div class="botoes"><button class="btn" data-a="x">Depois</button><button class="btn pri" data-a="ok">Confirmar</button></div></div>`;
   document.body.appendChild(f);
   f.addEventListener('click',e=>{ const a=e.target.closest('[data-a]'); if(!a) return; if(a.dataset.a!=='ok'){ f.remove(); return; }
@@ -3983,6 +3983,7 @@ async function nexAbrirSuspeitas(){ const n=nexS(); const l=nexSuspeitas(); if(!
       if(tr.dataset.dvid){ /* nota que estava em divergência: o volume que faltou chegou */
         const dj=dvS().find(x=>x.id===tr.dataset.dvid);
         const cb=tr.querySelector('[data-baixa]'); const dar=!cb||cb.checked;
+        if(!dar) continue; /* v10.6.85: sem marcar "Dar baixa" a divergência continua esperando (antes sumia como ignorada) */
         r.status='ignorada'; (S.reFeito=S.reFeito||{})[k]=r.d;
         /* v10.6.26: chegou só parte (ex.: 10 dos 12) — a divergência continua aberta com o que falta, e fica no histórico */
         const chq=tr.querySelector('[data-chq]'); const nch=chq?Math.max(1,Math.min(+dj.qtd||1,Math.round(+chq.value||0)||+dj.qtd||1)):0;
@@ -4482,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='10.6.84', HS_DATA='02/12/2026';
+const HS_VERSAO='10.6.85', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -13713,7 +13714,7 @@ async function re2Acao(a){ const clica=id=>{ const b=document.getElementById(id)
   clica({novo:'re-novo',bkp:'re-bkp',rest:'re-rest',desf:'re-desfazer',key:'re-cfg',apagar:'re-apagar-dia'}[a]); }
 function re2Menu(btn){ document.querySelectorAll('.re2-pop').forEach(x=>x.remove()); const p=document.createElement('div'); p.className='re2-pop dvn-pop';
   const desf=document.getElementById('re-desfazer'); const it=(a,t,cls)=>`<button type="button" data-m="${a}" class="${cls||''}">${t}</button>`;
-  p.innerHTML=it('imp','🖨 Imprimir')+it('csv','⬇ Exportar planilha')+it('novo','+ Novo dia')+'<hr>'+it('bkp','💾 Fazer backup')+it('rest','📂 Restaurar backup')+(desf&&!desf.hidden?it('desf','↩ Desfazer restauração'):'')+it('key','🔑 Api-Key do Meu Danfe')+'<hr>'+it('apagar','🗑 Apagar dia','dvn-pg');
+  p.innerHTML=it('imp','🖨 Imprimir')+it('csv','⬇ Exportar planilha')+it('novo','+ Novo dia')+'<hr>'+it('bkp','💾 Fazer backup')+it('key','🔑 Api-Key do Meu Danfe')+'<hr>'+it('apagar','🗑 Apagar dia','dvn-pg');
   document.body.appendChild(p); const r=btn.getBoundingClientRect(); p.style.top=(r.bottom+window.scrollY+4)+'px'; p.style.left=Math.max(8,r.right+window.scrollX-p.offsetWidth)+'px';
   p.addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(!b) return; p.remove(); re2Acao(b.dataset.m); });
   setTimeout(()=>document.addEventListener('click',function fx(e){ if(!p.contains(e.target)){ p.remove(); document.removeEventListener('click',fx,true); } },true),0); }
@@ -14026,6 +14027,84 @@ function hsLimparHtml(html){ try{ const t=document.createElement('template'); t.
     limpa(t.content); return t.innerHTML; }catch(e){ return esc(String(html==null?'':html)); } }
 { const _c=confirmar; confirmar=function(titulo,texto,btn){ return _c.call(this,titulo,hsLimparHtml(texto),btn); }; }
 { const _s=simNao; simNao=function(titulo,html){ return _s.call(this,esc(String(titulo==null?'':titulo)),hsLimparHtml(html)); }; }
+
+/* ================= v10.6.85 · Lançamento (02/12/2026): ajustes do Tiago + "começar do zero" =================
+   1) "Reentregas detectadas" separada em duas abas: Reentregas × Divergências que chegaram ("Dar baixa" desmarcado).
+   2) Origem "Diversos" na pergunta "Por que essas notas entraram depois?".
+   3) Conferência total no computador: anel maior; passar o mouse mostra conferido × divergência × faltando.
+   4) Coluna Romaneio alinhada (etiqueta de base com largura fixa); VIA MINAS vira "MG".
+   5) NexBip: aviso "caixa(s) sem nota" sai do topo e fica junto do título Bipes; "🧹 Limpar problemas" apaga de uma vez
+      os bipes duplicados e fora do romaneio do dia (com confirmação).
+   6) Reentrega sem motorista entra como BASE (cadastro BASE criado, fora do Checklist).
+   7) Mural mais largo no computador. 8) Cadastro de usuário: Conferente / NexConf / Líder / Administrador.
+   9) Zerar dados combinado: o banco manda s:resetDados; cada aparelho apaga UMA vez a cópia local das divergências e
+      reentregas (o backup completo foi feito antes, no banco e enviado ao Tiago). */
+try{ if(!FORA_ORI.includes('Diversos')) FORA_ORI.splice(Math.max(0,FORA_ORI.indexOf('Outra')),0,'Diversos'); }catch(e){}
+/* 1 · abas na janela de reentregas detectadas */
+{ const _ns=nexAbrirSuspeitas; nexAbrirSuspeitas=async function(){ const r=await _ns.apply(this,arguments);
+    try{ const f=[...document.querySelectorAll('.fundo')].reverse().find(x=>/Reentregas detectadas/.test((x.querySelector('h2')||{}).textContent||'')); if(!f||f.querySelector('.nx-abas')) return r;
+      const tb=f.querySelector('.nx-tab tbody'); if(!tb) return r; const linhas=[...tb.querySelectorAll('tr[data-k]')]; const dv=linhas.filter(t=>t.dataset.dvid), re=linhas.filter(t=>!t.dataset.dvid);
+      if(!dv.length||!re.length) return r;
+      const ab=document.createElement('div'); ab.className='nx-abas seg'; ab.innerHTML=`<button type="button" data-nxa="re" aria-pressed="true">↩ Reentregas (${re.length})</button><button type="button" data-nxa="dv" aria-pressed="false">📦 Divergências que chegaram (${dv.length})</button>`;
+      const p=f.querySelector('.modal > p'); (p||f.querySelector('h2')).insertAdjacentElement('afterend',ab);
+      const ver=k=>{ ab.querySelectorAll('[data-nxa]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nxa===k))); for(const t of re) t.hidden=k!=='re'; for(const t of dv) t.hidden=k!=='dv'; };
+      ab.addEventListener('click',e=>{ const b=e.target.closest('[data-nxa]'); if(b) ver(b.dataset.nxa); }); ver('re'); }catch(e){ console.error('abas reentregas',e); }
+    return r; }; }
+/* 3/4 · conferência total */
+{ const _ab=a1Base; a1Base=function(b){ const u=String(b||'').toUpperCase().trim(); if(u==='VIA MINAS'){ const c=opCorBase(b); return `<span class="a1-base" style="background:color-mix(in srgb, ${c} 18%, transparent);color:${c}" title="Via Minas">MG</span>`; } return _ab.apply(this,arguments); }; }
+{ const _am=a1Montar; a1Montar=function(){ const r=_am.apply(this,arguments); try{ const ring=document.querySelector('#ct-a1 .a1-ring'); if(!ring) return r; let L=[]; try{ L=opPorRom(); }catch(e){}
+      const tn=L.reduce((s,x)=>s+x.tn,0), fn=L.reduce((s,x)=>s+x.fn,0), dn=L.reduce((s,x)=>s+(x.dn||0),0), ok=tn-fn; const P=v=>tn?pctConf(100*v/tn):'0';
+      ring.dataset.tip=`Conferido: ${P(ok-Math.min(dn,ok))}% · Em divergência: ${P(Math.min(dn,ok))}% · Faltando: ${P(fn)}%`; ring.setAttribute('aria-label',ring.dataset.tip); }catch(e){} return r; }; }
+/* 5 · caixas sem nota junto de "Bipes" + limpar problemas */
+{ const _r=opRender; opRender=function(){ const r=_r.apply(this,arguments); try{ const tit=document.getElementById('op-tit-lista'); if(!tit) return r; let ch=document.getElementById('op-bx2');
+      if(!ch){ ch=document.createElement('span'); ch.id='op-bx2'; tit.insertAdjacentElement('afterend',ch); }
+      const L=(typeof opSemChave==='function')?opSemChave():[]; const cx=L.reduce((t,g)=>t+g.length,0);
+      const prob=(OP.bipes||[]).filter(b=>b.status==='dup'||b.status==='fora');
+      ch.innerHTML=(cx?`<button type="button" class="btn mini op-bx-ch" data-opbx="ver" title="${esc(L.slice(0,12).map(g=>g[0].ped||g[0].nf||'?').join(', '))}">📦 ${fmtN(cx)} caixa(s) sem nota</button>`:'')+(prob.length?`<button type="button" class="btn mini" data-opbx="limpar">🧹 Limpar problemas (${fmtN(prob.length)})</button>`:''); }catch(e){ console.error(e); } return r; }; }
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-opbx]'); if(!b) return;
+  if(b.dataset.opbx==='ver'){ OP.filtro='fora'; opRender(); const l=document.getElementById('op-lista'); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  const prob=(OP.bipes||[]).filter(x=>x.status==='dup'||x.status==='fora'); if(!prob.length) return;
+  const nd=prob.filter(x=>x.status==='dup').length, nf=prob.length-nd;
+  if(!await simNao('Limpar problemas',`Apagar <b>${fmtN(prob.length)}</b> bipe(s) com problema?<br><small>${fmtN(nd)} duplicado(s) · ${fmtN(nf)} fora do romaneio. As notas conferidas não mudam.</small>`)) return;
+  const ficou=await opApagarLote(prob,()=>{ try{ opRender(); }catch(x){} try{ gsFotoAgendar(); }catch(x){} });
+  toast(ficou&&ficou.length?`${ficou.length} bipe(s) só o administrador apaga (mais de 5 min).`:`✔ ${fmtN(prob.length)} problema(s) limpo(s).`); });
+/* 6 · motorista BASE */
+function reBaseGarantir(){ try{ const L=S.cadMot=S.cadMot||[]; if(!L.some(m=>rpNz(m.nome)==='BASE')){ L.push({nome:'BASE',alias:'',tipo:'agregado',rast:'nao',em:new Date().toISOString()}); return true; } }catch(e){} return false; }
+{ const _g=RE.gravar.bind(RE); RE.gravar=function(){ try{ const D=RE.ler(); for(const d of Object.keys(D.dias||{})) for(const l of D.dias[d]||[]){ if(l&&l.mot===undefined){ let tem=''; try{ tem=rpObsPartes(l.obs).mot||''; }catch(e){} if(!tem) l.mot='BASE'; } } }catch(e){} return _g.apply(this,arguments); }; }
+/* 8 · cargo no cadastro de usuário */
+const NVC={pend:null};
+function nvCargoSelect(){ const s=document.getElementById('nv-u-papel'); if(!s||s.dataset.v85) return; s.dataset.v85='1'; s.innerHTML='<option value="conferente" selected>Conferente</option><option value="nexconf">NexConf</option><option value="lider">Líder</option><option value="admin">Administrador</option>'; }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#nv-criar'); if(!t) return; const s=document.getElementById('nv-u-papel'), u=document.getElementById('nv-u-usuario'); if(s&&u) NVC.pend={usuario:String(u.value||'').trim().toLowerCase(),cargo:s.value}; },true);
+{ const _ru=renderUsuarios; renderUsuarios=async function(){ const r=await _ru.apply(this,arguments); try{ nvCargoSelect();
+      if(NVC.pend&&NVC.pend.cargo!=='admin'){ const u=(NV.lista||[]).find(x=>String(x.usuario||'').toLowerCase()===NVC.pend.usuario); if(u){ S.cargos=Object.assign({},S.cargos||{},{[u.id]:NVC.pend.cargo}); NVC.pend=null; salvar(); try{ renderUsuarios(); }catch(e){} } } }catch(e){} return r; }; }
+try{ nvCargoSelect(); }catch(e){}
+/* 9 · zerar divergências e reentregas (uma vez por aparelho, quando o banco mandar) */
+if(!NUV_CAMPOS.includes('resetDados')) NUV_CAMPOS.push('resetDados');
+function hsResetAplicar(){ try{ const R=S.resetDados; if(!R||!R.id) return false; let feito=''; try{ feito=localStorage.getItem('healthSearch.resetFeito')||''; }catch(e){} if(feito===R.id) return false;
+    const esc2=R.escopo||['dv','re'];
+    if(esc2.includes('dv')) S.divergencias=[];
+    if(esc2.includes('re')){ const D=RE.ler(); D.dias={}; D.atual=hojeISO(); D.apagados=[]; try{ const n=nexS(); n.reent={}; }catch(e){} S.reFeito={}; try{ RE_POP_VISTOS.clear&&RE_POP_VISTOS.clear(); }catch(e){} }
+    for(const k of Object.keys(NUV.h||{})) if((esc2.includes('dv')&&k.startsWith('dv:'))||(esc2.includes('re')&&k.startsWith('re:'))) delete NUV.h[k];
+    try{ for(const k of [...(NUV.sessao||[])]) if(/^(dv|re):/.test(k)) NUV.sessao.delete(k); }catch(e){}
+    try{ localStorage.setItem('healthSearch.resetFeito',R.id); localStorage.removeItem('healthSearch.reRecuperadas'); }catch(e){}
+    NUV.aplicando=true; try{ RE.gravar(); salvar(); }finally{ NUV.aplicando=false; } try{ nuvGuardar(); }catch(e){}
+    try{ renderTudo(); }catch(e){} try{ dvRender(); }catch(e){} try{ toast('Divergências e reentregas zeradas para o lançamento. O backup completo ficou guardado.'); }catch(e){}
+    return true; }catch(e){ console.error('reset',e); return false; } }
+{ const _na=nuvAplicar; nuvAplicar=function(chave,valor,apagado){ if(chave==='s:resetDados'&&!apagado&&valor){ S.resetDados=valor; hsResetAplicar(); return; }
+    if(S.resetDados&&S.resetDados.id&&!apagado&&/^(dv|re):/.test(chave)){ let feito=''; try{ feito=localStorage.getItem('healthSearch.resetFeito')||''; }catch(e){} if(feito!==S.resetDados.id) return; }
+    return _na.apply(this,arguments); }; }
+{ let n=0; const t=setInterval(()=>{ n++; if(!window.__storeInitFeito){ if(n>40) clearInterval(t); return; } clearInterval(t); try{ hsResetAplicar(); }catch(e){} try{ if(reBaseGarantir()) salvar(); }catch(e){} },1500); }
+(function(){ const st=document.createElement('style'); st.textContent=`
+.nx-abas{display:inline-flex;margin:4px 0 10px}
+#op-semch{display:none!important}
+#op-bx2{display:inline-flex;gap:8px;align-items:center;margin-left:10px}#op-bx2 .op-bx-ch{border-color:var(--amar)!important;color:var(--amarTxt)!important}
+html.rail-ic #ct-a1 .a1-ring{width:156px!important;height:156px!important}html.rail-ic #ct-a1 .a1-ring::before{inset:15px!important}html.rail-ic #ct-a1 .a1-ring b{font-size:31px!important}
+#ct-a1 .a1-ring{cursor:help}
+#ct-a1 .a1-ring[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;background:#2A2E34;color:var(--tinta);border:1px solid #3a3f46;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#ct-a1 .a1-base,#rom-b2 .a1-base,.mu-pc .a1-base{display:inline-block;min-width:52px;text-align:center;box-sizing:border-box;margin-right:8px}
+#ct-a1 .a1-tr > span:first-child{display:flex;align-items:center;white-space:nowrap}
+@media (min-width:1300px){#mural .mural-in{max-width:min(1680px,96vw)!important}}
+[data-op-puxar]{display:none!important} /* v10.6.85: a conta já se atualiza sozinha */`; document.head.appendChild(st); })();
 </script>
 
 </body>

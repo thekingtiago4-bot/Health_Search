@@ -970,6 +970,22 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.85 (02/12/2026) — LANÇAMENTO: zerar divergências e reentregas + ajustes
+- Backup antes: robô de backup disparado na hora (arquivo de 02/12 05:56 UTC, enviado ao Tiago com planilha) + cópia
+  permanente no banco (`hs_versoes` chave `reset:2026-12-02`). Migração `2026-12-02-004-lancamento-zerar.sql` apaga dv:/re:
+  (trava `hs_sync_nao_apaga` desligada só durante o delete), limpa `s:nex.reent` e `s:reFeito`, grava `s:resetDados`
+  e sobe `hs_versao_minima` para 10.6.85.
+- App: `hsResetAplicar` (via `nuvAplicar('s:resetDados')` e ao abrir): apaga UMA vez por aparelho (`healthSearch.resetFeito`)
+  divergências, reentregas e detecções; enquanto não aplicou, não aceita dv:/re: vindos da nuvem. Simulação de 2 aparelhos ok.
+- Reentregas detectadas: abas Reentregas × Divergências que chegaram; "Dar baixa" desmarcado e, sem marcar, a
+  divergência continua esperando. `FORA_ORI` + Diversos. Motorista padrão BASE (`RE.gravar` preenche `mot` indefinido;
+  `reBaseGarantir` cria BASE no cadastro, rastreador "não").
+- Conferência total: anel 156 px no computador com dica (conferido × divergência × faltando); `a1Base` VIA MINAS→MG e
+  etiqueta com largura fixa. NexBip: aviso de caixas sem nota vai para junto de "Bipes" (`#op-bx2`) + "🧹 Limpar
+  problemas" (apaga dup/fora do dia com `opApagarLote`). Mural até 1680 px.
+- Cadastro de usuário: Conferente/NexConf/Líder/Administrador (cargo gravado em `S.cargos` após criar, `NVC.pend`).
+- Cortes: botão "Atualizar a conta" (a conta já atualiza sozinha); Restaurar/Desfazer no ⋯ das Reentregas.
+
 ### v10.6.84 (02/12/2026) — Logo bússola, Gestão Logística, Agendamentos em Cadastros, Mural painel, câmera, segurança
 - Logo: a bússola da abertura (anel com marcações, N/S/L/O, agulha em estrela) SEM o cabo da lupa, em tudo — `.marca`,
   favicon, `icon-192/512`, capa do Manual, `HS_LOGO_ANIM` (login, carregamento, relatórios; viewBox 44 44 312 312, origem

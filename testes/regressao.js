@@ -467,7 +467,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(pos.i<pos.mes,'painel: o cartão de motoristas tem que vir antes do gráfico por mês ('+pos.i+' de '+pos.n+')'); }
   /* 9.27.0: "N reentrega(s) sem motorista — acerte em Correção" agora tem o bloco correspondente na Correção */
   { const cm=await p.evaluate(()=>{ const h=hojeISO(); const D=RE.ler(); D.dias=D.dias||{};
-      D.dias[h]=[{nf:'5001',ped:'1',cli:'CLIENTE SEM MOT',cid:'ASSIS',uf:'SP',qtd:1,val:10,obs:'FALTA DE VOLUME'},
+      D.dias[h]=[{nf:'5001',ped:'1',cli:'CLIENTE SEM MOT',cid:'ASSIS',uf:'SP',qtd:1,val:10,obs:'FALTA DE VOLUME',mot:''},
                  {nf:'5002',ped:'2',cli:'CLIENTE COM MOT',cid:'ASSIS',uf:'SP',qtd:1,val:10,obs:'AVARIA - JOAO'},
                  {nf:'5003',ped:'3',cli:'SEM OBS',cid:'ASSIS',uf:'SP',qtd:1,val:10,obs:''}];
       try{ RE.gravar(D); }catch(e){ try{ localStorage.setItem(RE.chave,JSON.stringify(D)); RE.d=D; }catch(e2){} }
@@ -483,8 +483,8 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
   { const c2=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const h=hojeISO();
       const guardaCid=S.cidAtend; S.cidAtend={}; S.geo=S.geo||{listas:[],aprend:{}}; if(!S.geo.listas) S.geo.listas=[];
       const D=RE.ler(); D.dias=D.dias||{};
-      D.dias[h]=[{nf:'6001',ped:'1',cli:'SEM BASE E SEM MOT',cid:'CIDADE QUE NAO EXISTE',uf:'SP',qtd:1,val:10,obs:'FALTA DE VOLUME'},
-                 {nf:'6002',ped:'2',cli:'COM BASE SEM MOT',cid:'ASSIS',uf:'SP',qtd:1,val:10,base:'AQA',obs:'AVARIA'}];
+      D.dias[h]=[{nf:'6001',ped:'1',cli:'SEM BASE E SEM MOT',cid:'CIDADE QUE NAO EXISTE',uf:'SP',qtd:1,val:10,obs:'FALTA DE VOLUME',mot:''},
+                 {nf:'6002',ped:'2',cli:'COM BASE SEM MOT',cid:'ASSIS',uf:'SP',qtd:1,val:10,base:'AQA',obs:'AVARIA',mot:''}];
       RE.gravar();
       const o=corItens(); const nosDois=(o.reSemMot||[]).some(x=>x.l.nf==='6001')&&(o.reBase||[]).some(x=>x.l.nf==='6001');
       try{ NV.perfil={papel:'admin',ativo:true}; }catch(e){} renderCorrecao(); await w(150);
@@ -902,7 +902,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       const temMotivo=txtDv?!!txtDv.querySelector('[data-mot]'):true;
       /* confirma: a divergência tem que receber baixa e NÃO virar reentrega */
       const outra=trs.find(t=>!t.dataset.dvid); if(outra) outra.querySelector('[data-ign]').checked=true;
-      document.querySelector('.modal.largo [data-a="ok"]').click(); await w(500);
+      document.querySelectorAll('.modal.largo [data-baixa]').forEach(c=>{ c.checked=true; }); /* v10.6.85: "Dar baixa" vem desmarcado */ document.querySelector('.modal.largo [data-a="ok"]').click(); await w(500);
       const d=(S.divergencias||[])[0];
       const reDoDia=((RE.ler().dias||{})[hoje]||[]).filter(x=>String(x.nf||'')==='742414').length;
       const r={comDv,txt,temMotivo,st:d&&d.st,res:d&&d.res&&d.res.obs||'',hist:(d&&d.hist||[]).length,reDoDia};
@@ -1800,5 +1800,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       R.push(/Gestão Logística/.test(HS_LOGO_ANIM+document.body.innerHTML)&&!/Relatórios Precisos/.test(document.body.innerHTML));
       irPara('operacao'); return R.join(','); });
     ok(sg==='true,true,true,true,true,true','10.6.84: janelas sem código escondido, Agendamentos dentro de Cadastros e fora da lateral, frase Gestão Logística ('+sg+')'); }
+  { const bs=await p.evaluate(()=>{ const D=RE.ler(), h='2026-12-03'; const d0=JSON.stringify(D); try{ D.dias[h]=[{nf:'7001',cli:'X',qtd:1,obs:'FALTA'}]; RE.gravar(); const m=RE.ler().dias[h][0].mot; return [m, FORA_ORI.includes('Diversos')].join(','); } finally{ RE.d=JSON.parse(d0); RE.gravar(); } });
+    ok(bs==='BASE,true','10.6.85: reentrega sem motorista entra como BASE; origem Diversos ('+bs+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();
