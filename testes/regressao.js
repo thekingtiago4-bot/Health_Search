@@ -1806,5 +1806,14 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         document.querySelector('[data-som-p="leitor"]').click(); R.push(somCfg().perfil==='leitor'); opMostrar({status:'fora',titulo:'Fora',linha:''}); await new Promise(r=>setTimeout(r,60));
         const f=document.querySelector('.bip-fl'); R.push(!!f&&f.classList.contains('vai')&&/✖/.test(f.textContent)); return R.join(','); } finally{ if(c0==null) localStorage.removeItem('healthSearch.som'); else localStorage.setItem('healthSearch.som',c0); irPara('operacao'); } });
     ok(sm==='true,true,true','10.6.86: sons do bipe em Ajustes, escolha guardada, cor e ícone na tela ao bipar ('+sm+')'); }
+  { const rk=await p.evaluate(async()=>{ const R=[]; const d0=JSON.stringify(S.divergencias||[]); const b0=OP.bipes.slice();
+      try{ S.divergencias=[{id:'p1',n:7,d:'2026-11-20',nf:'1',ped:'2',tipo:'Falta de volume',qtd:1,st:'aberta',rem:'CAJAMAR',hist:[]},{id:'p2',n:8,d:hojeISO(),nf:'3',ped:'4',tipo:'Falta de volume',qtd:1,st:'aberta',hist:[]}];
+        R.push(dvParadas().length===1&&/CAJAMAR/.test(dvCobrancaTxt(dvParadas())));
+        R.push(nexAvisos().some(a=>a.acao==='dvparadas'));
+        irPara('divergencias'); R.push(!!document.querySelector('#dvn-parada .dvp'));
+        const t0=Date.now(); OP.bipes=[{usuario:'Ana',status:'ok',nf:'1',criado_em:new Date(t0-36e5).toISOString()},{usuario:'Ana',status:'ok',nf:'2',criado_em:new Date(t0).toISOString()},{usuario:'Bia',status:'dup',nf:'3',criado_em:new Date(t0).toISOString()}];
+        const L=rnkCalc(OP.bipes); R.push(L[0].u==='Bia'||L[0].u==='Ana'); R.push(L.find(x=>x.u==='Ana').notasN===2&&L.find(x=>x.u==='Bia').prob===1);
+        return R.join(','); } finally{ S.divergencias=JSON.parse(d0); OP.bipes=b0; irPara('operacao'); } });
+    ok(rk==='true,true,true,true,true','10.6.87: divergências paradas (aviso, sino, cobrança) e ranking por pessoa ('+rk+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

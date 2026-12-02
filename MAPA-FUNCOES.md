@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 02/12/2026 06:18 · versão 10.6.86
+Gerado em 02/12/2026 06:35 · versão 10.6.87
 
 
 ## a1
@@ -89,7 +89,7 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `baixar` — linha 2743
 
 ## bi
-- `bipFlash` — linha 14128
+- `bipFlash` — linha 14127
 
 ## bk
 - `bkBaixar` — linha 4634
@@ -129,11 +129,11 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `bxOutroDia` — linha 9397
 
 ## ca
-- `cad2Adm` — linha 13780
-- `cad2Menu` — linha 13794
-- `cad2Montar` — linha 13783
-- `cad2Mostrar` — linha 13796
-- `cad2So` — linha 13926
+- `cad2Adm` — linha 13779
+- `cad2Menu` — linha 13793
+- `cad2Montar` — linha 13782
+- `cad2Mostrar` — linha 13795
+- `cad2So` — linha 13925
 - `cadApelidos` — linha 7769
 - `cadBaseSet` — linha 7781
 - `cadBases` — linha 7778
@@ -153,8 +153,8 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `cadTipo` — linha 7782
 - `cadUsados` — linha 7761
 - `camLiberar` — linha 6666
-- `camzAplicar` — linha 13995
-- `camzGuardado` — linha 13994
+- `camzAplicar` — linha 13994
+- `camzGuardado` — linha 13993
 - `cardDoRomaneio` — linha 2230
 - `cardHTML` — linha 2132
 - `cargoAplicar` — linha 9503
@@ -278,8 +278,8 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `ctVerDvAplicar` — linha 13051
 
 ## cv
-- `cvNum` — linha 13901
-- `cvTabela` — linha 13894
+- `cvNum` — linha 13900
+- `cvTabela` — linha 13893
 
 ## de
 - `decode` — linha 1442
@@ -299,15 +299,15 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `digitos` — linha 1584
 
 ## ds
-- `dsBarras` — linha 13537
-- `dsCSV` — linha 13599
-- `dsDias` — linha 13507
-- `dsHTML` — linha 13548
-- `dsJanela` — linha 13603
-- `dsLinha` — linha 13526
-- `dsResumo` — linha 13516
-- `dsSeta` — linha 13546
-- `dsTend` — linha 13521
+- `dsBarras` — linha 13536
+- `dsCSV` — linha 13598
+- `dsDias` — linha 13506
+- `dsHTML` — linha 13547
+- `dsJanela` — linha 13602
+- `dsLinha` — linha 13525
+- `dsResumo` — linha 13515
+- `dsSeta` — linha 13545
+- `dsTend` — linha 13520
 
 ## du
 - `duBaixa` — linha 10096
@@ -337,6 +337,7 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `dvCancelar` — linha 11759
 - `dvChegou` — linha 12316
 - `dvCidade` — linha 6072
+- `dvCobrancaTxt` — linha 14198
 - `dvDaNota` — linha 12265
 - `dvDesbipada` — linha 12267
 - `dvDesfazChegadas` — linha 12278
@@ -346,6 +347,8 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `dvLeitura` — linha 6174
 - `dvMeusAvisos` — linha 9800
 - `dvNoBanco` — linha 6182
+- `dvParadaDias` — linha 14197
+- `dvParadas` — linha 14195
 - `dvPerguntarChegou` — linha 12323
 - `dvPodeCancelar` — linha 11756
 - `dvRegistrar` — linha 10189
@@ -353,20 +356,20 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `dvRenderLista` — linha 6166
 - `dvS` — linha 6068
 - `dvSo` — linha 10087
-- `dvTiposAplicar` — linha 13767
+- `dvTiposAplicar` — linha 13766
 - `dvVarrer` — linha 6080
 - `dvavBarra` — linha 10199
 - `dvavDaNota` — linha 10214
 - `dvavFoto` — linha 10248
 - `dvavVoltar` — linha 10249
-- `dvnAcao` — linha 13400
-- `dvnBaixa` — linha 13401
+- `dvnAcao` — linha 13399
+- `dvnBaixa` — linha 13400
 - `dvnDia` — linha 13341
-- `dvnEditar` — linha 13412
+- `dvnEditar` — linha 13411
 - `dvnGuardar` — linha 13333
-- `dvnHist` — linha 13402
+- `dvnHist` — linha 13401
 - `dvnLista` — linha 13352
-- `dvnMenu` — linha 13405
+- `dvnMenu` — linha 13404
 - `dvnMesDe` — linha 13334
 - `dvnMontar` — linha 13357
 - `dvnNoPeriodo` — linha 13342
@@ -384,7 +387,7 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `dvrPDF` — linha 12146
 - `dvrPeriodo` — linha 11995
 - `dvrXLSX` — linha 12024
-- `dvtHtml` — linha 13770
+- `dvtHtml` — linha 13769
 
 ## ed
 - `edAbrir` — linha 4303
@@ -451,9 +454,9 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `ferCidadesTodas` — linha 3194
 - `ferLargura` — linha 13137
 - `ferMapaCidades` — linha 4594
-- `ferMuralDias` — linha 13820
-- `ferMuralHtml` — linha 13830
-- `ferMuralLista` — linha 13821
+- `ferMuralDias` — linha 13819
+- `ferMuralHtml` — linha 13829
+- `ferMuralLista` — linha 13820
 - `feriadosCidade` — linha 3231
 - `feriadosDoDia` — linha 3221
 
@@ -605,12 +608,12 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `hsCanon` — linha 13102
 - `hsCanonChave` — linha 13104
 - `hsCineHtml` — linha 10899
-- `hsLimparHtml` — linha 14023
+- `hsLimparHtml` — linha 14022
 - `hsMemo1` — linha 1469
 - `hsMesclarRom` — linha 2745
 - `hsMotTirar` — linha 13323
 - `hsMotVolta` — linha 13324
-- `hsResetAplicar` — linha 14083
+- `hsResetAplicar` — linha 14082
 - `hsSalvarAgora` — linha 8192
 - `hsSplash` — linha 5990
 - `hsTxtK` — linha 13322
@@ -678,9 +681,9 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 ## ma
 - `makeGlyph` — linha 1394
 - `malha` — linha 4246
-- `manFlutAberto` — linha 13883
-- `manFlutAbrir` — linha 13876
-- `manFlutFechar` — linha 13882
+- `manFlutAberto` — linha 13882
+- `manFlutAbrir` — linha 13875
+- `manFlutFechar` — linha 13881
 - `manHTML` — linha 7357
 - `mapaCheia` — linha 4286
 - `mapaCorCidade` — linha 4252
@@ -716,7 +719,7 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `muGravar` — linha 6003
 - `muLer` — linha 6002
 - `muNum` — linha 7713
-- `muPainelHtml` — linha 13945
+- `muPainelHtml` — linha 13944
 - `muSalvarDoDom` — linha 6038
 - `murArrumar` — linha 9526
 - `murPodeBackup` — linha 9525
@@ -807,7 +810,7 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 
 ## nv
 - `nvAplicarRE` — linha 4087
-- `nvCargoSelect` — linha 14076
+- `nvCargoSelect` — linha 14075
 - `nvCarregar` — linha 4086
 - `nvCfg` — linha 4065
 - `nvConfigurar` — linha 4073
@@ -847,7 +850,7 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `opAbrirDia` — linha 5645
 - `opAcharDados` — linha 9148
 - `opAltaVol` — linha 9155
-- `opAmbiguo` — linha 13631
+- `opAmbiguo` — linha 13630
 - `opAoVivo` — linha 5653
 - `opApagar` — linha 5666
 - `opApagarLote` — linha 12283
@@ -1033,20 +1036,20 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `rdTexto` — linha 8353
 
 ## re
-- `re2Abrangencia` — linha 13709
-- `re2Acao` — linha 13712
-- `re2Aviso` — linha 13729
-- `re2Bar` — linha 13701
-- `re2Dias` — linha 13698
-- `re2Ir` — linha 13699
-- `re2Menu` — linha 13715
-- `re2Rotulo` — linha 13700
+- `re2Abrangencia` — linha 13708
+- `re2Acao` — linha 13711
+- `re2Aviso` — linha 13728
+- `re2Bar` — linha 13700
+- `re2Dias` — linha 13697
+- `re2Ir` — linha 13698
+- `re2Menu` — linha 13714
+- `re2Rotulo` — linha 13699
 - `reApi` — linha 2878
 - `reAtiva` — linha 5795
 - `reAvisarPopup` — linha 6567
 - `reBackup` — linha 2945
 - `reBase` — linha 2855
-- `reBaseGarantir` — linha 14072
+- `reBaseGarantir` — linha 14071
 - `reBaseIds` — linha 2852
 - `reBaseSel` — linha 2853
 - `reBuscarChave` — linha 2892
@@ -1167,6 +1170,11 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 ## rm
 - `rmXmlStatus` — linha 8938
 
+## rn
+- `rnkBipes` — linha 14215
+- `rnkCalc` — linha 14219
+- `rnkRender` — linha 14222
+
 ## ro
 - `roboChecar` — linha 8404
 - `roboSqlChecar` — linha 10424
@@ -1243,10 +1251,10 @@ Gerado em 02/12/2026 06:18 · versão 10.6.86
 - `simVale` — linha 4832
 
 ## so
-- `somCfg` — linha 14114
-- `somGuardar` — linha 14115
-- `somHtml` — linha 14134
-- `somMontar` — linha 14141
+- `somCfg` — linha 14113
+- `somGuardar` — linha 14114
+- `somHtml` — linha 14133
+- `somMontar` — linha 14140
 
 ## st
 - `statusImp` — linha 2623
