@@ -18,6 +18,7 @@ O `index.html` tem ~2,3 MB (as partes pesadas ficam em `a/`, desde a v10.6.00). 
 
 - Tudo em português do Brasil, linguagem de galpão.
 - Botão criado é botão clicado: testar antes de publicar.
+- Toda mudança vale para TODAS as máquinas (computador, tablet e celular) e é testada nas três (pedido do Tiago, 02/12/2026).
 - `node testes/regressao.js` tem que passar antes de todo publish (valida a lógica do app pela camada `LS`
   no modo localStorage — o fallback real de produção).
 - `node testes/idb.js` também tem que passar: valida a camada HSDB (IndexedDB) de verdade, subindo um

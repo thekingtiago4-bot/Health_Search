@@ -3973,8 +3973,8 @@ async function nexAbrirSuspeitas(){ const n=nexS(); const l=nexSuspeitas(); if(!
   const f=document.createElement('div'); f.className='fundo';
   f.innerHTML=`<div class="modal largo" role="dialog" aria-modal="true"><h2>Reentregas detectadas</h2><p>Estas notas entraram hoje mas <b>já tinham sido roteirizadas</b> antes. Digite o motivo e confirme: a nota ganha a etiqueta Reentrega e entra na relação do dia em Reentregas. Se foi só o mesmo romaneio importado de novo, marque “Não é reentrega”.</p>
     <datalist id="nx-mots">${NEX_MOTIVOS.map(m=>`<option value="${esc(m)}">`).join('')}</datalist><datalist id="nx-motoristas">${[...new Set([...(S.reMotoristas||[]),...(S.romaneios||[]).map(r=>String(r.motorista||'').trim().toUpperCase()).filter(Boolean)])].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
-    <div class="rolagem" style="max-height:55vh;overflow:auto"><table class="nx-tab"><thead><tr><th>NF</th><th>Destinatário</th><th>Cidade</th><th>Antes</th><th>Agora</th><th>Motivo</th><th>Motorista</th><th></th></tr></thead><tbody>${
-    l.map(([k,r])=>{ const row=linha(k,r); const dj=(typeof dvAcha==='function')?dvAcha(row.ped,row.nf):null; return `<tr data-k="${esc(k)}"${dj?` data-dvid="${esc(dj.id)}" class="nx-dv"`:''}><td class="forte">${esc(z(row.nf)||'—')}${row.ped?`<small class="sec"> ped. ${esc(z(row.ped))}</small>`:''}</td><td>${esc(row.dest||'')}</td><td>${esc(row.cid||'')}${row.uf?'/'+esc(row.uf):''}</td><td>${esc(fmtData(r.anterior))}<small class="sec"> ${esc(r.romAnt)}</small></td><td>${esc(fmtData(r.d))}<small class="sec"> ${esc(r.num)}</small></td>
+    <div class="rolagem" style="max-height:55vh;overflow:auto"><table class="nx-tab"><thead><tr><th>NF</th><th>Destinatário</th><th>Cidade</th><th class="nx-num">Vol.</th><th class="nx-num">Valor</th><th>Antes</th><th>Agora</th><th>Motivo</th><th>Motorista</th><th></th></tr></thead><tbody>${
+    l.map(([k,r])=>{ const row=linha(k,r); const dj=(typeof dvAcha==='function')?dvAcha(row.ped,row.nf):null; return `<tr data-k="${esc(k)}"${dj?` data-dvid="${esc(dj.id)}" class="nx-dv"`:''}><td class="forte">${esc(z(row.nf)||'—')}${row.ped?`<small class="sec"> ped. ${esc(z(row.ped))}</small>`:''}</td><td>${esc(row.dest||'')}</td><td>${esc(row.cid||'')}${row.uf?'/'+esc(row.uf):''}</td><td class="nx-num">${(()=>{ try{ const v=volNum(row.vol); return v?fmtN(v):'—'; }catch(e){ return '—'; } })()}</td><td class="nx-num">${(()=>{ try{ const v=reValorDe(row); return v?fmtR(v):'—'; }catch(e){ return '—'; } })()}</td><td>${esc(fmtData(r.anterior))}<small class="sec"> ${esc(r.romAnt)}</small></td><td>${esc(fmtData(r.d))}<small class="sec"> ${esc(r.num)}</small></td>
       ${dj?`<td colspan="2" class="nx-dvtxt">📦 <b>Volume que faltou chegou</b> · divergência ${dvNum(dj)}${dj.qtd?` (faltavam ${dj.qtd} vol.)`:''} — não é reentrega, vou dar baixa nela.</td><td><label class="nx-ign"><input type="checkbox" data-baixa> Dar baixa</label>${(+dj.qtd||0)>1?`<label class="nx-chq">chegaram <input type="number" data-chq min="1" max="${+dj.qtd}" value="${+dj.qtd}" inputmode="numeric"> de ${+dj.qtd}</label>`:''}</td>`:`<td><input list="nx-mots" data-mot placeholder="Motivo" autocomplete="off"></td><td><input list="nx-motoristas" data-mot2 placeholder="Motorista" autocomplete="off" style="max-width:150px"></td><td><label class="nx-ign"><input type="checkbox" data-ign> Não é reentrega</label></td>`}</tr>`; }).join('')}</tbody></table></div>
     <div class="botoes"><button class="btn" data-a="x">Depois</button><button class="btn pri" data-a="ok">Confirmar</button></div></div>`;
   document.body.appendChild(f);
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.01', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.02', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -10623,7 +10623,7 @@ setInterval(()=>{ try{ if(Store.modo==='nuvem'&&NV.perfil&&NV.perfil.trocar_senh
   const u=document.createElement('div'); u.className='rail-user'; u.innerHTML='<span class="av" id="ru-av">?</span><div><b id="ru-nome">—</b><small id="ru-papel"></small></div><button type="button" id="ru-sair">Deslogar</button>';
   const aut=resumo.querySelector('.autoria'); resumo.insertBefore(u,aut);
   $('#ru-sair').onclick=async()=>{ if(!await confirmar('Deslogar','Sair do Health Search neste aparelho?','Deslogar')) return; try{ if(typeof hsSalvarAgora==='function'&&opOnline()) await nuvSinc(); }catch(e){} try{ await NV.cli.auth.signOut({scope:'local'}); }catch(e){} hsRecarregar(); };
-  const pinta=()=>{ const p=NV&&NV.perfil; const nome=p&&p.nome||'Este aparelho'; $('#ru-nome').textContent=nome; $('#ru-papel').textContent=p?(p.papel==='admin'?'Administrador':(p.conferente?'Conferente':'Usuário')):'sem login'; $('#ru-av').textContent=nome.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase(); $('#ru-sair').hidden=!(p&&Store.modo==='nuvem'); };
+  const pinta=()=>{ const p=NV&&NV.perfil; const nome=p&&p.nome||'Este aparelho'; $('#ru-nome').textContent=nome; $('#ru-papel').textContent=p?(p.papel==='admin'?'Administrador':((()=>{ try{ return CARGOS[cargoMeu()]||'Administrativo'; }catch(e){ return 'Administrativo'; } })())):'sem login'; $('#ru-av').textContent=nome.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase(); $('#ru-sair').hidden=!(p&&Store.modo==='nuvem'); };
   pinta(); setInterval(pinta,3000);
 })();
 /* Ajustes */
@@ -14401,7 +14401,7 @@ try{ MAN.splice(0,MAN.length,
   passos:[['Administrador','Tudo, inclusive usuários, mapa, apagar e corrigir dados.'],
    ['Líder','Toda a operação: conferência com baixa à mão, reentregas, divergências, romaneios e relatórios.'],
    ['NexConf','Tela simples no celular/tablet: NexBip, Conferência (com baixa à mão), Buscar e Geolocalização.'],
-   ['Conferente','Tela simples: NexBip, Conferência (só consulta), Buscar e Geolocalização.'],
+   ['Administrativo','Mural enxuto (resumo de cima, divergências abertas, reentregas de hoje e feriados), Reentregas, Divergências, Mapa, Checklist e Ajustes (trocar senha, ordem do menu e atalhos). Quem era Conferente virou Administrativo.'],
    ['Roteirizador','Só Buscar e Geolocalização. No celular/tablet abre na tela simples; no computador, direto em Buscar.']]},
  {id:'ajustes',t:'Ajustes',img:'v11-ajustes',intro:'Preferências deste aparelho e da conta.',
   passos:[['Manual','“Abrir o Manual” ou Ctrl+M de qualquer tela.'],
@@ -14431,6 +14431,51 @@ function hsAvisoPode(){ return hsLoginOk()&&!hsAvisoSemCargo(); }
 { const _nv=notifVarrer; notifVarrer=function(){ if(!hsLoginOk()) return; return _nv.apply(this,arguments); }; }
 /* quando o login termina, mostra o que ficou esperando */
 (function(){ let antes=false; setInterval(()=>{ const ok=hsAvisoPode(); if(ok&&!antes){ setTimeout(()=>{ try{ reAvisarPopup(); }catch(e){} try{ avisoDiario(); }catch(e){} },1200); } antes=ok; },1500); })();
+/* ================= v11.0.02 · Cargo "Conferente" sai; entra "Administrativo" (pedido do Tiago, 02/12/2026) =================
+   Quem era Conferente (ou não tinha cargo) passa a ser Administrativo — nada é apagado: o s:cargos continua com o valor
+   antigo e o app lê "conferente" como "administrativo". Acesso: Mural (só o resumo de cima, Divergências abertas,
+   Reentregas de hoje e Feriados), Reentregas, Divergências, Mapa (Geolocalização), Checklist, Ajustes (só Trocar senha,
+   Ordem dos títulos e Teclas de atalho) e o ⋯ Mais. Vale no computador, no tablet e no celular (é a tela normal, não a de cartões). */
+{ const novo={administrativo:'Administrativo',nexconf:'NexConf',lider:'Líder',admin:'Administrador',roteirizador:'Roteirizador'};
+  for(const k of Object.keys(CARGOS)) delete CARGOS[k]; Object.assign(CARGOS,novo); }
+const ADM_TELAS=['reentregas','divergencias','geo','checklist','ajustes'];
+CARGO_TELAS.administrativo=ADM_TELAS.slice();
+{ const _cd=cargoDe; cargoDe=function(id,papel){ const c=_cd.apply(this,arguments); return (c==='conferente'||c==='usuario'||!CARGOS[c])?(papel==='admin'?'admin':'administrativo'):c; }; }
+function admAtivo(){ try{ return cargoLogado()&&cargoMeu()==='administrativo'; }catch(e){ return false; } }
+{ const _cp=cargoPodeVer; cargoPodeVer=function(tela,c){ c=c||cargoMeu(); if(c==='administrativo') return ADM_TELAS.includes(tela); return _cp.apply(this,arguments); }; }
+{ const _ct=cargoTelaInicial; cargoTelaInicial=function(){ if(admAtivo()) return 'reentregas'; return _ct.apply(this,arguments); }; }
+function admAjustes(){ try{ const s=document.getElementById('t-ajustes'); if(!s) return;
+    for(const c of s.querySelectorAll('#aj-manual,#aj-som,.aj-card')){ const h=c.querySelector('h2,h3'); const ok=/Trocar senha|Ordem dos t[ií]tulos|Teclas de atalho/i.test(h?h.textContent:''); c.classList.toggle('adm-off',!ok&&!c.querySelector('.aj-card')); }
+  }catch(e){} }
+function admMural(){ try{ const g=document.querySelector('#mural .mural-g'); if(!g) return;
+    for(const c of g.querySelectorAll('.mural-c')){ const h=c.querySelector('h3,h2'); c.classList.toggle('adm-off',!/Feriados/i.test(h?h.textContent:'')); }
+  }catch(e){} }
+{ const _ir=irPara; irPara=function(t){ if(admAtivo()&&!ADM_TELAS.includes(t)) t='reentregas'; const r=_ir.apply(this,[t]); if(t==='ajustes') admAjustes(); return r; }; }
+{ const _ma=muralAbrir; muralAbrir=function(){ const r=_ma.apply(this,arguments); admMural(); return r; }; }
+{ const _cap=cargoAplicar; cargoAplicar=function(){ const r=_cap.apply(this,arguments); try{ if(admAtivo()){ document.documentElement.dataset.conferente=''; const ps=document.getElementById('perm-sheet'); if(ps) ps.remove(); } admAjustes(); }catch(e){} return r; }; }
+/* administrativo não bipa: sem a janela de permissão da câmera */
+{ const _pv=permVerificar; permVerificar=function(){ if(admAtivo()) return; return _pv.apply(this,arguments); }; }
+/* opção no cadastro de usuário (no lugar de Conferente) */
+{ const _ns=nvCargoSelect; nvCargoSelect=function(){ _ns.apply(this,arguments); const s=document.getElementById('nv-u-papel'); if(!s) return;
+    const o=s.querySelector('option[value="conferente"]'); if(o){ o.value='administrativo'; o.textContent='Administrativo'; }
+    if(!s.querySelector('option[value="administrativo"]')){ const n=document.createElement('option'); n.value='administrativo'; n.textContent='Administrativo'; s.insertBefore(n,s.firstChild); }
+    if(!s.value||s.value==='conferente') s.value='administrativo'; }; }
+try{ nvCargoSelect(); }catch(e){}
+try{ cargoAplicar(); }catch(e){}
+(function(){ const st=document.createElement('style'); st.textContent=`
+html[data-cargo="administrativo"] .adm-off{display:none!important}
+html[data-cargo="administrativo"] #mural .mu-q-conf,html[data-cargo="administrativo"] #mural .mu-q-rom{display:none!important}
+html[data-cargo="administrativo"] #mural .mural-g .mu-sec{display:none!important}`; document.head.appendChild(st); })();
+/* v11.0.02 · janela Reentregas detectadas: colunas Vol. e Valor (pedido do Tiago) */
+(function(){ const st=document.createElement('style'); st.textContent='.nx-tab th.nx-num,.nx-tab td.nx-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}@media (min-width:701px) and (max-width:1180px){.fundo .nx-tab th,.fundo .nx-tab td{padding-left:5px!important;padding-right:5px!important}.fundo .nx-tab input[data-mot],.fundo .nx-tab input[data-mot2]{width:120px!important;max-width:120px!important;min-width:0!important}.fundo .nx-tab .nx-ign{white-space:normal;font-size:12px}}@media (max-width:700px){.fundo .nx-tab thead{display:none}.fundo .nx-tab,.fundo .nx-tab tbody{display:block;width:100%}.fundo .nx-tab tr[data-k]{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 4px;border-bottom:1px solid var(--linha)}.fundo .nx-tab tr[data-k][hidden]{display:none}.fundo .nx-tab tr[data-k]>td{display:block;padding:0!important;border:0!important;min-width:0}.fundo .nx-tab tr[data-k]>td:nth-child(1){order:1;font-size:15px}.fundo .nx-tab tr[data-k]>td:nth-child(5){order:2;font-weight:700;font-size:15px}.fundo .nx-tab tr[data-k]>td:nth-child(2){order:3;grid-column:1/-1;font-weight:600}.fundo .nx-tab tr[data-k]>td:nth-child(3){order:4;color:var(--tinta2)}.fundo .nx-tab tr[data-k]>td:nth-child(4){order:5;color:var(--tinta2)}.fundo .nx-tab tr[data-k]>td:nth-child(4)::after{content:" vol."}.fundo .nx-tab tr[data-k]>td:nth-child(6){order:6;font-size:12.5px}.fundo .nx-tab tr[data-k]>td:nth-child(6)::before{content:"Antes ";color:var(--mudo)}.fundo .nx-tab tr[data-k]>td:nth-child(7){order:7;font-size:12.5px;text-align:right}.fundo .nx-tab tr[data-k]>td:nth-child(7)::before{content:"Agora ";color:var(--mudo)}.fundo .nx-tab tr[data-k]>td:nth-child(n+8){order:8;grid-column:1/-1}.fundo .nx-tab tr[data-k] input[data-mot],.fundo .nx-tab tr[data-k] input[data-mot2]{width:100%!important;max-width:none!important;box-sizing:border-box;margin-top:4px}}'; document.head.appendChild(st); })();
+/* v11.0.02 · menu: título de grupo sem nenhuma tela liberada para o cargo some (celular, tablet e computador) */
+function navGruposVazios(){ try{ for(const box of document.querySelectorAll('.nav .ng2-box')){ const vis=[...box.querySelectorAll('button[data-tela]')].some(b=>!b.hidden&&getComputedStyle(b).display!=='none');
+      box.classList.toggle('ng-vazio',!vis); const t=box.previousElementSibling; if(t&&t.classList.contains('ng2')) t.classList.toggle('ng-vazio',!vis); } }catch(e){} }
+{ const _cap=cargoAplicar; cargoAplicar=function(){ const r=_cap.apply(this,arguments); navGruposVazios(); return r; }; }
+/* feriados: o Administrativo vê, mas não abre o cadastro */
+{ const _ma=muralAbrir; muralAbrir=function(){ const r=_ma.apply(this,arguments); try{ if(admAtivo()) document.querySelectorAll('#mural .mural-c button,#mural .mural-c a').forEach(b=>{ const t=b.dataset.muralIr||b.dataset.muralIr2||''; if(/Cadastrar|editar feriados/i.test(b.textContent)||(t&&!ADM_TELAS.includes(t))) b.classList.add('adm-off'); }); }catch(e){} return r; }; }
+(function(){ const st=document.createElement('style'); st.textContent='.nav .ng-vazio{display:none!important}'; document.head.appendChild(st); })();
+try{ cargoAplicar(); }catch(e){}
 </script>
 
 </body>

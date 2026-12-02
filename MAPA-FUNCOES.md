@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 02/12/2026 08:14 · versão 11.0.01
+Gerado em 02/12/2026 08:31 · versão 11.0.02
 
 
 ## a1
@@ -22,6 +22,9 @@ Gerado em 02/12/2026 08:14 · versão 11.0.01
 
 ## ad
 - `addTemplate` — linha 1412
+- `admAjustes` — linha 14447
+- `admAtivo` — linha 14444
+- `admMural` — linha 14450
 
 ## ag
 - `agDaLinha` — linha 2413
@@ -734,6 +737,7 @@ Gerado em 02/12/2026 08:14 · versão 11.0.01
 
 ## na
 - `nacionaisCalculados` — linha 3154
+- `navGruposVazios` — linha 14472
 
 ## ne
 - `nexAbrirNotif` — linha 4038

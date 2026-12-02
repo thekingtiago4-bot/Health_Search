@@ -970,6 +970,18 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.02 (02/12/2026) — cargo Administrativo no lugar de Conferente; janela de reentregas com Vol. e Valor; 5 bipes da NF 762364
+- Bloco no fim do script: `CARGOS` = administrativo, nexconf, lider, admin, roteirizador. `cargoDe` lê "conferente"/"usuario"/sem cargo
+  como `administrativo` (o s:cargos não é regravado: nada se perde). `ADM_TELAS` = reentregas, divergencias, geo, checklist, ajustes
+  (+ Mural e ⋯ Mais). `admAtivo`, `admAjustes` (só Trocar senha, Ordem dos títulos, Teclas de atalho) e `admMural` (só resumo de cima,
+  Divergências abertas, Reentregas de hoje e Feriados, sem o botão de cadastrar feriado). Tela inicial: Reentregas. Sem janela da câmera.
+  CSS `html[data-cargo="administrativo"] .adm-off`. As chaves internas `CARGO_TELAS.conferente`/`cfAtivo` continuam valendo para o NexConf.
+- `navGruposVazios()` (no `cargoAplicar`): título de grupo do menu sem tela liberada some, para qualquer cargo.
+- `nexAbrirSuspeitas`: colunas Vol. (`volNum(row.vol)`) e Valor (`reValorDe(row)`), as mesmas contas da tela de Reentregas.
+  Tablet (701–1180 px) com campos estreitos; celular (até 700 px) em cartões.
+- SQL `2026-12-02-006-tirar-bipes-nf-762364.sql` (autorizado pelo Tiago): cópia em hs_versoes e apaga só se achar exatamente os 5 bipes.
+- Daqui para frente (Tiago, 02/12): toda mudança vale para PC, tablet e celular, e é testada nos três.
+
 ### v11.0.01 (02/12/2026) — avisos de feriado e de reentrega só depois do login; nunca para NexConf/Roteirizador
 - Bloco no fim do script: `hsLoginOk()` (modo local libera; na nuvem exige `NV.user`+`NV.perfil`, tela `#nv-tela` e `#intro` fora da vista),
   `hsAvisoSemCargo()` (nexconf/roteirizador) e `hsAvisoPode()`. Wrappers: `avisoDiario` e `reAvisarPopup` só abrem com `hsAvisoPode()`;
