@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 02/12/2026 07:24 · versão 11.0.00
+Gerado em 02/12/2026 08:14 · versão 11.0.01
 
 
 ## a1
@@ -605,10 +605,13 @@ Gerado em 02/12/2026 07:24 · versão 11.0.00
 
 ## hs
 - `hsAparelho` — linha 8129
+- `hsAvisoPode` — linha 14427
+- `hsAvisoSemCargo` — linha 14426
 - `hsCanon` — linha 13102
 - `hsCanonChave` — linha 13104
 - `hsCineHtml` — linha 10899
 - `hsLimparHtml` — linha 14022
+- `hsLoginOk` — linha 14424
 - `hsMemo1` — linha 1469
 - `hsMesclarRom` — linha 2745
 - `hsMotTirar` — linha 13323

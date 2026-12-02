@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.00', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.01', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14420,6 +14420,17 @@ try{ MAN.splice(0,MAN.length,
    ['Versão antiga','Aparelho desatualizado não grava na nuvem até atualizar — assim nada antigo volta.'],
    ['Backup diário','Toda madrugada o banco inteiro é copiado para um lugar separado e privado.']]}
 ); }catch(e){ console.error('manual v11',e); }
+/* v11.0.01 · aviso de feriados e de reentregas só depois do login concluído, e nunca para NexConf e Roteirizador */
+function hsLoginOk(){ try{ if(Store.modo!=='nuvem') return true; if(!(NV&&NV.user&&NV.user.id&&NV.perfil)) return false;
+    const t=document.getElementById('nv-tela'); if(t&&!t.hidden) return false; const i=document.getElementById('intro'); if(i&&!i.hidden) return false; return true; }catch(e){ return false; } }
+function hsAvisoSemCargo(){ try{ return ['nexconf','roteirizador'].includes(cargoMeu()); }catch(e){ return false; } }
+function hsAvisoPode(){ return hsLoginOk()&&!hsAvisoSemCargo(); }
+{ const _ad=avisoDiario; avisoDiario=function(){ if(!hsAvisoPode()) return; return _ad.apply(this,arguments); }; }
+{ const _rp=reAvisarPopup; reAvisarPopup=function(){ if(!hsAvisoPode()) return; return _rp.apply(this,arguments); }; }
+{ const _na=nexAvisos; nexAvisos=function(){ const a=_na.apply(this,arguments); if(!hsAvisoSemCargo()) return a; return (a||[]).filter(x=>x&&x.acao!=='sus'&&!/feriad/i.test(String(x.txt||''))); }; }
+{ const _nv=notifVarrer; notifVarrer=function(){ if(!hsLoginOk()) return; return _nv.apply(this,arguments); }; }
+/* quando o login termina, mostra o que ficou esperando */
+(function(){ let antes=false; setInterval(()=>{ const ok=hsAvisoPode(); if(ok&&!antes){ setTimeout(()=>{ try{ reAvisarPopup(); }catch(e){} try{ avisoDiario(); }catch(e){} },1200); } antes=ok; },1500); })();
 </script>
 
 </body>

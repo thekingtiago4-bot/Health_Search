@@ -970,6 +970,12 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.01 (02/12/2026) — avisos de feriado e de reentrega só depois do login; nunca para NexConf/Roteirizador
+- Bloco no fim do script: `hsLoginOk()` (modo local libera; na nuvem exige `NV.user`+`NV.perfil`, tela `#nv-tela` e `#intro` fora da vista),
+  `hsAvisoSemCargo()` (nexconf/roteirizador) e `hsAvisoPode()`. Wrappers: `avisoDiario` e `reAvisarPopup` só abrem com `hsAvisoPode()`;
+  `nexAvisos` tira o item de reentrega (`acao:'sus'`) e de feriado para esses cargos; `notifVarrer` (notificação do aparelho) espera o login.
+- Um vigia de 1,5 s mostra o que ficou esperando assim que o login termina. Vale igual em PC, celular e tablet (mesma lógica, sem CSS).
+
 ### v11.0.00 (02/12/2026) — LANÇAMENTO (versão pedida pelo Tiago) + motivos editáveis, MAIÚSCULAS e Manual novo
 - Daqui em diante a versão é `11.0.NN` (CLAUDE.md atualizado). Comparações de versão são numéricas (11.0.00 > 10.6.89;
   `hs_versao_minima` do banco segue 10.6.85).

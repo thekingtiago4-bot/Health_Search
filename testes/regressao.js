@@ -1821,6 +1821,20 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return [rotAtivo(),cargoPodeVer('operacao'),cargoPodeVer('geo'),a!=='t-conftotal',b!=='t-reentregas',c==='t-geo',d==='t-buscar',CARGOS.roteirizador].join(','); }
       finally{ Store.modo=mo; NV.perfil=pf; NV.user=us; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} irPara('operacao'); } });
     ok(ro==='true,false,true,true,true,true,true,Roteirizador','10.6.88: Roteirizador só vê Buscar e Geolocalização ('+ro+')'); }
+  { const av=await p.evaluate(()=>{ const mo=Store.modo, pf=NV.perfil, us=NV.user, cg=JSON.stringify(S.cargos||{}); const R=[];
+      const fechaFundos=()=>document.querySelectorAll('.fundo').forEach(f=>f.remove());
+      const _sus=nexSuspeitas; nexSuspeitas=()=>[['NF-T1',{d:hojeISO(),n:1}]];
+      try{ fechaFundos(); Store.modo='nuvem'; NV.user=null; NV.perfil=null; R.push(hsAvisoPode()===false);
+        let t=document.getElementById('nv-tela'); if(!t){ t=document.createElement('div'); t.id='nv-tela'; document.body.append(t); } t.hidden=false;
+        NV.user={id:'uc'}; NV.perfil={id:'uc',nome:'Cris',papel:'usuario',ativo:true}; S.cargos=Object.assign({},S.cargos,{uc:'conferente',unx:'nexconf',urt:'roteirizador'});
+        R.push(hsAvisoPode()===false); t.hidden=true; R.push(hsAvisoPode()===true);
+        for(const [id,c] of [['unx','nexconf'],['urt','roteirizador']]){ NV.user={id}; NV.perfil={id,nome:c,papel:'usuario',ativo:true};
+          R.push(hsAvisoPode()===false); RE_POP_VISTOS.clear(); reAvisarPopup(); R.push(!document.querySelector('.fundo'));
+          R.push(!nexAvisos().some(x=>x.acao==='sus')); }
+        NV.user={id:'uc'}; NV.perfil={id:'uc',nome:'Cris',papel:'usuario',ativo:true}; R.push(nexAvisos().some(x=>x.acao==='sus'));
+        return R.join(','); }
+      finally{ nexSuspeitas=_sus; fechaFundos(); Store.modo=mo; NV.perfil=pf; NV.user=us; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} irPara('operacao'); } });
+    ok(av==='true,true,true,true,true,true,true,true,true,true','11.0.01: aviso de feriado/reentrega só depois do login e nunca para NexConf/Roteirizador ('+av+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
