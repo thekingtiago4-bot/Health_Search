@@ -770,7 +770,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(cg.cfVe&&!cg.cfNao&&!cg.cfRe,'cargo: o Conferente vê Conferência total e não vê Usuários nem Reentregas');
     ok(cg.supVe&&!cg.supNao,'cargo: o Supervisor vê tudo menos o que é só do Admin');
     ok(cg.ldVe,'cargo: o Líder vê os romaneios');
-    ok(cg.cargos==='conferente,nexconf,lider,admin','cargo: Conferente, NexConf, Líder e Admin (v10.6.65) ('+cg.cargos+')'); }
+    ok(cg.cargos==='conferente,nexconf,lider,admin,roteirizador','cargo: Conferente, NexConf, Líder e Admin (v10.6.65) ('+cg.cargos+')'); }
   { const mu=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms));
       muralAbrir(); await w(350); murArrumar();
       const g=document.querySelector('#mural .mural-g');
@@ -1669,7 +1669,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         LS.setItem(OP_FILA,'[]'); opFilaSelo(); return /2/.test(a)+'|'+!document.getElementById('op-fila-selo'); } finally{ LS.setItem(OP_FILA,f0||'[]'); } });
     ok(sel==='true|true','sem internet: selo mostra bipes guardados e some quando sobem ('+sel+')'); }
   { const cg=await p.evaluate(()=>{ const c0=JSON.stringify(S.cargos||{}); try{ S.cargos=Object.assign({},S.cargos,{x1:'usuario'}); return [Object.keys(CARGOS).join(','),cargoDe('x1','usuario'),cargoDe('x2','usuario'),cargoDe('x3','admin')].join('|'); } finally{ S.cargos=JSON.parse(c0); } });
-    ok(cg==='conferente,nexconf,lider,admin|conferente|conferente|admin','cargos: sem "Usuário"; quem não tem cargo é Conferente ('+cg+')'); }
+    ok(cg==='conferente,nexconf,lider,admin,roteirizador|conferente|conferente|admin','cargos: sem "Usuário"; quem não tem cargo é Conferente ('+cg+')'); }
   { const mp=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, dia=OP.dia;
       try{ OP.dia=h; S.romaneios=[{id:'mp1',numero:'CAJ 0237686',base:'CAJ',arquivo:'x '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'448493',ped:'745830',vol:'1',dest:'A'},{nf:'448497',ped:'745830',vol:'1',dest:'B'},{nf:'500',ped:'900',vol:'1',dest:'C'}]}];
         OP.bipes=[{local_id:'b1',dia:h,nf:'448493',ped:'745830',vol:1,tot:1,status:'ok'},{local_id:'b2',dia:h,nf:'',ped:'900',vol:1,tot:1,status:'ok'}]; renderTudo(); await new Promise(r=>setTimeout(r,0));
@@ -1815,5 +1815,11 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         const L=rnkCalc(OP.bipes); R.push(L[0].u==='Bia'||L[0].u==='Ana'); R.push(L.find(x=>x.u==='Ana').notasN===2&&L.find(x=>x.u==='Bia').prob===1);
         return R.join(','); } finally{ S.divergencias=JSON.parse(d0); OP.bipes=b0; irPara('operacao'); } });
     ok(rk==='true,true,true,true,true','10.6.87: divergências paradas (aviso, sino, cobrança) e ranking por pessoa ('+rk+')'); }
+  { const ro=await p.evaluate(()=>{ const mo=Store.modo, pf=NV.perfil, us=NV.user, cg=JSON.stringify(S.cargos||{}); try{ Store.modo='nuvem'; NV.perfil={id:'urot',nome:'Rafa',papel:'usuario',ativo:true}; NV.user={id:'urot'}; S.cargos=Object.assign({},S.cargos,{urot:'roteirizador'}); cargoAplicar();
+        const vis=()=>{ const s=[...document.querySelectorAll('.tela')].find(x=>!x.hidden); return s&&s.id; };
+        irPara('conftotal'); const a=vis(); irPara('reentregas'); const b=vis(); irPara('geo'); const c=vis(); irPara('buscar'); const d=vis();
+        return [rotAtivo(),cargoPodeVer('operacao'),cargoPodeVer('geo'),a!=='t-conftotal',b!=='t-reentregas',c==='t-geo',d==='t-buscar',CARGOS.roteirizador].join(','); }
+      finally{ Store.modo=mo; NV.perfil=pf; NV.user=us; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} irPara('operacao'); } });
+    ok(ro==='true,false,true,true,true,true,true,Roteirizador','10.6.88: Roteirizador só vê Buscar e Geolocalização ('+ro+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

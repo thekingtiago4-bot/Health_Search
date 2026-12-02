@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 02/12/2026 06:35 · versão 10.6.87
+Gerado em 02/12/2026 06:43 · versão 10.6.88
 
 
 ## a1
@@ -1179,6 +1179,7 @@ Gerado em 02/12/2026 06:35 · versão 10.6.87
 - `roboChecar` — linha 8404
 - `roboSqlChecar` — linha 10424
 - `romConferirHoje` — linha 13069
+- `rotAtivo` — linha 14273
 - `rotDia` — linha 3148
 - `rotulo` — linha 1777
 - `rowsOf` — linha 1486
