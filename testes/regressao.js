@@ -1782,5 +1782,14 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         const gs=/data-ds-abrir/.test(gsMensal()); return [perg,nada,u.nf,gs].join(','); }
       finally{ S.romaneios=r0; OP.bipes=b0; OP.dia=d0; document.querySelectorAll('.fundo').forEach(f=>f.remove()); OP.ambiguo=false; renderTudo(); } });
     ok(am==='true,true,762364,true','número que é NF de uma nota e pedido de outra: pergunta qual; Desempenho no Painel de Gestão ('+am+')'); }
+  { const nv=await p.evaluate(async()=>{ const R=[]; const d0=JSON.stringify(RE.ler()), t0=JSON.stringify(S.dvTipos||[]), l0=JSON.stringify(S.listaTirados||{});
+      try{ irPara('cadastros'); R.push(!!document.querySelector('#cad2 [data-cad2="mtv"] #re-motivos')&&!!document.querySelector('#cad2 [data-cad2="fora"] #rb-motivos')&&!!document.querySelector('#cad2 [data-cad2="mot"] #cad-corpo'));
+        cad2Mostrar('dvt'); const f=document.getElementById('dvt-f'); f.querySelector('input').value='Avaria teste'; f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); R.push(DV_TIPOS.includes('Avaria teste'));
+        const vis=t=>{ const b=document.querySelector('.nav [data-tela="'+t+'"]'); return !!b&&getComputedStyle(b).display!=='none'; }; R.push(!vis('feriados')&&!vis('manual')&&!vis('usuarios'));
+        irPara('conftotal'); document.dispatchEvent(new KeyboardEvent('keydown',{key:'m',ctrlKey:true,bubbles:true})); const a1=manFlutAberto(); document.dispatchEvent(new KeyboardEvent('keydown',{key:'m',ctrlKey:true,bubbles:true})); R.push(a1&&!manFlutAberto()&&!document.getElementById('t-conftotal').hidden);
+        const D=RE.ler(); D.dias['2026-11-20']=[{nf:'9',cli:'X',qtd:1,obs:'A'}]; D.dias['2026-11-21']=[{nf:'8',cli:'Y',qtd:1,obs:'B'}]; D.atual='2026-11-21'; RE.gravar(); irPara('reentregas'); document.querySelector('[data-re2="ant"]').click(); R.push(RE.ler().atual==='2026-11-20'&&/20\/11\/2026/.test(document.querySelector('#re2-dia .re2-d').textContent));
+        return R.join(','); }
+      finally{ RE.d=JSON.parse(d0); RE.gravar(); S.dvTipos=JSON.parse(t0); S.listaTirados=JSON.parse(l0); dvTiposAplicar(); irPara('operacao'); } });
+    ok(nv==='true,true,true,true,true','10.6.83: Cadastros juntos, motivo de divergência novo, Feriados/Manual/Usuários fora da lateral, Ctrl+M abre e fecha, ‹ › troca o dia ('+nv+')'); }
   ok(!p._er.length,'erros na página: '+p._er.join(' | ')); await p.close();
   console.log(falhas.length?'FALHOU:\n- '+falhas.join('\n- '):'OK: todos os testes passaram'); await b.close(); process.exit(falhas.length?1:0); })();

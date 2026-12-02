@@ -970,6 +970,22 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v10.6.83 (02/12/2026) — Reentregas enxuta, Cadastros juntos, Feriados no Mural, Manual Ctrl+M, Ctrl+V geral
+- Reentregas (`re2Bar`, `re2Menu`, `re2Aviso`): barra `#re2-bar` com Lançamentos/Painel, `‹ dia ›` (`re2Ir`; tocar na data
+  abre `#re2-cal`, cria o dia se não existir) e ⋯ (Imprimir/Planilha perguntam dia×mês em `re2Abrangencia`, Novo dia,
+  Backup, Restaurar, Api-Key, Apagar dia — clicam nos botões antigos escondidos). `.re-topo`, `#re-ord` e `p.sub` somem;
+  `#re-diag` vira uma linha só (some se não há nada a lançar). `#re-tot` em quadros.
+- Cadastros (`CAD2`, `cad2Montar`, `cad2Mostrar`): menu à esquerda; `#cad-corpo`, `#re-motivos`, `#rb-motivos` e a seção
+  `#t-usuarios` inteira (sem a classe `tela`) são movidos para cá. Motivos de divergência: `S.dvTipos` (sincroniza; base
+  fixa `DV_TIPOS_BASE`; `dvTiposAplicar` muta `DV_TIPOS`). Migração `2026-12-01-006` põe `s:dvTipos` na trava dos motivos.
+  `irPara('usuarios')` abre Cadastros › Usuários. Botão Usuários some da lateral.
+- Feriados: `ferMuralHtml`/`ferMuralLista` (3/7/15/30/60 dias, `healthSearch.ferMural`); Mural mostra só `.mu-vis`
+  (Feriados + Agendados que seguem rota) em `.mural-g.mu-g2`. Botão Feriados some da lateral (a tela abre pelo Mural).
+- Manual: `manFlutAbrir`/`manFlutFechar` (Ctrl+M, Esc), `#t-manual.man-flut`; atalho em Ajustes (`#aj-manual`); seção
+  `atalhos` no `MAN`; botão Manual some da lateral. Ajustes: quadro de Tema escondido (tema único).
+- Ctrl+V geral (`cvTabela`, `cvNum`): fora de campo, reordena a tabela visível (A–Z → valor → volumes → como veio);
+  Reentregas mantém a ordem própria. Toast escuro; capa do Manual com a logo nova.
+
 ### v10.6.82 (01/12/2026) — Aparência Grafite + logo lupa com agulha
 - Escolha do Tiago: opção C (Grafite) + logo 3 (lupa com agulha). Bloco `#hs-grafite`: as variáveis de cor (`--papel`,
   `--sup`, `--teal`…) valem para todos (`:root`, claro e escuro); `aplicarTema` fixa `data-tema="escuro"`; `#bt-tema` some.

@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 01/12/2026 23:43 · versão 10.6.82
+Gerado em 02/12/2026 00:04 · versão 10.6.83
 
 
 ## a1
@@ -126,6 +126,10 @@ Gerado em 01/12/2026 23:43 · versão 10.6.82
 - `bxOutroDia` — linha 9396
 
 ## ca
+- `cad2Adm` — linha 13778
+- `cad2Menu` — linha 13792
+- `cad2Montar` — linha 13781
+- `cad2Mostrar` — linha 13794
 - `cadApelidos` — linha 7768
 - `cadBaseSet` — linha 7780
 - `cadBases` — linha 7777
@@ -267,6 +271,10 @@ Gerado em 01/12/2026 23:43 · versão 10.6.82
 - `ctPoligonos` — linha 4476
 - `ctVerDvAplicar` — linha 13049
 
+## cv
+- `cvNum` — linha 13899
+- `cvTabela` — linha 13892
+
 ## de
 - `decode` — linha 1442
 - `deitada` — linha 1747
@@ -339,6 +347,7 @@ Gerado em 01/12/2026 23:43 · versão 10.6.82
 - `dvRenderLista` — linha 6165
 - `dvS` — linha 6067
 - `dvSo` — linha 10086
+- `dvTiposAplicar` — linha 13765
 - `dvVarrer` — linha 6079
 - `dvavBarra` — linha 10198
 - `dvavDaNota` — linha 10213
@@ -369,6 +378,7 @@ Gerado em 01/12/2026 23:43 · versão 10.6.82
 - `dvrPDF` — linha 12144
 - `dvrPeriodo` — linha 11993
 - `dvrXLSX` — linha 12022
+- `dvtHtml` — linha 13768
 
 ## ed
 - `edAbrir` — linha 4302
@@ -435,6 +445,9 @@ Gerado em 01/12/2026 23:43 · versão 10.6.82
 - `ferCidadesTodas` — linha 3194
 - `ferLargura` — linha 13135
 - `ferMapaCidades` — linha 4593
+- `ferMuralDias` — linha 13818
+- `ferMuralHtml` — linha 13828
+- `ferMuralLista` — linha 13819
 - `feriadosCidade` — linha 3231
 - `feriadosDoDia` — linha 3221
 
@@ -657,6 +670,9 @@ Gerado em 01/12/2026 23:43 · versão 10.6.82
 ## ma
 - `makeGlyph` — linha 1394
 - `malha` — linha 4245
+- `manFlutAberto` — linha 13881
+- `manFlutAbrir` — linha 13874
+- `manFlutFechar` — linha 13880
 - `manHTML` — linha 7356
 - `mapaCheia` — linha 4285
 - `mapaCorCidade` — linha 4251
@@ -1007,6 +1023,14 @@ Gerado em 01/12/2026 23:43 · versão 10.6.82
 - `rdTexto` — linha 8352
 
 ## re
+- `re2Abrangencia` — linha 13707
+- `re2Acao` — linha 13710
+- `re2Aviso` — linha 13727
+- `re2Bar` — linha 13699
+- `re2Dias` — linha 13696
+- `re2Ir` — linha 13697
+- `re2Menu` — linha 13713
+- `re2Rotulo` — linha 13698
 - `reApi` — linha 2878
 - `reAtiva` — linha 5794
 - `reAvisarPopup` — linha 6566
