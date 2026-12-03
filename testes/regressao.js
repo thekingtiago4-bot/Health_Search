@@ -1859,6 +1859,12 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         R.push(document.querySelectorAll('#hp-flut').length); R.push(ATALHO_PROIBIDO.has('Ctrl+D')); return R.join('|'); }
       finally{ hpFechar(); Store.modo=mo; NV.user=us; NV.perfil=pf; } });
     ok(hp==='true|true|/Health-Path/|false|true|false|1|true','11.0.05: Ctrl+D abre/fecha o Health Path flutuante no computador, Esc fecha, uma janela só ('+hp+')'); }
+  { const rn=await p.evaluate(()=>{ const t0=Date.now(); const B=(u,nf,vol,st,min)=>({usuario:u,status:st||'ok',nf,vol,criado_em:new Date(t0-min*6e4).toISOString()});
+      const L=rnkCalc([B('Noli','10',1,'ok',60),B('Noli','10',1,'ok',59),B('Noli','10',1,'ok',58),B('Noli','10',2,'ok',57),B('Noli','11',1,'ok',0),
+        B('Tom','20',1,'ok',60),B('Tom','21',1,'ok',40),B('Tom','22',1,'ok',20),B('Tom','23',1,'fora',10),B('Tom','24',1,'dup',0)]);
+      const n=L.find(x=>x.u==='Noli'), t=L.find(x=>x.u==='Tom');
+      return [L[0].u, n.notasN, n.n, n.prob, t.notasN, t.n, t.prob, Math.round(t.ph*10)/10].join('|'); });
+    ok(rn==='Tom|2|3|2|3|3|2|3','11.0.07: ranking por notas conferidas; bipe repetido da mesma caixa não soma e vira problema ('+rn+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

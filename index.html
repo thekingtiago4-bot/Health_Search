@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.06', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.07', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14195,7 +14195,7 @@ async function rnkRender(){ const el=document.getElementById('gs-rank'); if(!el)
   el.querySelector('.gs-rank-c').innerHTML=L.length?`<div class="rk-tr rk-th"><span>#</span><span>Conferente</span><span>Bipes</span><span>Notas</span><span>Bipes por hora</span><span>Tempo</span><span>Problemas</span></div>${L.map((x,i)=>`<div class="rk-tr"><span class="rk-p">${md[i]||(i+1)}</span><b>${esc(x.u)}</b><span>${fmtN(x.n)}</span><span>${fmtN(x.notasN)}</span><span class="rk-b"><i style="width:${Math.round(100*x.ph/mx)}%"></i><b>${String(Math.round(x.ph*10)/10).replace('.',',')}</b></span><span>${x.t1>x.t0?new Date(x.t0).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'–'+new Date(x.t1).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—'}</span><span style="color:${x.prob?'var(--ag)':'var(--mudo)'}">${fmtN(x.prob)}</span></div>`).join('')}`:`<p class="sub" style="margin:6px 0">Nenhum bipe ${dia===hojeISO()?'hoje':'em '+fmtData(dia)} ainda.</p>`;
   el.querySelector('.gs-rank-d').textContent=dia===hojeISO()?'hoje':fmtData(dia); }
 { const _gm=gsMensal; gsMensal=function(){ const h=_gm.apply(this,arguments); setTimeout(()=>{ try{ rnkRender(); }catch(e){} },0);
-    return h+`<div class="gs-mensal" id="gs-rank"><div class="gs-mensal-t" style="width:100%"><h2>🏆 Ranking de conferência <small class="sub gs-rank-d" style="font-weight:400"></small></h2><p>Bipes por hora de cada conferente no dia escolhido (do primeiro ao último bipe da pessoa). Problemas = duplicados e fora do romaneio.</p><div class="gs-rank-c"></div></div></div>`; }; }
+    return h+`<div class="gs-mensal" id="gs-rank"><div class="gs-mensal-t" style="width:100%"><h2>🏆 Ranking de conferência <small class="sub gs-rank-d" style="font-weight:400"></small></h2><p>Quantas notas cada pessoa conferiu no dia escolhido. Bipe repetido da mesma caixa não conta. Problemas = repetidos e fora do romaneio.</p><div class="gs-rank-c"></div></div></div>`; }; }
 /* telas novas também no celular: a checagem "só computador" das três funções foi trocada no próprio código */
 try{ if(document.getElementById('t-conftotal')&&!document.getElementById('t-conftotal').hidden) a1Montar(); }catch(e){}
 (function(){ const st=document.createElement('style'); st.textContent=`
@@ -14357,7 +14357,7 @@ try{ MAN.splice(0,MAN.length,
   passos:[['Conferência do dia','A porcentagem em destaque, com notas, volumes, romaneios e divergências.'],
    ['📊 Painel mensal da gerência','Escolha o mês e gere o PDF: reentregas por motivo, divergências por origem e notas fora do romaneio.'],
    ['📈 Desempenho da conferência','Relatório por período com gráficos de evolução da conferência, das divergências e das reentregas, comparado com o período anterior. PDF ou Excel.'],
-   ['🏆 Ranking de conferência','Bipes, notas, bipes por hora e problemas de cada conferente no dia escolhido.'],
+   ['🏆 Ranking de conferência','Fica no topo do Painel, logo abaixo da Conferência do dia. A ordem é por notas conferidas de cada pessoa no dia escolhido (não é por tempo), com volumes, horário e problemas. Bipe repetido da mesma caixa não conta: vai para Problemas, junto com os fora do romaneio.'],
    ['Quadros do período','Reentregas por motivo, motorista e dia; bipes por hora e por pessoa; conferência por origem (hoje, 7, 15 ou 30 dias).']]},
  {id:'cadastros',t:'Cadastros',img:'v11-cadastros',intro:'Todo cadastro num lugar só, cada um na sua seção (lista à esquerda).',
   passos:[['Usuários (administrador)','Crie o acesso de cada pessoa e escolha o cargo. Excluir corta o acesso sem apagar nada do que a pessoa fez.'],
@@ -14492,6 +14492,32 @@ addEventListener('message',e=>{ const f=document.querySelector('#hp-flut iframe'
 #hp-flut .hp-x{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;border:1.5px solid var(--linha);color:var(--tinta)}
 #hp-flut .hp-x:hover{border-color:var(--teal)}
 #hp-flut iframe{flex:1;border:0;width:100%;background:var(--papel)}`; document.head.appendChild(st); })();
+/* v11.0.07 · Ranking por NOTAS CONFERIDAS; bipe repetido não soma (Tiago, 03/12/2026: "duplicados não entra na soma, e sim quantas
+   notas foram conferidas"). O bipe repetido sobe para o banco como "ok" (sem a marca dup), por isso a repetição é achada aqui pela
+   própria caixa: mesma nota (NF, ou pedido) + mesmo volume, por pessoa. Volumes = caixas diferentes conferidas. */
+function rnkCalc(bs){ const m=new Map();
+  for(const b of bs||[]){ const u=String(b.usuario||b.conferido_por||'—').trim()||'—'; if(!m.has(u)) m.set(u,{u,n:0,vols:new Set(),prob:0,rep:0,fora:0,notas:new Set(),t0:Infinity,t1:0});
+    const x=m.get(u); const t=Date.parse(b.criado_em||b.em||''); if(t){ x.t0=Math.min(x.t0,t); x.t1=Math.max(x.t1,t); }
+    const k=String(z(b.nf||'')||z(b.ped||'')||''); const st=b.status||'ok';
+    if(st==='fora'){ x.fora++; continue; } if(st==='dup'){ x.rep++; continue; } if(st!=='ok'||!k) continue;
+    const cx=k+'#'+(b.vol==null?'?':String(b.vol)); if(x.vols.has(cx)){ x.rep++; continue; } x.vols.add(cx); x.notas.add(k); }
+  return [...m.values()].map(x=>{ const h=x.t1>x.t0?Math.max(.25,(x.t1-x.t0)/36e5):.25; const notasN=x.notas.size;
+      return Object.assign(x,{h,n:x.vols.size,notasN,ph:notasN/h,prob:x.rep+x.fora}); })
+    .filter(x=>x.notasN||x.prob).sort((a,b)=>b.notasN-a.notasN||b.ph-a.ph); }
+rnkBipes=async function(dia){ if(dia===OP.dia||dia===hojeISO()&&OP.dia===hojeISO()) return (OP.bipes||[]);
+  if(RNK.dia===dia&&RNK.bipes) return RNK.bipes; if(!opOnline()||typeof NV==='undefined'||!NV.cli) return [];
+  try{ let L=[]; for(let pg=0;pg<20;pg++){ const {data,error}=await NV.cli.from('hs_bipagens').select('usuario,status,nf,ped,vol,criado_em').eq('dia',dia).range(pg*1000,pg*1000+999); if(error) throw error; L=L.concat(data||[]); if(!data||data.length<1000) break; }
+    RNK.dia=dia; RNK.bipes=L; return L; }catch(e){ console.error('ranking',e); return []; } };
+/* ranking: só NOTAS CONFERIDAS (não é por tempo — Tiago, 03/12); fica no topo do Painel, logo abaixo da "Conferência do dia" */
+rnkRender=async function(){ const el=document.getElementById('gs-rank'); if(!el) return;
+  try{ const corpo=document.getElementById('gs-corpo'), conf=corpo&&corpo.querySelector(':scope>.gs-box'); if(conf&&conf.nextElementSibling!==el) conf.insertAdjacentElement('afterend',el); }catch(e){}
+  let dia=hojeISO(); try{ dia=gsDia()||dia; }catch(e){}
+  const L=rnkCalc(await rnkBipes(dia)); const md=['🥇','🥈','🥉']; const mx=Math.max(1,...L.map(x=>x.notasN)); const hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const c=el.querySelector('.gs-rank-c'); if(!c) return;
+  c.innerHTML=L.length?`<div class="rk-tr rk-th"><span>#</span><span>Conferente</span><span>Notas conferidas</span><span>Volumes</span><span>Horário</span><span>Problemas</span></div>${L.map((x,i)=>`<div class="rk-tr"><span class="rk-p">${md[i]||(i+1)}</span><b>${esc(x.u)}</b><span class="rk-b"><i style="width:${Math.round(100*x.notasN/mx)}%"></i><b>${fmtN(x.notasN)}</b></span><span>${fmtN(x.n)}</span><span>${x.t1>x.t0?hm(x.t0)+'–'+hm(x.t1):'—'}</span><span${x.prob?' style="color:var(--no);font-weight:700"':''}>${fmtN(x.prob)}</span></div>`).join('')}`:'<p class="sub">Nenhum bipe neste dia.</p>';
+  const d=el.querySelector('.gs-rank-d'); if(d) d.textContent=dia===hojeISO()?'hoje':fmtData(dia); };
+(function(){ const st=document.createElement('style'); st.textContent=`#gs-rank .rk-tr{grid-template-columns:44px minmax(120px,1.2fr) minmax(160px,2.4fr) 90px 120px 90px!important}
+@media (max-width:760px){#gs-rank .rk-tr{grid-template-columns:26px minmax(70px,1fr) minmax(80px,1.3fr) 44px!important;gap:8px!important;padding:9px 8px!important}#gs-rank .rk-tr>:nth-child(4),#gs-rank .rk-tr>:nth-child(5){display:none!important}#gs-rank .rk-tr>:nth-child(6){display:block!important;text-align:right}#gs-rank .rk-th>:nth-child(6){font-size:0!important}#gs-rank .rk-th>:nth-child(6)::after{content:'Prob.';font-size:11px}#gs-rank .rk-th{font-size:11px}}`; document.head.appendChild(st); })();
 </script>
 
 </body>

@@ -971,6 +971,15 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.07 (03/12/2026) — Ranking por notas conferidas, sem repetidos, no topo do Painel
+- Tiago: "duplicados não entra na soma, e sim quantas notas foram conferidas"; "o ranking é por conferência de notas, não por
+  tempo"; "deixar no topo, abaixo da porcentagem do dia".
+- `rnkCalc` novo: por pessoa, conta caixas únicas (nota = NF ou pedido + volume). Bipe repetido da mesma caixa NÃO soma e vira
+  Problema (o repetido sobe ao banco como "ok", sem a marca dup — por isso o antigo mostrava 0 problemas). Ordem: notas conferidas.
+  `rnkBipes` busca também `vol`. `rnkRender` novo: # | Conferente | Notas conferidas (barra) | Volumes | Horário | Problemas;
+  fica logo depois do quadro "Conferência do dia" (`#gs-corpo > .gs-box` 1º). No celular: #, nome, notas e "Prob.".
+- Manual (Painel): texto do ranking atualizado. Teste novo na regressão.
+
 ### v11.0.06 (03/12/2026) — Manual em dia + regra "toda alteração atualiza o Manual"
 - Manual: "Reentregas detectadas" com volumes e valor, uma janela por vez, só Líder/Admin; Cargos ganhou "Avisos automáticos".
 - Regra nova (Tiago, 03/12): toda alteração ou item novo atualiza o Manual na mesma versão (CLAUDE.md e passo 3a do ritual).
