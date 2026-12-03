@@ -1832,15 +1832,26 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       const _sus=nexSuspeitas; nexSuspeitas=()=>[['NF-T1',{d:hojeISO(),n:1}]];
       try{ fechaFundos(); Store.modo='nuvem'; NV.user=null; NV.perfil=null; R.push(hsAvisoPode()===false);
         let t=document.getElementById('nv-tela'); if(!t){ t=document.createElement('div'); t.id='nv-tela'; document.body.append(t); } t.hidden=false;
-        NV.user={id:'uc'}; NV.perfil={id:'uc',nome:'Cris',papel:'usuario',ativo:true}; S.cargos=Object.assign({},S.cargos,{uc:'conferente',unx:'nexconf',urt:'roteirizador'});
+        NV.user={id:'uc'}; NV.perfil={id:'uc',nome:'Cris',papel:'usuario',ativo:true}; S.cargos=Object.assign({},S.cargos,{uc:'lider',unx:'nexconf',urt:'roteirizador',uad:'administrativo'});
         R.push(hsAvisoPode()===false); t.hidden=true; R.push(hsAvisoPode()===true);
-        for(const [id,c] of [['unx','nexconf'],['urt','roteirizador']]){ NV.user={id}; NV.perfil={id,nome:c,papel:'usuario',ativo:true};
+        for(const [id,c] of [['unx','nexconf'],['urt','roteirizador'],['uad','administrativo']]){ NV.user={id}; NV.perfil={id,nome:c,papel:'usuario',ativo:true};
           R.push(hsAvisoPode()===false); RE_POP_VISTOS.clear(); reAvisarPopup(); R.push(!document.querySelector('.fundo'));
           R.push(!nexAvisos().some(x=>x.acao==='sus')); }
         NV.user={id:'uc'}; NV.perfil={id:'uc',nome:'Cris',papel:'usuario',ativo:true}; R.push(nexAvisos().some(x=>x.acao==='sus'));
         return R.join(','); }
       finally{ nexSuspeitas=_sus; fechaFundos(); Store.modo=mo; NV.perfil=pf; NV.user=us; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} irPara('operacao'); } });
-    ok(av==='true,true,true,true,true,true,true,true,true,true','11.0.01: aviso de feriado/reentrega só depois do login e nunca para NexConf/Roteirizador ('+av+')'); }
+    ok(av==='true,true,true,true,true,true,true,true,true,true,true,true,true','11.0.04: aviso de feriado/reentrega só depois do login e só para Líder e Administrador ('+av+')'); }
+  { const dup=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const r0=JSON.stringify(S.romaneios||[]), n0=JSON.stringify(nexS().reent||{}), f0=JSON.stringify(S.reFeito||{}), D0=JSON.stringify(RE.ler());
+      try{ document.querySelectorAll('.fundo').forEach(f=>f.remove()); const h=hojeISO();
+        S.romaneios=[{id:'rdup',numero:'9',base:'MG',arquivo:'R.pdf',rows:[{nf:'48165',ped:'41165',dest:'A',cid:'X',uf:'MG',vol:'2',valor:'100,00'},{nf:'48274',ped:'41274',dest:'B',cid:'Y',uf:'MG',vol:'1',valor:'50,00'}]}];
+        nexS().reent={'48165':{status:'suspeita',rom:'rdup',d:h,anterior:diaMais(-1),num:'9',romAnt:'1'},'48274':{status:'suspeita',rom:'rdup',d:h,anterior:diaMais(-1),num:'9',romAnt:'1'}}; S.reFeito={};
+        const conta=()=>reJanelasAbertas().length; const o=document.createElement('div'); o.className='fundo'; o.innerHTML='<div class="modal"><h2>Outra</h2></div>'; document.body.appendChild(o);
+        await nexAbrirSuspeitas(); await nexAbrirSuspeitas(); await w(50); const a=conta(); o.remove();
+        const f=reJanelasAbertas()[0]; const vc=[...f.querySelectorAll('tr[data-k] td.nx-num')].map(t=>t.textContent.replace(/\s/g,' ')).join('/');
+        f.querySelectorAll('[data-mot]').forEach(i=>i.value='FECHADO'); f.querySelector('[data-a="ok"]').click(); await w(400);
+        return [a,conta(),nexSuspeitas().length,vc].join('|'); }
+      finally{ document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.romaneios=JSON.parse(r0); nexS().reent=JSON.parse(n0); S.reFeito=JSON.parse(f0); const D=RE.ler(); Object.assign(D,JSON.parse(D0)); for(const k of Object.keys(D.dias)) if(!JSON.parse(D0).dias[k]) delete D.dias[k]; RE.gravar(); } });
+    ok(dup==='1|0|0|2/R$ 100,00/1/R$ 50,00','11.0.04: janela de reentregas abre uma só e não reaparece vazia depois de confirmar; mostra Vol. e Valor ('+dup+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

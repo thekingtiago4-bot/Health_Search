@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 02/12/2026 09:01 · versão 11.0.03
+Gerado em 03/12/2026 06:04 · versão 11.0.04
 
 
 ## a1
@@ -22,9 +22,9 @@ Gerado em 02/12/2026 09:01 · versão 11.0.03
 
 ## ad
 - `addTemplate` — linha 1412
-- `admAjustes` — linha 14417
-- `admAtivo` — linha 14414
-- `admMural` — linha 14420
+- `admAjustes` — linha 14418
+- `admAtivo` — linha 14415
+- `admMural` — linha 14421
 
 ## ag
 - `agDaLinha` — linha 2413
@@ -606,8 +606,8 @@ Gerado em 02/12/2026 09:01 · versão 11.0.03
 
 ## hs
 - `hsAparelho` — linha 8129
-- `hsAvisoPode` — linha 14397
-- `hsAvisoSemCargo` — linha 14396
+- `hsAvisoPode` — linha 14398
+- `hsAvisoSemCargo` — linha 14397
 - `hsCanon` — linha 13102
 - `hsCanonChave` — linha 13104
 - `hsCineHtml` — linha 10899
@@ -735,7 +735,7 @@ Gerado em 02/12/2026 09:01 · versão 11.0.03
 
 ## na
 - `nacionaisCalculados` — linha 3154
-- `navGruposVazios` — linha 14442
+- `navGruposVazios` — linha 14443
 
 ## ne
 - `nexAbrirNotif` — linha 4038
@@ -1081,6 +1081,7 @@ Gerado em 02/12/2026 09:01 · versão 11.0.03
 - `reImprimir` — linha 2926
 - `reIrHoje` — linha 8076
 - `reJaLancada` — linha 9131
+- `reJanelasAbertas` — linha 14457
 - `reJuntarDia` — linha 12539
 - `reLancar` — linha 2907
 - `reLancarDetectadas` — linha 6642

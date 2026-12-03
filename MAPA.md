@@ -970,6 +970,13 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.04 (03/12/2026) — avisos só para Líder/Admin; janela de reentregas não abre em dobro
+- `hsAvisoSemCargo()` agora é "não é lider/supervisor/admin": janela "Reentregas detectadas", aviso de feriados, item de reentrega
+  e feriado no sino e notificação do aparelho só para Líder e Administrador (Administrativo, NexConf e Roteirizador não veem).
+- Janela em dobro: a checagem "já está aberta" olhava só a 1ª `.fundo .modal h2`; com outra janela na frente abria de novo, e
+  sino/Correção/"Abrir as sem motivo" abriam sem checar. Agora `reJanelasAbertas()` + wrapper de `nexAbrirSuspeitas` (uma por vez)
+  e, ao clicar Confirmar/Depois, as cópias velhas fecham. Teste novo na regressão (abre 1, confirma, sobra 0).
+
 ### v11.0.03 (02/12/2026) — URGENTE: NexBip volta à câmera de antes
 - Tiago: "tá travando, tem que ficar saindo da câmera, não bipa a etiqueta… a câmera que tava antes tava boa".
 - RETIRADO o bloco da v10.6.84 (CAMZ/camzAplicar): zoom 2× ao abrir, troca para 2560 px e leitura alternada com recorte do
