@@ -53,6 +53,7 @@ Nenhuma senha ou chave fica guardada aqui — o banco só é acessado pelo app, 
 1. `HS_VERSAO='x.y.z'` no `index.html`
 2. `hs-app-vNNN` no `sw.js` (+1)
 3. `version.json` (versão, data, novidades em português simples, **sem acento** nesse arquivo)
+3a. **Manual atualizado** com toda alteração ou item novo desta versão (seções do `MAN.splice` da v11). Escondido a pedido do Tiago não entra.
 4. `node testes/regressao.js` → tem que sair `OK: todos os testes passaram`
 5. commit (mensagem em português, com as linhas de atribuição) e push
 6. conferir no ar: `curl -s https://thekingtiago4-bot.github.io/Health_Search/version.json` (leva 1–5 min)
@@ -969,6 +970,10 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 ### v10.6.75 (01/12/2026) — Reentregas: sem Perecível na tela; ordem no Ctrl+V
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
+
+### v11.0.06 (03/12/2026) — Manual em dia + regra "toda alteração atualiza o Manual"
+- Manual: "Reentregas detectadas" com volumes e valor, uma janela por vez, só Líder/Admin; Cargos ganhou "Avisos automáticos".
+- Regra nova (Tiago, 03/12): toda alteração ou item novo atualiza o Manual na mesma versão (CLAUDE.md e passo 3a do ritual).
 
 ### v11.0.05 (03/12/2026) — Health Path (KM e frete) escondido no Ctrl+D
 - Pedido do Tiago (passagem escrita na conversa do Health Path). Sem botão em lugar nenhum; só no COMPUTADOR

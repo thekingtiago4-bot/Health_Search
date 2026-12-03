@@ -19,6 +19,9 @@ O `index.html` tem ~2,3 MB (as partes pesadas ficam em `a/`, desde a v10.6.00). 
 - Tudo em português do Brasil, linguagem de galpão.
 - Botão criado é botão clicado: testar antes de publicar.
 - Toda mudança vale para TODAS as máquinas (computador, tablet e celular) e é testada nas três (pedido do Tiago, 02/12/2026).
+- Toda alteração ou item novo ATUALIZA O MANUAL na mesma versão (pedido do Tiago, 03/12/2026). O Manual ativo é o da v11
+  (`MAN.splice` com as seções inicio…dados, perto de "manual v11"). Exceção: o que o Tiago pediu escondido (ex.: Ctrl+D do
+  Health Path) não entra no Manual, que todos veem — vai só no MAPA.md.
 - `node testes/regressao.js` tem que passar antes de todo publish (valida a lógica do app pela camada `LS`
   no modo localStorage — o fallback real de produção).
 - `node testes/idb.js` também tem que passar: valida a camada HSDB (IndexedDB) de verdade, subindo um

@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 03/12/2026 07:28 · versão 11.0.05
+Gerado em 03/12/2026 08:04 · versão 11.0.06
 
 
 ## a1
@@ -22,9 +22,9 @@ Gerado em 03/12/2026 07:28 · versão 11.0.05
 
 ## ad
 - `addTemplate` — linha 1412
-- `admAjustes` — linha 14418
-- `admAtivo` — linha 14415
-- `admMural` — linha 14421
+- `admAjustes` — linha 14419
+- `admAtivo` — linha 14416
+- `admMural` — linha 14422
 
 ## ag
 - `agDaLinha` — linha 2413
@@ -605,19 +605,19 @@ Gerado em 03/12/2026 07:28 · versão 11.0.05
 - `hora` — linha 5104
 
 ## hp
-- `hpAbrir` — linha 14470
-- `hpFechar` — linha 14477
-- `hpFoco` — linha 14469
+- `hpAbrir` — linha 14471
+- `hpFechar` — linha 14478
+- `hpFoco` — linha 14470
 
 ## hs
 - `hsAparelho` — linha 8129
-- `hsAvisoPode` — linha 14398
-- `hsAvisoSemCargo` — linha 14397
+- `hsAvisoPode` — linha 14399
+- `hsAvisoSemCargo` — linha 14398
 - `hsCanon` — linha 13102
 - `hsCanonChave` — linha 13104
 - `hsCineHtml` — linha 10899
 - `hsLimparHtml` — linha 13993
-- `hsLoginOk` — linha 14394
+- `hsLoginOk` — linha 14395
 - `hsMemo1` — linha 1469
 - `hsMesclarRom` — linha 2745
 - `hsMotTirar` — linha 13323
@@ -740,7 +740,7 @@ Gerado em 03/12/2026 07:28 · versão 11.0.05
 
 ## na
 - `nacionaisCalculados` — linha 3154
-- `navGruposVazios` — linha 14443
+- `navGruposVazios` — linha 14444
 
 ## ne
 - `nexAbrirNotif` — linha 4038
@@ -1086,7 +1086,7 @@ Gerado em 03/12/2026 07:28 · versão 11.0.05
 - `reImprimir` — linha 2926
 - `reIrHoje` — linha 8076
 - `reJaLancada` — linha 9131
-- `reJanelasAbertas` — linha 14457
+- `reJanelasAbertas` — linha 14458
 - `reJuntarDia` — linha 12539
 - `reLancar` — linha 2907
 - `reLancarDetectadas` — linha 6642

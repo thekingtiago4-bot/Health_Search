@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.05', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.06', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14332,7 +14332,7 @@ try{ MAN.splice(0,MAN.length,
  {id:'reentregas',t:'Reentregas',img:'v11-reentregas',intro:'Notas que voltam a sair. Tela enxuta: o dia, a busca, os números e a tabela.',
   passos:[['Escolher o dia','Use ‹ › para ir ao dia anterior ou ao próximo. Tocando na data, escolha qualquer dia; se ainda não existir, o app pergunta se cria.'],
    ['Lançar','Bipe a chave da NF-e (44 dígitos) ou digite o número da NF e Enter. O app preenche a linha. O motorista entra como BASE; troque na linha se for outro.'],
-   ['Reentregas detectadas','A linha de aviso mostra as notas que voltaram nos romaneios de hoje. A janela tem duas abas: Reentregas (digite o motivo) e Divergências que chegaram (marque “Dar baixa” — ele vem desmarcado de propósito).'],
+   ['Reentregas detectadas','A linha de aviso mostra as notas que voltaram nos romaneios de hoje. A janela mostra NF, cliente, cidade, volumes e valor de cada nota e tem duas abas: Reentregas (digite o motivo) e Divergências que chegaram (marque “Dar baixa” — ele vem desmarcado de propósito). Abre uma janela só por vez; depois de Confirmar ela não volta, a não ser que tenha ficado nota sem motivo. A janela automática aparece só para Líder e Administrador, depois do login.'],
    ['Menu ⋯','Imprimir, Exportar planilha (perguntam se é só o dia ou o mês inteiro), Novo dia, Fazer backup, Api-Key do Meu Danfe e Apagar dia (administrador).'],
    ['Painel','A aba Painel traz os gráficos: clientes, valores, meses, regiões, tipos e estados.']]},
  {id:'divergencias',t:'Divergências',img:'v11-divergencias',intro:'Falta, sobra ou outro problema de volume registrado na conferência.',
@@ -14372,7 +14372,8 @@ try{ MAN.splice(0,MAN.length,
    ['Líder','Toda a operação: conferência com baixa à mão, reentregas, divergências, romaneios e relatórios.'],
    ['NexConf','Tela simples no celular/tablet: NexBip, Conferência (com baixa à mão), Buscar e Geolocalização.'],
    ['Administrativo','Mural enxuto (resumo de cima, divergências abertas, reentregas de hoje e feriados), Reentregas, Divergências, Mapa, Checklist e Ajustes (trocar senha, ordem do menu e atalhos). Quem era Conferente virou Administrativo.'],
-   ['Roteirizador','Só Buscar e Geolocalização. No celular/tablet abre na tela simples; no computador, direto em Buscar.']]},
+   ['Roteirizador','Só Buscar e Geolocalização. No celular/tablet abre na tela simples; no computador, direto em Buscar.'],
+    ['Avisos automáticos','A janela de reentregas detectadas e o aviso de feriados (e os itens deles no sino) aparecem só para Líder e Administrador, e só depois do login. Os outros cargos não recebem.']]},
  {id:'ajustes',t:'Ajustes',img:'v11-ajustes',intro:'Preferências deste aparelho e da conta.',
   passos:[['Manual','“Abrir o Manual” ou Ctrl+M de qualquer tela.'],
    ['🔊 Sons do bipe','Clássico, Leitor de código, Suave, Alto (galpão) ou Só vibrar, com volume e botão de teste. A cor na tela pode ser forte, suave ou desligada. Vale só para este aparelho.'],
