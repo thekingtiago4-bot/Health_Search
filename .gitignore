@@ -25,3 +25,12 @@ node_modules/
 .idea/
 *.swp
 *.swo
+
+# Planilhas NUNCA sobem (repositório público). Em especial a de agregados do Health Path:
+# nomes, placas e faixas de cálculo são segredo (Tiago, 03/12/2026).
+*.xlsx
+*.xls
+*.xlsm
+*.ods
+*.csv
+*gregados*
