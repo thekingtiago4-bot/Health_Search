@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.04', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.05', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14458,6 +14458,39 @@ function reJanelasAbertas(){ return [...document.querySelectorAll('.fundo')].fil
 { const _ab=nexAbrirSuspeitas; nexAbrirSuspeitas=async function(){ const ja=reJanelasAbertas(); if(ja.length){ const f=ja[ja.length-1]; try{ document.body.appendChild(f); const i=f.querySelector('[data-mot]'); if(i) i.focus(); }catch(e){} return; } return _ab.apply(this,arguments); }; }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-a]'); if(!b) return; const f=b.closest('.fundo'); if(!f||!/Reentregas detectadas/.test((f.querySelector('h2')||{}).textContent||'')) return;
   setTimeout(()=>{ for(const x of reJanelasAbertas()) if(x!==f) x.remove(); },0); });
+/* ================= v11.0.05 · Health Path (KM e frete) escondido no Health Search: Ctrl+D (pedido do Tiago, 03/12/2026) =================
+   Sem botão em lugar nenhum. Só no COMPUTADOR (no celular e no tablet o Ctrl+D não faz nada) e só depois do login.
+   Abre o Health Path publicado (thekingtiago4-bot.github.io/Health-Path/, mesmo site) numa janela flutuante (iframe):
+   o código dele não entra aqui. A planilha de motoristas e as FAIXAS DE CÁLCULO ficam só no navegador do computador
+   (localStorage "hp:cad" do mesmo site) — nunca no banco, nunca no GitHub, nunca na tela. Fechar só esconde a janela:
+   a lista "Rotas calculadas" do dia continua viva. Conversa com o iframe por postMessage, conferindo origem e janela. */
+const HP_URL='/Health-Path/';
+const hpComputador=()=>{ try{ return matchMedia('(pointer: fine)').matches&&!matchMedia('(pointer: coarse)').matches&&innerWidth>=1024; }catch(e){ return false; } };
+function hpFoco(){ const f=document.querySelector('#hp-flut iframe'); try{ if(f&&f.contentWindow) f.contentWindow.postMessage({hp:'foco'},location.origin); }catch(e){} }
+function hpAbrir(){ if(!hpComputador()) return; try{ if(typeof hsLoginOk==='function'&&!hsLoginOk()) return; }catch(e){}
+  let fx=document.getElementById('hp-fundo'); if(!fx){ fx=document.createElement('div'); fx.id='hp-fundo'; fx.addEventListener('click',hpFechar); document.body.appendChild(fx); }
+  let w=document.getElementById('hp-flut');
+  if(!w){ w=document.createElement('div'); w.id='hp-flut'; w.setAttribute('role','dialog'); w.setAttribute('aria-label','Health Path · KM e frete');
+    w.innerHTML='<div class="hp-cab"><b>Health Path · KM e frete</b><small>Ctrl+D ou Esc fecha</small><button type="button" class="hp-x" aria-label="Fechar">✕</button></div><iframe title="Health Path" src="'+HP_URL+'"></iframe>';
+    document.body.appendChild(w); w.querySelector('.hp-x').addEventListener('click',hpFechar); w.querySelector('iframe').addEventListener('load',hpFoco); }
+  fx.hidden=false; w.hidden=false; hpFoco(); }
+function hpFechar(){ const w=document.getElementById('hp-flut'), fx=document.getElementById('hp-fundo'); if(w) w.hidden=true; if(fx) fx.hidden=true;
+  /* o cursor volta para o Health Search: senão o próximo Ctrl+D cai dentro da janela escondida e não reabre */
+  try{ const f=w&&w.querySelector('iframe'); if(f&&document.activeElement===f) f.blur(); window.focus(); if(document.activeElement&&document.activeElement!==document.body&&document.activeElement.tagName==='IFRAME') document.activeElement.blur(); }catch(e){} }
+const hpAberto=()=>{ const w=document.getElementById('hp-flut'); return !!(w&&!w.hidden); };
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==='d'){ if(!hpComputador()) return; e.preventDefault(); e.stopPropagation(); if(hpAberto()) hpFechar(); else hpAbrir(); return; }
+  if(e.key==='Escape'&&hpAberto()){ e.preventDefault(); e.stopPropagation(); hpFechar(); } },true);
+try{ ATALHO_PROIBIDO.add('Ctrl+D'); }catch(e){}
+addEventListener('message',e=>{ const f=document.querySelector('#hp-flut iframe'); if(e.origin===location.origin&&f&&e.source===f.contentWindow&&e.data&&e.data.hp==='fechar') hpFechar(); });
+(function(){ const st=document.createElement('style'); st.textContent=`
+#hp-fundo{position:fixed;inset:0;z-index:3499;background:rgba(0,0,0,.55)}#hp-fundo[hidden],#hp-flut[hidden]{display:none!important}
+#hp-flut{position:fixed;inset:4vh max(3vw,calc(50vw - 420px));z-index:3500;display:flex;flex-direction:column;background:var(--papel);border:1px solid var(--linha);border-radius:16px;box-shadow:0 30px 90px rgba(0,0,0,.6);overflow:hidden}
+#hp-flut .hp-cab{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--linha)}
+#hp-flut .hp-cab small{color:var(--mudo);margin-left:auto;font-size:12px}
+#hp-flut .hp-x{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;border:1.5px solid var(--linha);color:var(--tinta)}
+#hp-flut .hp-x:hover{border-color:var(--teal)}
+#hp-flut iframe{flex:1;border:0;width:100%;background:var(--papel)}`; document.head.appendChild(st); })();
 </script>
 
 </body>

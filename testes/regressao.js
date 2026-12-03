@@ -1852,6 +1852,13 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return [a,conta(),nexSuspeitas().length,vc].join('|'); }
       finally{ document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.romaneios=JSON.parse(r0); nexS().reent=JSON.parse(n0); S.reFeito=JSON.parse(f0); const D=RE.ler(); Object.assign(D,JSON.parse(D0)); for(const k of Object.keys(D.dias)) if(!JSON.parse(D0).dias[k]) delete D.dias[k]; RE.gravar(); } });
     ok(dup==='1|0|0|2/R$ 100,00/1/R$ 50,00','11.0.04: janela de reentregas abre uma só e não reaparece vazia depois de confirmar; mostra Vol. e Valor ('+dup+')'); }
+  { const hp=await p.evaluate(()=>{ const R=[]; const mo=Store.modo, us=NV.user, pf=NV.perfil; const kd=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'d',ctrlKey:true,bubbles:true,cancelable:true}));
+      const ab=()=>{ const w=document.getElementById('hp-flut'); return !!(w&&!w.hidden); };
+      try{ Store.modo='local'; R.push(hpComputador()); kd(); R.push(ab()); R.push((document.querySelector('#hp-flut iframe')||{}).getAttribute&&document.querySelector('#hp-flut iframe').getAttribute('src'));
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); R.push(ab()); kd(); R.push(ab()); kd(); R.push(ab());
+        R.push(document.querySelectorAll('#hp-flut').length); R.push(ATALHO_PROIBIDO.has('Ctrl+D')); return R.join('|'); }
+      finally{ hpFechar(); Store.modo=mo; NV.user=us; NV.perfil=pf; } });
+    ok(hp==='true|true|/Health-Path/|false|true|false|1|true','11.0.05: Ctrl+D abre/fecha o Health Path flutuante no computador, Esc fecha, uma janela só ('+hp+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

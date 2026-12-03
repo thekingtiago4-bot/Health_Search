@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 03/12/2026 06:04 · versão 11.0.04
+Gerado em 03/12/2026 07:28 · versão 11.0.05
 
 
 ## a1
@@ -603,6 +603,11 @@ Gerado em 03/12/2026 06:04 · versão 11.0.04
 ## ho
 - `homografia` — linha 1697
 - `hora` — linha 5104
+
+## hp
+- `hpAbrir` — linha 14470
+- `hpFechar` — linha 14477
+- `hpFoco` — linha 14469
 
 ## hs
 - `hsAparelho` — linha 8129

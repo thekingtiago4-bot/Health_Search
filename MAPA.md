@@ -970,6 +970,16 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.05 (03/12/2026) — Health Path (KM e frete) escondido no Ctrl+D
+- Pedido do Tiago (passagem escrita na conversa do Health Path). Sem botão em lugar nenhum; só no COMPUTADOR
+  (`hpComputador`: pointer fine, sem coarse, largura ≥ 1024) e só com login (`hsLoginOk`).
+- `hpAbrir`/`hpFechar`: janela `#hp-flut` com iframe de `/Health-Path/` (repositório próprio thekingtiago4-bot/Health-Path,
+  mesmo site → mesmo localStorage; a CSP `default-src 'self'` já cobre). Fechar só esconde (a lista "Rotas calculadas" fica viva)
+  e devolve o foco ao Health Search (senão o próximo Ctrl+D cai no iframe escondido). Esc, ✕, clicar fora e Ctrl+D fecham;
+  o iframe manda `{hp:'fechar'}` (Esc/Ctrl+D dentro dele) e recebe `{hp:'foco'}`. `ATALHO_PROIBIDO` + 'Ctrl+D'.
+- REGRA DE OURO do Health Path: a faixa de cálculo por motorista é segredo. A planilha fica só no localStorage "hp:cad"
+  do computador do Tiago. NUNCA copiar para hs_sync/Supabase nem para o GitHub, nem mostrar em tela/console.
+
 ### v11.0.04 (03/12/2026) — avisos só para Líder/Admin; janela de reentregas não abre em dobro
 - `hsAvisoSemCargo()` agora é "não é lider/supervisor/admin": janela "Reentregas detectadas", aviso de feriados, item de reentrega
   e feriado no sino e notificação do aparelho só para Líder e Administrador (Administrativo, NexConf e Roteirizador não veem).
