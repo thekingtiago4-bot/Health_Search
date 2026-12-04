@@ -1865,6 +1865,19 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       const n=L.find(x=>x.u==='Noli'), t=L.find(x=>x.u==='Tom');
       return [L[0].u, n.notasN, n.n, n.prob, t.notasN, t.n, t.prob, Math.round(t.ph*10)/10].join('|'); });
     ok(rn==='Tom|2|3|2|3|3|2|3','11.0.07: ranking por notas conferidas; bipe repetido da mesma caixa não soma e vira problema ('+rn+')'); }
+  { const ne=await p.evaluate(async()=>{ const R=[]; const r0=JSON.stringify(S.romaneios||[]), mo=Store.modo, cm=cargoMeu;
+      try{ Store.modo='local'; const h=hojeISO(); S.romaneios=[{id:'ne1',numero:'77',base:'DF',arquivo:'x '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'8801',ped:'9901',vol:'2',dest:'CLI',cid:'CAJAMAR',uf:'SP'},{nf:'8802',ped:'9902',vol:'1',dest:'CLI2',cid:'CAJAMAR',uf:'SP'}]}];
+        irPara('conftotal'); document.querySelectorAll('.fundo').forEach(f=>f.remove()); opRomLista('ne1');
+        const b=[...document.querySelectorAll('.fundo[data-rom-id] b')].find(x=>/NF 8801/.test(x.textContent));
+        const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true}); b.dispatchEvent(ev); R.push(ev.defaultPrevented&&!!document.getElementById('ne-fundo'));
+        document.getElementById('ne-vol').value='0'; document.querySelector('[data-ne="ok"]').click(); R.push(!!document.getElementById('ne-fundo')&&S.romaneios[0].rows[0].vol==='2');
+        document.getElementById('ne-vol').value='5'; document.getElementById('ne-cid').value='jundiai'; document.querySelector('[data-ne="ok"]').click();
+        const x=S.romaneios[0].rows[0]; R.push([x.vol,x.cid,x.uf,x._ed&&x._ed[0].de.vol,x._ed&&x._ed[0].de.cid,S.romaneios[0].rows[1].vol].join('/'));
+        R.push(!document.getElementById('ne-fundo')&&document.querySelectorAll('.fundo[data-rom-id]').length===1);
+        cargoMeu=()=>'nexconf'; const b2=[...document.querySelectorAll('.fundo[data-rom-id] b')].find(y=>/NF 8802/.test(y.textContent)); const ev2=new MouseEvent('contextmenu',{bubbles:true,cancelable:true}); b2.dispatchEvent(ev2); R.push(!ev2.defaultPrevented&&!document.getElementById('ne-fundo'));
+        return R.join('|'); }
+      finally{ cargoMeu=cm; document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.romaneios=JSON.parse(r0); Store.modo=mo; irPara('operacao'); } });
+    ok(ne==='true|true|5/JUNDIAI/SP/2/CAJAMAR/1|true|true','11.0.08: botão direito na NF da Conferência edita volumes e cidade, guarda o antigo, só Líder pra cima ('+ne+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

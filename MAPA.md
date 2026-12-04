@@ -971,6 +971,17 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.08 (04/12/2026) — Editar a NF na Conferência total (botão direito)
+- Tiago: "na aba Conferência, clicar com o botão direito e abrir um modo edição da NF, onde posso alterar volumetria e cidade".
+- `neAchar` acha NF/pedido da linha clicada (tabela com colunas NF/Pedido, ou texto "NF 123" da linha): vale na janela do
+  romaneio (`opRomLista`, que agora marca `.fundo[data-rom-id]`), na busca (`.ct-r`) e nas listas dos quadros.
+- `neAbrir`: janela `#ne-fundo` com Volumes, Cidade (lista das cidades da UF, `acharCidade` corrige o nome) e UF. Muda a nota
+  em todos os romaneios de hoje onde ela aparece; guarda o antigo em `x._ed` (últimas 20: em, por, de, para) + `nexLog`;
+  `salvar()` (sobe o rom:) + `rbGuardar` (banco de romaneios) + redesenha e reabre a janela do romaneio.
+- Computador: `contextmenu`. Tablet/celular: segurar o dedo 0,6 s (`touchstart` + timer; o clique que vem junto é engolido).
+- Só Líder/Supervisor/Admin (`nePode`); outros cargos ficam com o menu normal do navegador. Manual (Conferência total): passo
+  "Editar a nota". Teste novo na regressão.
+
 ### v11.0.07 (03/12/2026) — Ranking por notas conferidas, sem repetidos, no topo do Painel
 - Tiago: "duplicados não entra na soma, e sim quantas notas foram conferidas"; "o ranking é por conferência de notas, não por
   tempo"; "deixar no topo, abaixo da porcentagem do dia".

@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.07', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.08', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14321,7 +14321,8 @@ try{ MAN.splice(0,MAN.length,
    ['Faltando e valor','Os quadros mostram as notas e o valor que faltam e as divergências de hoje. Toque para ver a lista.'],
    ['Romaneios','A tabela traz cada romaneio com a base (CAJ, DF, MESA, MG…), o motorista, as notas e a barra de conferência. Toque na linha para ver as notas.'],
    ['Dar baixa à mão','Na busca da tela, digite NF, pedido, cliente ou cidade e use ✔ Dar baixa na nota (Líder, NexConf e Administrador).'],
-   ['Divergência conta como conferida','Nota em divergência já foi conferida: ela entra na porcentagem.']]},
+   ['Divergência conta como conferida','Nota em divergência já foi conferida: ela entra na porcentagem.'],
+   ['Editar a nota','No computador, clique com o botão direito em cima da NF (na janela do romaneio, na busca ou nas listas dos quadros). No tablet e no celular, segure o dedo na nota. Abre a edição: mude os volumes e a cidade (com a UF) e toque em Salvar. Vale para todos os aparelhos, e o valor antigo fica guardado na nota. Só Líder, Supervisor e Administrador.']]},
  {id:'buscar',t:'Buscar',img:'v11-buscar',intro:'Encontra qualquer nota nos romaneios carregados, no banco de romaneios e nas divergências.',
   passos:[['Buscar','Digite ou bipe a NF, o pedido, o cliente ou a chave da DANFE e toque em Buscar. Ctrl+K abre a busca de qualquer tela.'],
    ['Resultado','Mostra o romaneio, o cliente, a cidade, os volumes e o valor da nota. Se a nota for divergência, aparece o aviso com o número.'],
@@ -14518,6 +14519,80 @@ rnkRender=async function(){ const el=document.getElementById('gs-rank'); if(!el)
   const d=el.querySelector('.gs-rank-d'); if(d) d.textContent=dia===hojeISO()?'hoje':fmtData(dia); };
 (function(){ const st=document.createElement('style'); st.textContent=`#gs-rank .rk-tr{grid-template-columns:44px minmax(120px,1.2fr) minmax(160px,2.4fr) 90px 120px 90px!important}
 @media (max-width:760px){#gs-rank .rk-tr{grid-template-columns:26px minmax(70px,1fr) minmax(80px,1.3fr) 44px!important;gap:8px!important;padding:9px 8px!important}#gs-rank .rk-tr>:nth-child(4),#gs-rank .rk-tr>:nth-child(5){display:none!important}#gs-rank .rk-tr>:nth-child(6){display:block!important;text-align:right}#gs-rank .rk-th>:nth-child(6){font-size:0!important}#gs-rank .rk-th>:nth-child(6)::after{content:'Prob.';font-size:11px}#gs-rank .rk-th{font-size:11px}}`; document.head.appendChild(st); })();
+/* ================= v11.0.08 · Editar a NF na Conferência total (botão direito no computador, segurar o dedo no tablet/celular) =================
+   Muda volumes e cidade/UF da nota nos romaneios de hoje. Guarda o valor antigo na própria nota (x._ed) e no registro. Só Líder/Supervisor/Admin. */
+function nePode(){ try{ return ['lider','supervisor','admin'].includes(cargoMeu()); }catch(e){ return false; } }
+function neNaConf(){ const t=document.getElementById('t-conftotal'); return !!(t&&!t.hidden); }
+/* acha NF/pedido da linha clicada: atributo, linha de tabela (colunas NF/Pedido) ou texto "NF 123" da linha */
+function neAchar(alvo){ if(!alvo||!alvo.closest) return null; if(alvo.closest('#ne-fundo,input,textarea,select')) return null;
+  const tr=alvo.closest('tr'); if(tr&&!tr.closest('thead')){ const tb=tr.closest('table'); const hs=tb?[...tb.querySelectorAll('thead th, tr:first-child th')].map(h=>N(h.textContent||'').trim()):[];
+    const iN=hs.findIndex(h=>h==='NF'||h==='NOTA'||h==='NF-E'), iP=hs.findIndex(h=>h==='PEDIDO'||h==='PED.'||h==='PED');
+    if(iN>=0||iP>=0){ const td=[...tr.children]; const nf=iN>=0?opK((td[iN]||{}).textContent||''):'', ped=iP>=0?opK((td[iP]||{}).textContent||''):''; if(nf||ped) return {nf,ped}; } }
+  let el=alvo; for(let i=0;i<7&&el&&el!==document.body;i++,el=el.parentElement){ if(el.matches&&el.matches('.modal,.fundo,section,main')) break;
+    const t=(el.textContent||''); if(t.length>600) break; const ms=t.match(/\bNF\s+(\d{2,})/g)||[];
+    if(ms.length===1){ const nf=opK(ms[0].replace(/\D/g,'')); const p=t.match(/\bped\.?\s+(\d{2,})/i); return {nf,ped:p?opK(p[1]):''}; }
+    if(ms.length>1) break;
+    if(!ms.length){ const ps=t.match(/\bped\.?\s+(\d{2,})/ig)||[]; if(ps.length===1&&/NF\s+—/.test(t)) return {nf:'',ped:opK(ps[0].replace(/\D/g,''))}; } }
+  return null; }
+function neLinhas(k){ const casa=x=>(k.nf&&opK(x.nf)===k.nf)||(!k.nf&&k.ped&&opK(x.ped)===k.ped); const out=[];
+  let roms=[]; try{ roms=opRomsDoDia(); }catch(e){} if(!roms.length) roms=S.romaneios||[];
+  for(const r of roms) for(const x of (r.rows||[])) if(casa(x)) out.push({r,x});
+  if(!out.length) for(const r of (S.romaneios||[])) for(const x of (r.rows||[])) if(casa(x)) out.push({r,x});
+  return out; }
+function neUfOpcoes(uf){ try{ const l=(cidades().porUF[uf]||[]); return l.map(c=>`<option value="${esc(c.n)}">`).join(''); }catch(e){ return ''; } }
+function neAbrir(k){ if(!nePode()||document.getElementById('ne-fundo')) return false; const L=neLinhas(k); if(!L.length){ toast('Essa nota não está nos romaneios de hoje.'); return false; }
+  const x=L[0].x; const ufs='AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
+  const f=document.createElement('div'); f.className='fundo'; f.id='ne-fundo'; f.style.zIndex='3600';
+  f.innerHTML=`<div class="modal ne-modal" role="dialog" aria-label="Editar nota"><h2 style="margin:0 0 4px">✏️ Editar NF ${esc(opK(x.nf)||'—')}</h2>
+   <p class="sub" style="margin:0 0 12px">${x.ped?'ped. '+esc(opK(x.ped))+' · ':''}${esc(x.dest||'')}<br>Romaneio ${esc([...new Set(L.map(o=>o.r.numero||''))].join(', '))}${L.length>1?` · <b>vale para as ${L.length} vezes que a nota aparece hoje</b>`:''}</p>
+   <div class="ne-campos"><label class="ne-l">Volumes<input id="ne-vol" type="number" inputmode="numeric" min="1" max="9999" step="1" value="${esc(String(volNum(x.vol)||''))}"></label>
+    <label class="ne-l ne-cid">Cidade<input id="ne-cid" list="ne-cids" autocomplete="off" value="${esc(String(x.cid||''))}"></label>
+    <label class="ne-l ne-uf">UF<select id="ne-uf"><option value="">—</option>${ufs.map(u=>`<option${u===String(x.uf||'').toUpperCase()?' selected':''}>${u}</option>`).join('')}</select></label></div>
+   <datalist id="ne-cids">${neUfOpcoes(String(x.uf||'').toUpperCase())}</datalist>
+   <p class="sub" id="ne-msg" style="margin:8px 0 0;min-height:1.2em"></p>
+   <div class="botoes" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" type="button" data-ne="x">Cancelar</button><button class="btn pri" type="button" data-ne="ok">Salvar</button></div></div>`;
+  const fechar=()=>{ f.remove(); document.removeEventListener('keydown',tecla,true); };
+  const tecla=e=>{ if(!f.isConnected) return; if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fechar(); } else if(e.key==='Enter'&&!/SELECT|BUTTON/.test((document.activeElement||{}).tagName||'')){ e.preventDefault(); e.stopPropagation(); gravar(); } };
+  document.addEventListener('keydown',tecla,true);
+  const msg=t=>{ const m=f.querySelector('#ne-msg'); if(m){ m.textContent=t; m.style.color='var(--no,#e03131)'; } };
+  f.querySelector('#ne-uf').addEventListener('change',e=>{ f.querySelector('#ne-cids').innerHTML=neUfOpcoes(e.target.value); });
+  const gravar=()=>{ const vs=String(f.querySelector('#ne-vol').value||'').trim(); if(!/^\d{1,4}$/.test(vs)||+vs<1){ msg('Volumes: digite um número de 1 a 9999.'); return; }
+    let cid=String(f.querySelector('#ne-cid').value||'').trim().toUpperCase().replace(/\s+/g,' '); let uf=String(f.querySelector('#ne-uf').value||'').toUpperCase();
+    if(cid.length<2){ msg('Digite a cidade.'); return; }
+    let ac=null; try{ ac=acharCidade(cid,uf); }catch(e){} if(ac){ cid=ac.nome; if(!uf&&ac.ufs&&ac.ufs.length===1) uf=ac.ufs[0]; }
+    const vol=String(+vs); let mud=0; const por=(NV&&NV.perfil&&NV.perfil.nome)||'', em=new Date().toISOString(); const roms=new Set();
+    for(const {r,x:y} of L){ const de={vol:y.vol==null?'':String(y.vol),cid:y.cid||'',uf:y.uf||''}; const para={vol,cid,uf:uf||de.uf};
+      if(de.vol===para.vol&&de.cid===para.cid&&de.uf===para.uf) continue;
+      y._ed=(Array.isArray(y._ed)?y._ed:[]).concat([{em,por,de,para}]).slice(-20); y.vol=para.vol; y.cid=para.cid; y.uf=para.uf; mud++; roms.add(r); }
+    fechar(); if(!mud){ toast('Nada mudou.'); return; }
+    try{ nexLog(`NF ${opK(x.nf)||opK(x.ped)} editada na Conferência: ${vol} vol., ${cid}${uf?'/'+uf:''}${por?' ('+por+')':''}.`); }catch(e){}
+    salvar(); for(const r of roms){ try{ rbGuardar(r,nexDataRom(r)); }catch(e){} }
+    try{ renderTudo(); }catch(e){} try{ opRender(); }catch(e){}
+    const rl=[...document.querySelectorAll('.fundo[data-rom-id]')].pop(); if(rl){ const id=rl.dataset.romId; const g=rl.querySelector('.modal div[style*="grid-template-columns"]'); const rol=g?g.scrollTop:0; rl.remove(); opRomLista(id); const n=[...document.querySelectorAll('.fundo[data-rom-id]')].pop(); const g2=n&&n.querySelector('.modal div[style*="grid-template-columns"]'); if(g2) g2.scrollTop=rol; }
+    toast(`NF ${opK(x.nf)||opK(x.ped)} salva: ${vol} vol. · ${cid}${uf?'/'+uf:''}.`); };
+  f.addEventListener('click',e=>{ const b=e.target.closest('[data-ne]'); if(e.target===f||(b&&b.dataset.ne==='x')){ fechar(); return; } if(b&&b.dataset.ne==='ok') gravar(); });
+  document.body.appendChild(f); setTimeout(()=>{ const i=f.querySelector('#ne-vol'); if(i){ i.focus(); try{ i.select(); }catch(e){} } },30); return true; }
+/* a janela do romaneio guarda qual romaneio é, para reabrir depois de salvar */
+{ const _orl=opRomLista; opRomLista=function(id){ const r=_orl.apply(this,arguments); try{ const fs=document.querySelectorAll('.fundo'); const f=fs[fs.length-1]; if(f&&!f.dataset.romId&&f.id!=='ne-fundo') f.dataset.romId=id; }catch(e){} return r; }; }
+function neAlvoOk(t){ if(!neNaConf()||!nePode()) return null; if(!t||!t.closest) return null; if(!(t.closest('#t-conftotal')||t.closest('.fundo'))) return null; return neAchar(t); }
+document.addEventListener('contextmenu',e=>{ const k=neAlvoOk(e.target); if(!k) return; e.preventDefault(); e.stopPropagation(); neAbrir(k); },true);
+/* tablet e celular: segurar o dedo ~0,6 s na nota */
+{ let tm=null, x0=0, y0=0, abriu=0;
+  document.addEventListener('touchstart',e=>{ clearTimeout(tm); if(e.touches.length!==1) return; const t=e.target; const k=neAlvoOk(t); if(!k) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+    tm=setTimeout(()=>{ tm=null; if(neAbrir(k)){ abriu=Date.now(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(_){} } },600); },{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{ if(!tm) return; const p=e.touches[0]; if(Math.abs(p.clientX-x0)>10||Math.abs(p.clientY-y0)>10){ clearTimeout(tm); tm=null; } },{passive:true,capture:true});
+  document.addEventListener('touchend',e=>{ if(tm){ clearTimeout(tm); tm=null; } if(Date.now()-abriu<900&&e.cancelable) e.preventDefault(); },{capture:true});
+  document.addEventListener('touchcancel',()=>{ clearTimeout(tm); tm=null; },{capture:true});
+  document.addEventListener('click',e=>{ if(Date.now()-abriu<900&&!(e.target.closest&&e.target.closest('#ne-fundo'))){ e.preventDefault(); e.stopPropagation(); } },true); }
+(function(){ const st=document.createElement('style'); st.textContent=`
+/* v11.0.08 · editar NF na Conferência */
+.ne-modal{max-width:460px;width:calc(100% - 24px)}
+.ne-campos{display:grid;grid-template-columns:110px 1fr 84px;gap:10px;align-items:end}
+.ne-l{display:flex;flex-direction:column;gap:4px;font-size:.85em;color:var(--mudo)}
+.ne-l input,.ne-l select{font:inherit;font-size:1rem;padding:9px 10px;height:44px;width:100%;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:var(--r);background:var(--sup);color:var(--tinta)}
+.ne-l input:focus,.ne-l select:focus{outline:none;border-color:var(--acento)}
+@media (max-width:520px){ .ne-campos{grid-template-columns:1fr 90px} .ne-cid{grid-column:1/-1;order:-1} }
+`; document.head.appendChild(st); })();
 </script>
 
 </body>
