@@ -971,6 +971,11 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.15 (07/12/2026) — Ícone do item marcado do menu visível
+- Tiago: "fica tão branco que fica impossível enxergar o símbolo". `.nav button[aria-current] .ico` usava `--aqua` (branco no
+  escuro) sobre a pílula branca. Estilo `#enx-ic`: ícone marcado = `--papel`; ícones dos outros itens = `--tinta` (eram
+  verde-água #9FD8D4, apagados no claro); passar o mouse não deixa mais o ícone branco. Teste "11.0.15" mede contraste ≥ 4,5.
+
 ### v11.0.14 (07/12/2026) — Mural alinhado numa grade só
 - Tiago: "tá meio desalinhado esse mural". Eram duas grades (`.mu-pc` de 6 colunas e `.mural-g.mu-g2` 2fr/1fr) e sobrava
   buraco onde ficava Reentregas. Estilo `#enx-mu` (≥700 px): `.mural-in` vira grade de 6 colunas, `.mu-pc-w`, `.mu-pc` e

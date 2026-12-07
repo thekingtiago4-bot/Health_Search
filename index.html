@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.14', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.15', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15005,6 +15005,13 @@ try{ const s=MAN.find(x=>x.id==='reentregas'); const p=s&&s.passos.find(x=>x[0]=
  #mural .mural-in > :not(.mu-hero):not(.mu-pc-w):not(.mural-g){order:9!important}
  html #mural .mural-in:not(:has(.mu-q[data-mural-ir="divergencias"])) .mural-g.mu-g2>.mural-c.mu-ok:not(.mural-topo){grid-column:1/-1!important}
 }`; document.head.appendChild(st); })();
+/* ---------- v11.0.15 · Ícone do item marcado do menu (Tiago, 07/12: "fica tão branco que fica impossível enxergar o símbolo") ----------
+   O ícone usava --aqua (branco no escuro) em cima da pílula branca. Agora segue a letra da pílula: preto no escuro, branco no
+   claro. No passar do mouse, o ícone fica da cor da letra (antes era branco fixo, sumia no tema claro). */
+(function(){ const st=document.createElement('style'); st.id='enx-ic'; st.textContent=`
+html .nav button[aria-current="page"] .ico,html .nav button[aria-current="page"] svg{color:var(--papel)!important}
+html .nav button:not([aria-current="page"]) .ico{color:var(--tinta)!important;opacity:.78}
+html .nav button:not([aria-current="page"]):hover .ico,html #ric-mais:hover b{color:var(--tinta)!important;opacity:1}`; document.head.appendChild(st); })();
 /* fim v11.0.12 */
 </script>
 

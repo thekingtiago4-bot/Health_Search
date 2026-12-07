@@ -1943,6 +1943,12 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return [q(h.left,c.left)&&q(c.left,d.left)&&q(d.left,f.left), q(h.right,ro.right)&&q(ro.right,f.right)&&(!a||q(a.right,f.right)), q(c.top,ro.top)&&(!a||q(d.top,a.top)), f.top>=d.bottom].join('|'); }
       finally{ try{ muralFechar(); }catch(e){} } });
     ok(mu==='true|true|true|true','11.0.14: Mural numa grade só, bordas alinhadas (Conferência+Romaneios, Divergências+Agendados, Feriados embaixo) ('+mu+')'); }
+  { const ic=await p.evaluate(()=>{ const R=[]; const t0=localStorage.getItem('healthSearch.tema'); try{ irPara('operacao');
+        for(const t of ['escuro','claro']){ pbTemaPor(t); const b=document.querySelector('.nav button[aria-current="page"]'); const i=b&&b.querySelector('.ico');
+          const lu=c=>{ const v=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(x=>{ x=+x/255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4); }); return .2126*v[0]+.7152*v[1]+.0722*v[2]; };
+          const l1=lu(getComputedStyle(b).backgroundColor), l2=lu(getComputedStyle(i).color); R.push(!!i&&(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)>=4.5); } return R.join('|'); }
+      finally{ if(t0===null) localStorage.removeItem('healthSearch.tema'); else localStorage.setItem('healthSearch.tema',t0); aplicarTema(); } });
+    ok(ic==='true|true','11.0.15: ícone do item marcado do menu aparece em cima da pílula nos dois temas ('+ic+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
