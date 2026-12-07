@@ -1324,7 +1324,7 @@ root.hsFetchComPrazo=function(url,op){ op=op||{}; if(op.signal) return fetch(url
 (function(root){
 const V='1', P={};
 /* versão por arquivo: mudou só um arquivo de a/? suba só a dele aqui (o resto continua guardado no aparelho) */
-const VERS={'manual.js':'8'}; /* v11.0.00: fotos novas do manual */
+const VERS={'manual.js':'9'}; /* v11.0.00: fotos novas do manual */
 const url=n=>'a/'+n+'?v='+(VERS[n]||V);
 function js(n){ return new Promise((ok,er)=>{ const s=document.createElement('script'); s.src=url(n); s.async=false;
   s.onload=()=>ok(); s.onerror=()=>{ s.remove(); er(new Error('não carregou '+n+' (sem internet na primeira vez?)')); }; document.head.appendChild(s); }); }
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.13', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.14', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14988,6 +14988,23 @@ avisoDiario=function(){};
 reAvisarPopup=function(){ try{ reFeitoDeNex(); }catch(e){} try{ nexVarrer(); }catch(e){} };
 try{ const s=MAN.find(x=>x.id==='reentregas'); const p=s&&s.passos.find(x=>x[0]==='Reentregas detectadas'); if(p&&!/não abre sozinha/.test(p[1])) p[1]+=' A janela não abre sozinha: abra pela linha de aviso desta tela ou, no administrador, pelo quadro “Reentregas detectadas sem motivo” da Correção.';
   const f=MAN.find(x=>x.id==='feriados'); if(f&&!f.passos.some(x=>x[0]==='Onde ver')) f.passos.unshift(['Onde ver','Os feriados dos próximos dias ficam no Mural (Início), no quadro 🎉 Feriados. Não abre mais janela de aviso.']); }catch(e){}
+/* ---------- v11.0.14 · Mural alinhado numa grade só (Tiago, 07/12: "tá meio desalinhado esse mural") ----------
+   Antes eram duas grades (quadros de cima 6 colunas, Feriados/Agendados 2:1) e sobrava buraco onde ficava Reentregas.
+   Agora: Conferência + Romaneios · Divergências + Agendados · Feriados na largura toda, tudo com as mesmas bordas. */
+(function(){ const st=document.createElement('style'); st.id='enx-mu'; st.textContent=`
+@media (min-width:700px){
+ #mural .mural-in{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:stretch;padding-bottom:20px}
+ #mural .mural-in > .mu-hero{grid-column:1/-1!important;margin-left:0!important;margin-right:0!important}
+ html #mural .mural-in>.mu-pc-w,html #mural .mural-in>.mural-g.mu-g2,html #mural .mural-in>.mural-g,html #mural .mu-pc{display:contents!important}
+ #mural .mural-in .mu-q,#mural .mural-in .mural-c{grid-column:1/-1!important;margin:0!important;min-width:0;align-self:stretch}
+ #mural .mu-q.mu-q-conf{grid-column:span 2!important;order:1!important}
+ #mural .mu-q.mu-q-rom{grid-column:span 4!important;order:2!important}
+ #mural .mu-q[data-mural-ir="divergencias"]{grid-column:span 4!important;order:3!important}
+ html #mural .mural-g.mu-g2>.mural-c.mu-ok:not(.mural-topo),#mural .mural-c.mu-ok:not(.mural-topo){grid-row:auto!important;grid-column:span 2!important;order:4!important}
+ html #mural .mural-g.mu-g2>.mural-c.fer,#mural .mural-c.fer{grid-row:auto!important;grid-column:1/-1!important;order:5!important}
+ #mural .mural-in > :not(.mu-hero):not(.mu-pc-w):not(.mural-g){order:9!important}
+ html #mural .mural-in:not(:has(.mu-q[data-mural-ir="divergencias"])) .mural-g.mu-g2>.mural-c.mu-ok:not(.mural-topo){grid-column:1/-1!important}
+}`; document.head.appendChild(st); })();
 /* fim v11.0.12 */
 </script>
 

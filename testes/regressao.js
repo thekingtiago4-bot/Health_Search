@@ -1937,6 +1937,12 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         R.push([...document.scripts].some(sc=>/Reentregas detectadas sem motivo/.test(sc.textContent))&&/não abre sozinha/.test(JSON.stringify(MAN))); return R.join('|'); }
       finally{ S.ferAvisado=fa; } });
     ok(sp==='true|true','11.0.13: feriados e reentregas detectadas não abrem janela sozinhos; ficam no Mural e na Correção ('+sp+')'); }
+  { const mu=await p.evaluate(()=>{ try{ muralAbrir(); const r=s=>{ const e=document.querySelector(s); return e&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null; };
+        const h=r('#mural .mu-hero'), c=r('#mural .mu-q-conf'), ro=r('#mural .mu-q-rom'), d=r('#mural .mu-q[data-mural-ir="divergencias"]'), f=r('#mural .mural-c.fer'), a=r('#mural .mural-c.mu-ok');
+        const q=(x,y)=>Math.abs(x-y)<2; if(!h||!c||!ro||!d||!f) return 'faltou quadro';
+        return [q(h.left,c.left)&&q(c.left,d.left)&&q(d.left,f.left), q(h.right,ro.right)&&q(ro.right,f.right)&&(!a||q(a.right,f.right)), q(c.top,ro.top)&&(!a||q(d.top,a.top)), f.top>=d.bottom].join('|'); }
+      finally{ try{ muralFechar(); }catch(e){} } });
+    ok(mu==='true|true|true|true','11.0.14: Mural numa grade só, bordas alinhadas (Conferência+Romaneios, Divergências+Agendados, Feriados embaixo) ('+mu+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

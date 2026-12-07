@@ -971,6 +971,14 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.14 (07/12/2026) — Mural alinhado numa grade só
+- Tiago: "tá meio desalinhado esse mural". Eram duas grades (`.mu-pc` de 6 colunas e `.mural-g.mu-g2` 2fr/1fr) e sobrava
+  buraco onde ficava Reentregas. Estilo `#enx-mu` (≥700 px): `.mural-in` vira grade de 6 colunas, `.mu-pc-w`, `.mu-pc` e
+  `.mural-g` viram `display:contents`. Linhas: Conferência (2) + Romaneios (4) · Divergências (4) + Agendados (2) ·
+  Feriados (largura toda). O cabeçalho (`.mu-hero`) ficou com as mesmas bordas. Celular continua uma coluna.
+- O quadro antigo da Operação (`.mural-topo.mu-ok`, escondido) fica fora das regras novas (`:not(.mural-topo)`).
+- Teste "11.0.14" mede as bordas dos quadros. Foto do Manual do Mural refeita (`VERS manual.js` 9).
+
 ### v11.0.13 (07/12/2026) — Sem janelas automáticas de feriados e de reentregas
 - Pedido do Tiago: "os pop up de feriados do dia e de reentregas, retirar — feriados fica no mural e as reentregas fica na
   correção". No fim do bloco v11.0.12: `avisoDiario` vazio e `reAvisarPopup` só varre (`reFeitoDeNex`+`nexVarrer`), sem abrir
