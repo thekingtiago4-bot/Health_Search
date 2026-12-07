@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 07/12/2026 02:24 · versão 11.0.09
+Gerado em 07/12/2026 03:07 · versão 11.0.10
 
 
 ## a1
@@ -16,22 +16,22 @@ Gerado em 07/12/2026 02:24 · versão 11.0.09
 - `abrirSug` — linha 2608
 
 ## ac
-- `acAbrir` — linha 14663
-- `acCargoAntigo` — linha 14617
-- `acDe` — linha 14620
-- `acMeu` — linha 14622
-- `acParciais` — linha 14640
-- `acPode` — linha 14623
-- `acTela` — linha 14624
+- `acAbrir` — linha 14666
+- `acCargoAntigo` — linha 14620
+- `acDe` — linha 14623
+- `acMeu` — linha 14625
+- `acParciais` — linha 14643
+- `acPode` — linha 14626
+- `acTela` — linha 14627
 - `acharCidade` — linha 1601
 - `acharFolha` — linha 1677
 - `acoesDoCartao` — linha 11147
 
 ## ad
 - `addTemplate` — linha 1412
-- `admAjustes` — linha 14424
-- `admAtivo` — linha 14421
-- `admMural` — linha 14427
+- `admAjustes` — linha 14427
+- `admAtivo` — linha 14424
+- `admMural` — linha 14430
 
 ## ag
 - `agDaLinha` — linha 2413
@@ -612,19 +612,19 @@ Gerado em 07/12/2026 02:24 · versão 11.0.09
 - `hora` — linha 5104
 
 ## hp
-- `hpAbrir` — linha 14476
-- `hpFechar` — linha 14483
-- `hpFoco` — linha 14475
+- `hpAbrir` — linha 14479
+- `hpFechar` — linha 14486
+- `hpFoco` — linha 14478
 
 ## hs
 - `hsAparelho` — linha 8131
-- `hsAvisoPode` — linha 14404
-- `hsAvisoSemCargo` — linha 14403
+- `hsAvisoPode` — linha 14407
+- `hsAvisoSemCargo` — linha 14406
 - `hsCanon` — linha 13104
 - `hsCanonChave` — linha 13106
 - `hsCineHtml` — linha 10901
 - `hsLimparHtml` — linha 13995
-- `hsLoginOk` — linha 14400
+- `hsLoginOk` — linha 14403
 - `hsMemo1` — linha 1469
 - `hsMesclarRom` — linha 2745
 - `hsMotTirar` — linha 13325
@@ -748,16 +748,16 @@ Gerado em 07/12/2026 02:24 · versão 11.0.09
 
 ## na
 - `nacionaisCalculados` — linha 3154
-- `navGruposVazios` — linha 14449
+- `navGruposVazios` — linha 14452
 
 ## ne
-- `neAbrir` — linha 14547
-- `neAchar` — linha 14531
-- `neAlvoOk` — linha 14581
-- `neLinhas` — linha 14541
-- `neNaConf` — linha 14529
-- `nePode` — linha 14528
-- `neUfOpcoes` — linha 14546
+- `neAbrir` — linha 14550
+- `neAchar` — linha 14534
+- `neAlvoOk` — linha 14584
+- `neLinhas` — linha 14544
+- `neNaConf` — linha 14532
+- `nePode` — linha 14531
+- `neUfOpcoes` — linha 14549
 - `nexAbrirNotif` — linha 4038
 - `nexAbrirSuspeitas` — linha 3967
 - `nexAvisos` — linha 4018
@@ -1007,6 +1007,17 @@ Gerado em 07/12/2026 02:24 · versão 11.0.09
 - `parsePdf` — linha 1476
 - `pascoa` — linha 3153
 
+## pb
+- `pbBarras` — linha 14850
+- `pbBnMontar` — linha 14855
+- `pbEscuro` — linha 14715
+- `pbLogado` — linha 14854
+- `pbSvg` — linha 14853
+- `pbTemaCard` — linha 14841
+- `pbTemaPor` — linha 14718
+- `pbTemaPos` — linha 14843
+- `pbTemaPref` — linha 14714
+
 ## pc
 - `pctConf` — linha 9189
 - `pctDv` — linha 9190
@@ -1101,7 +1112,7 @@ Gerado em 07/12/2026 02:24 · versão 11.0.09
 - `reImprimir` — linha 2926
 - `reIrHoje` — linha 8078
 - `reJaLancada` — linha 9133
-- `reJanelasAbertas` — linha 14463
+- `reJanelasAbertas` — linha 14466
 - `reJuntarDia` — linha 12541
 - `reLancar` — linha 2907
 - `reLancarDetectadas` — linha 6642
