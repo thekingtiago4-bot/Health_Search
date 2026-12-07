@@ -1851,12 +1851,12 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       finally{ document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.romaneios=JSON.parse(r0); nexS().reent=JSON.parse(n0); S.reFeito=JSON.parse(f0); const D=RE.ler(); Object.assign(D,JSON.parse(D0)); for(const k of Object.keys(D.dias)) if(!JSON.parse(D0).dias[k]) delete D.dias[k]; RE.gravar(); } });
     ok(dup==='1|0|0|2/R$ 100,00/1/R$ 50,00','11.0.04: janela de reentregas abre uma só e não reaparece vazia depois de confirmar; mostra Vol. e Valor ('+dup+')'); }
   { const hp=await p.evaluate(()=>{ const R=[]; const mo=Store.modo, us=NV.user, pf=NV.perfil; const kd=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'d',ctrlKey:true,bubbles:true,cancelable:true}));
-      const ab=()=>{ const w=document.getElementById('hp-flut'); return !!(w&&!w.hidden); };
-      try{ Store.modo='local'; R.push(hpComputador()); kd(); R.push(ab()); R.push((document.querySelector('#hp-flut iframe')||{}).getAttribute&&document.querySelector('#hp-flut iframe').getAttribute('src'));
+      const ab=()=>{ const w=document.getElementById('hp-jan'); return !!(w&&!w.hidden); }; /* v11.0.18: janela nova (#hp-jan) que só minimiza */
+      try{ Store.modo='local'; R.push(hpComputador()); kd(); R.push(ab()); R.push((document.querySelector('#hp-jan iframe')||{}).getAttribute&&document.querySelector('#hp-jan iframe').getAttribute('src'));
         document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); R.push(ab()); kd(); R.push(ab()); kd(); R.push(ab());
-        R.push(document.querySelectorAll('#hp-flut').length); R.push(ATALHO_PROIBIDO.has('Ctrl+D')); return R.join('|'); }
-      finally{ hpFechar(); Store.modo=mo; NV.user=us; NV.perfil=pf; } });
-    ok(hp==='true|true|/Health-Path/|false|true|false|1|true','11.0.05: Ctrl+D abre/fecha o Health Path flutuante no computador, Esc fecha, uma janela só ('+hp+')'); }
+        R.push(document.querySelectorAll('#hp-jan').length); R.push(ATALHO_PROIBIDO.has('Ctrl+D')); return R.join('|'); }
+      finally{ hpFechar(); const j=document.getElementById('hp-jan'); if(j) j.remove(); Store.modo=mo; NV.user=us; NV.perfil=pf; } });
+    ok(hp==='true|true|/Health-Path/|true|false|true|1|true','11.0.05/11.0.18: Ctrl+D abre e minimiza o Health Path no computador, Esc não fecha, uma janela só ('+hp+')'); }
   { const rn=await p.evaluate(()=>{ const t0=Date.now(); const B=(u,nf,vol,st,min)=>({usuario:u,status:st||'ok',nf,vol,criado_em:new Date(t0-min*6e4).toISOString()});
       const L=rnkCalc([B('Noli','10',1,'ok',60),B('Noli','10',1,'ok',59),B('Noli','10',1,'ok',58),B('Noli','10',2,'ok',57),B('Noli','11',1,'ok',0),
         B('Tom','20',1,'ok',60),B('Tom','21',1,'ok',40),B('Tom','22',1,'ok',20),B('Tom','23',1,'fora',10),B('Tom','24',1,'dup',0)]);
@@ -1986,6 +1986,45 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       finally{ Store.modo=mo; NV.user=us; NUV.primeiraOk=po; NUV.erro=er; OP.dia=od; ENX_CARGA.liberado=true; ENX_CARGA.bip=cb; try{ const c=document.getElementById('enx-carga'); if(c) c.remove(); }catch(e){}
         if(t0===null) localStorage.removeItem('healthSearch.tema'); else localStorage.setItem('healthSearch.tema',t0); aplicarTema(); if(r0===null) localStorage.removeItem(ENX_RAIL_K); else localStorage.setItem(ENX_RAIL_K,r0); enxRailAplicar(); document.querySelectorAll('.fundo').forEach(f=>f.remove()); irPara('operacao'); } });
     ok(m17==='true|true|true|true|true|true|true|true|true|true|true|true|true|true','11.0.17: Mural (agendados na grade, Enter entra), Claro suave, recolher a barra, ícones da nuvem, só entra com tudo carregado, aviso de bipe na fila ('+m17+')'); }
+  { const m18=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
+      const mo=Store.modo, us=NV.user, pe=NV.perfil, cli=NV.cli, ac=JSON.stringify(S.acessos||{}), cad=localStorage.getItem('hp:cad'), si=localStorage.getItem(HP_SINC_K), cl=ENX_CARGA.liberado;
+      try{ ENX_CARGA.liberado=true; const B={linha:null,ler:true,ups:0};
+        const tab={select(){ return {eq(){ return {maybeSingle:async()=>({data:B.ler?B.linha:null,error:null})}; }}; }, upsert:async v=>{ B.ups++; B.linha={dados:v.dados,hash:v.hash}; return {error:null}; }};
+        NV.cli={from:t=>t==='hs_hp_planilha'?tab:({select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}),channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){}};
+        Store.modo='nuvem'; NV.user={id:'t1'}; NV.perfil={id:'t1',nome:'Adm',papel:'admin',ativo:true}; try{ nvFechar(); }catch(e){} localStorage.removeItem('hp:cad'); localStorage.removeItem(HP_SINC_K);
+        /* acesso: existe a opção na janela de Acessos e ninguém ganha sozinho */
+        R.push(AC_ACOES.some(x=>x[0]==='healthpath')&&!Object.values(AC_PADRAO).some(x=>x.a.includes('healthpath')));
+        hpBotoes(); R.push(!!document.getElementById('hp-rail')&&!document.getElementById('hp-rail').hidden);
+        /* admin com planilha (inventada) no computador: sobe para a tabela própria, nunca para o S/hs_sync */
+        localStorage.setItem('hp:cad',JSON.stringify([{n:'TESTE A',p:'AAA0A00',f:2},{n:'TESTE B',p:'BBB1B11',f:null}])); await hpCadSinc();
+        R.push(B.ups===1&&B.linha.dados.length===2&&!/TESTE A/.test(JSON.stringify(S))&&!/TESTE A/.test(JSON.stringify([...nuvLocal()])));
+        await hpCadSinc(); R.push(B.ups===1); /* sem mudança não sobe de novo */
+        /* janela que não fecha: Esc e clique fora não somem; "–" minimiza e a conta continua */
+        await hpAbrir(); await w(50); const j=document.getElementById('hp-jan'); R.push(!!j&&!j.hidden);
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); document.body.click(); await w(20); R.push(!j.hidden);
+        j.querySelector('[data-hp-min]').click(); await w(20); R.push(j.hidden&&!!j.querySelector('iframe'));
+        /* usuário liberado num aparelho sem planilha: recebe do banco */
+        NV.user={id:'t2'}; NV.perfil={id:'t2',nome:'Lib',papel:'usuario',ativo:true}; S.acessos=Object.assign({},S.acessos,{t2:{t:['operacao'],a:['healthpath']}});
+        localStorage.removeItem('hp:cad'); localStorage.removeItem(HP_SINC_K); hpBotoes(); R.push(hpPode());
+        await hpCadSinc(); R.push(JSON.parse(localStorage.getItem('hp:cad')||'[]').length===2);
+        /* tiram o acesso: botão some e a cópia do banco sai do aparelho */
+        S.acessos.t2={t:['operacao'],a:[]}; B.ler=false; hpBotoes(); await hpCadSinc(); R.push(!hpPode()&&localStorage.getItem('hp:cad')===null&&document.getElementById('hp-rail').hidden);
+        /* quem nunca teve acesso não abre nem pelo atalho */
+        await hpAbrir(); R.push(!hpJanAberta());
+        return R.join('|'); }
+      finally{ Store.modo=mo; NV.user=us; NV.perfil=pe; NV.cli=cli; S.acessos=JSON.parse(ac); ENX_CARGA.liberado=cl;
+        if(cad===null) localStorage.removeItem('hp:cad'); else localStorage.setItem('hp:cad',cad); if(si===null) localStorage.removeItem(HP_SINC_K); else localStorage.setItem(HP_SINC_K,si);
+        ['hp-jan','hp-rail','hp-fab'].forEach(i=>{ const e=document.getElementById(i); if(e) e.remove(); }); document.documentElement.classList.remove('hp-aberto'); } });
+    ok(m18==='true|true|true|true|true|true|true|true|true|true|true','11.0.18: Health Path por acesso, planilha fixa na tabela própria (sobe do admin, chega no liberado, sai quando tiram o acesso), janela que só minimiza ('+m18+')'); }
+  { const eq=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; try{ document.querySelectorAll('.eq-not').forEach(c=>c.remove());
+        eqNotificar({usuario:'Ana Teste',status:'fora',ped:'1',nf:'2'}); eqNotificar({usuario:'Bia',status:'dup',ped:'3'}); eqNotificar({usuario:'X',status:'ok'});
+        const cs=[...document.querySelectorAll('.eq-not')]; R.push(cs.length===2&&/Fora do romaneio/.test(cs[1].textContent)&&/Pedido 1 · NF 2/.test(cs[1].textContent)&&/duplicado/.test(cs[0].textContent));
+        R.push(!!cs[1]&&cs[1].style.getPropertyValue('--eqc')==='var(--no)');
+        for(let i=0;i<4;i++) eqNotificar({usuario:'Y'+i,status:'fora',ped:String(i)}); await w(300); R.push(document.querySelectorAll('.eq-not:not(.sai)').length===3);
+        document.querySelector('.eq-not [data-eq-x]').click(); await w(300); R.push(document.querySelectorAll('.eq-not').length===2);
+        R.push(![...document.scripts].some(sc=>/toast\(`⚠ \$\{b\.usuario\}/.test(sc.textContent))); return R.join('|'); }
+      finally{ document.querySelectorAll('.eq-not').forEach(c=>c.remove()); } });
+    ok(eq==='true|true|true|true|true','11.0.18: aviso de bipe da equipe em cartão (quem, o que, pedido/NF, hora), cor do app, no máximo 3, ✕ fecha ('+eq+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

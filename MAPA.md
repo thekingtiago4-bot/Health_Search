@@ -971,6 +971,35 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.18 (07/12/2026) — Health Path dentro do app (por acesso, planilha fixa no banco) + aviso de bipe da equipe em cartão
+- Tiago: "incluir o health path nele via aba lateral com janela flutuante que não fecha e via celular como um botão (permitir
+  apenas para usuários que eu quiser), deixar a planilha fixa pra não ter que carregar nos próximos usuários". Deu o "pode"
+  para guardar a planilha no banco (07/12) — isso SUBSTITUI a regra antiga da v11.0.05 ("planilha só no computador").
+- NOVA REGRA DE OURO: a planilha (faixas = segredo) vive na tabela `hs_hp_planilha` (migração `2026-12-07-002`), uma linha
+  (id=1): só admin grava (`hs_eh_admin`), só lê admin ou quem tem a ação `healthpath` em `s:acessos` (`hs_hp_liberado()`,
+  security definer, lê o hs_sync), sem delete (trava), cada troca guarda a anterior em `hs_hp_planilha_hist` (só admin lê).
+  NUNCA no hs_sync/S/backup do app/GitHub/tela/console. O robô de backup (repo Health_Search_Backups, `backup.mjs`) copia uma
+  lista fixa de tabelas e NÃO inclui `hs_hp_planilha` — não incluir. Testada num Postgres local descartável (stubs de auth).
+- Acesso: `AC_ACOES` + `healthpath` (ninguém ganha sozinho; admin sempre). `hpPode()` = nuvem + login + (admin ou acesso).
+- `hpCadSinc()` (uma por vez, `HP_ST`): `localStorage['hp:cad']` (o que o Health Path lê) × banco × `healthSearch.hpCadSinc`
+  (hash da última sincronizada). Admin com planilha nova no aparelho (hash ≠ última e (já sincronizou ou banco vazio)) sobe;
+  banco diferente do aparelho → grava no aparelho e recarrega o iframe; acesso tirado → sai só a cópia que veio do banco
+  (a do admin, se diferente do banco, nunca é tocada). Roda ao abrir, ao minimizar, a cada 60 s aberta / 5 min fechada.
+- Janela `#hp-jan` (substitui `#hp-flut`/`#hp-fundo`, que não são mais criados): sem fundo escuro, Esc e clique fora não
+  fecham; "–" (`[data-hp-min]`) só minimiza (iframe e lista de rotas vivos). Computador: arrasta pelo título, redimensiona
+  pelo canto, lugar em `healthSearch.hpJan`. Celular (sem `rail-ic` ou < 700 px): tela cheia (`.cel`). z-index 1490 (abaixo
+  das janelas `.fundo` 1500). Botões: `#hp-rail` na barra lateral (antes do «) e `#hp-fab` redondo no celular (e no
+  computador com a barra recolhida). Ctrl+D (computador) pelo listener em `window` (captura), antes do antigo.
+  `hpAbrir`/`hpFechar` reatribuídos (hpFechar = minimizar). Sem nuvem: só o Ctrl+D antigo no computador, sem botão.
+- O repositório Health-Path (separado) não foi mexido: ele já lê `hp:cad` do mesmo site. O CLAUDE.md dele ainda diz
+  "planilha só no aparelho" — atualizar quando houver acesso de escrita a ele.
+- Aviso de bipe da equipe (Tiago: "mais clara e bonita, nas cores padrão do app"): no `opAoVivo`, o toast escuro
+  "⚠ Fulano: Duplicado · pedido" virou `eqNotificar(b)` — cartão `#eq-nots .eq-not` (inicial, nome, hora, etiqueta Fora do
+  romaneio = `--no` / Bipou de novo = `--pbBarra`, pedido · NF), some em 8 s (mouse em cima segura), ✕, máximo 3. Mesma
+  regra de quem recebe (`opAdmin`, só fora/dup).
+- Manual: Usuários e acessos (Health Path), NexBip (Aviso de bipe da equipe); foto de Acessos refeita (`VERS manual.js 11`).
+  Testes "11.0.18" (Health Path e cartão); teste 11.0.05 ajustado (Esc não fecha mais).
+
 ### v11.0.17 (07/12/2026) — Ícone novo, Mural, Claro suave, recolher a barra, só entra com tudo carregado, ícones da nuvem
 - Ícone instalado antigo: o Chrome só troca o ícone do app instalado quando a URL muda. Arquivos novos `icone-roxo-192.png`
   e `icone-roxo-512.png` (cópias dos roxos) no `manifest.webmanifest` (any + maskable separados), no `<link rel=icon>`,
@@ -1122,6 +1151,7 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
   mesmo site → mesmo localStorage; a CSP `default-src 'self'` já cobre). Fechar só esconde (a lista "Rotas calculadas" fica viva)
   e devolve o foco ao Health Search (senão o próximo Ctrl+D cai no iframe escondido). Esc, ✕, clicar fora e Ctrl+D fecham;
   o iframe manda `{hp:'fechar'}` (Esc/Ctrl+D dentro dele) e recebe `{hp:'foco'}`. `ATALHO_PROIBIDO` + 'Ctrl+D'.
+- (SUBSTITUÍDO na v11.0.18: a planilha agora fica na tabela hs_hp_planilha, só para quem tem o acesso — ver v11.0.18.)
 - REGRA DE OURO do Health Path: a faixa de cálculo por motorista é segredo. A planilha fica só no localStorage "hp:cad"
   do computador do Tiago. NUNCA copiar para hs_sync/Supabase nem para o GitHub, nem mostrar em tela/console.
 

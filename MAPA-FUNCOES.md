@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 07/12/2026 05:23 · versão 11.0.17
+Gerado em 07/12/2026 05:47 · versão 11.0.18
 
 
 ## a1
@@ -435,6 +435,10 @@ Gerado em 07/12/2026 05:23 · versão 11.0.17
 - `enxRailOff` — linha 15075
 - `enxRailPor` — linha 15076
 
+## eq
+- `eqNotificar` — linha 15261
+- `eqTirar` — linha 15271
+
 ## es
 - `escalar` — linha 1708
 - `escolherSug` — linha 2620
@@ -632,8 +636,20 @@ Gerado em 07/12/2026 05:23 · versão 11.0.17
 
 ## hp
 - `hpAbrir` — linha 14482
+- `hpAlternar` — linha 15205
+- `hpBotoes` — linha 15212
+- `hpCadHash` — linha 15168
+- `hpCadLocal` — linha 15167
+- `hpCadSinc` — linha 15170
 - `hpFechar` — linha 14489
 - `hpFoco` — linha 14481
+- `hpJanArrastar` — linha 15206
+- `hpJanColocar` — linha 15187
+- `hpJanFoco` — linha 15191
+- `hpJanGuardar` — linha 15186
+- `hpJanPos` — linha 15185
+- `hpMinimizar` — linha 15202
+- `hpPode` — linha 15166
 
 ## hs
 - `hsAparelho` — linha 8131

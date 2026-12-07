@@ -58,5 +58,5 @@ O Tiago autorizou implementar sozinho, sem pedir permissão a cada passo:
   A sessão já entra autenticada; se o repo de backups não estiver no escopo, anexar com `add_repo`.
 - **Supabase (plano Pro):** tabelas `hs_sync` (uma linha por chave: `s:*` configurações, `dv:*`
   divergências, `re:*` reentregas, `rom:*`, `xml:*`, `rel:*`, `ap:~esp:*`), `hs_bipagens`, `hs_rom_banco`,
-  `hs_versoes` (permanente), `hs_fotos` (foto do dia, permanente), `hs_auditoria`, `perfis`.
+  `hs_versoes` (permanente), `hs_fotos` (foto do dia, permanente), `hs_hp_planilha` (planilha do Health Path — SEGREDO: só admin grava, só quem tem o acesso lê; nunca no backup/GitHub), `hs_auditoria`, `perfis`.
   Acesso ao banco **só pelo app, no navegador dele** — daqui não há chave nem conexão direta, e isso é de propósito.

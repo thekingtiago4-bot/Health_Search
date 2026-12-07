@@ -1324,7 +1324,7 @@ root.hsFetchComPrazo=function(url,op){ op=op||{}; if(op.signal) return fetch(url
 (function(root){
 const V='1', P={};
 /* versão por arquivo: mudou só um arquivo de a/? suba só a dele aqui (o resto continua guardado no aparelho) */
-const VERS={'manual.js':'10'}; /* v11.0.00: fotos novas do manual */
+const VERS={'manual.js':'11'}; /* v11.0.00: fotos novas do manual */
 const url=n=>'a/'+n+'?v='+(VERS[n]||V);
 function js(n){ return new Promise((ok,er)=>{ const s=document.createElement('script'); s.src=url(n); s.async=false;
   s.onload=()=>ok(); s.onerror=()=>{ s.remove(); er(new Error('não carregou '+n+' (sem internet na primeira vez?)')); }; document.head.appendChild(s); }); }
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.17', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.18', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -5654,7 +5654,7 @@ function opAoVivo(){ if(OP.canal||!opOnline()) return;
   OP.canal=NV.cli.channel('hs-bipagens').on('postgres_changes',{event:'*',schema:'public',table:'hs_bipagens'},p=>{
     if(p.eventType==='DELETE'){ OP.bipes=OP.bipes.filter(b=>b.id!==p.old.id); opLocalGravar(); opRender(); return; }
     const b=p.new; if(!b||b.dia!==OP.dia) return; const i=OP.bipes.findIndex(x=>x.local_id===b.local_id);
-    if(i>=0){ OP.bipes[i]=opDoBanco(b); } else { OP.bipes.unshift(opDoBanco(b)); if(opAdmin()&&(b.status==='fora'||b.status==='dup')) toast(`⚠ ${b.usuario}: ${OP_ST[b.status].t} · pedido ${b.ped||b.codigo}`); }
+    if(i>=0){ OP.bipes[i]=opDoBanco(b); } else { OP.bipes.unshift(opDoBanco(b)); if(opAdmin()&&(b.status==='fora'||b.status==='dup')) eqNotificar(b); /* v11.0.18: cartão no padrão do app (era toast) */ }
     opLocalGravar(); try{ gsFotoAgendar(); }catch(e){}
     if(!$('#t-operacao').hidden) opRender(); else opBadge();
     try{ if(!$('#t-conftotal').hidden) ctMontar(); }catch(e){} })
@@ -15150,6 +15150,139 @@ try{ const sec=id=>MAN.find(x=>x.id===id); const troca=(id,tit,txt)=>{ const s=s
   troca('dados','Fechar o app','Se ainda tem cadastro ou bipe que não chegou no banco, o app manda na hora em que você minimiza, e o navegador pergunta antes de fechar a aba.');
   troca('dados','☁ Seus dados na nuvem','Toque no ☁ do topo: mostra se está tudo salvo e oferece Salvar agora, Ver versões salvas, Cópias de segurança e Baixar tudo de novo.');
 }catch(e){}
+/* ---------- v11.0.18 · Health Path dentro do Health Search (Tiago, 07/12/2026: "incluir o health path nele via aba lateral com
+   janela flutuante que não fecha e via celular como um botão (permitir apenas para usuários que eu quiser), deixar a planilha
+   que está atualmente no app fixa pra não ter que carregar nos próximos usuários" — e deu o "pode" para guardar no banco).
+   - Acesso por pessoa: ação "healthpath" em Cadastros → Usuários → Acessos (admin sempre tem). Ninguém ganha sozinho.
+   - Computador/tablet: botão "Health Path" na barra lateral. Celular: botão redondo. Ctrl+D continua no computador.
+   - Janela flutuante que NÃO fecha: sem fundo escuro, clicar fora não some, Esc não some. Só "– Minimizar" (a conta e a lista
+     de rotas ficam vivas). No computador arrasta pelo título e muda de tamanho pelo canto; o lugar fica guardado no aparelho.
+   - Planilha fixa: tabela própria hs_hp_planilha (migração 2026-12-07-002) que só o admin grava e só quem tem o acesso lê.
+     NUNCA no hs_sync, no GitHub, na tela ou no console. O app escreve no localStorage "hp:cad" (o mesmo que o Health Path lê)
+     antes de abrir a janela. Quando o admin carrega planilha nova no Health Path, ela sobe sozinha ao minimizar.
+     Acesso tirado: a cópia que veio do banco sai do aparelho (a do admin, se diferente do banco, nunca é tocada). */
+const HP_JAN_K='healthSearch.hpJan', HP_SINC_K='healthSearch.hpCadSinc';
+try{ if(!AC_ACOES.some(x=>x[0]==='healthpath')) AC_ACOES.push(['healthpath','Health Path (KM e frete): botão na barra e no celular, com a planilha de motoristas do banco']); }catch(e){}
+function hpPode(){ try{ if(Store.modo!=='nuvem'||!NV||!NV.user) return false; if(typeof hsLoginOk==='function'&&!hsLoginOk()) return false; return nvAdmin()||acPode('healthpath'); }catch(e){ return false; } }
+function hpCadLocal(){ try{ return localStorage.getItem('hp:cad'); }catch(e){ return null; } }
+function hpCadHash(txt){ try{ const v=JSON.parse(txt); return Array.isArray(v)&&v.length?nuvHash(v):''; }catch(e){ return ''; } }
+const HP_ST={rodando:null,ultima:0};
+async function hpCadSinc(){ if(HP_ST.rodando) return HP_ST.rodando; const pr=(async()=>{ let mudou=false; try{
+    if(Store.modo!=='nuvem'||!opOnline()) return false;
+    const loc=hpCadLocal(), L=loc?hpCadHash(loc):'', S0=(()=>{ try{ return localStorage.getItem(HP_SINC_K)||''; }catch(e){ return ''; } })(), adm=nvAdmin();
+    const pode=hpPode();
+    if(!pode){ /* acesso tirado: sai só a cópia que veio do banco */ if(!adm&&S0&&L===S0){ try{ localStorage.removeItem('hp:cad'); localStorage.removeItem(HP_SINC_K); }catch(e){} hpMinimizar(); } return false; }
+    const {data,error}=await NV.cli.from('hs_hp_planilha').select('dados,hash').eq('id',1).maybeSingle(); if(error) throw error;
+    const B=data&&data.hash||'';
+    if(adm&&L&&L!==S0&&(S0||!B)&&L!==B){ /* admin carregou planilha nova neste computador: sobe */
+      const v=JSON.parse(loc); const {error:e2}=await NV.cli.from('hs_hp_planilha').upsert({id:1,dados:v,hash:L,linhas:v.length,por:(NV.perfil&&NV.perfil.nome)||''},{onConflict:'id'}); if(e2) throw e2;
+      try{ localStorage.setItem(HP_SINC_K,L); }catch(e){} toast('Planilha do Health Path guardada no banco ('+v.length+' motoristas). Os usuários liberados já recebem.'); return false; }
+    if(adm&&L&&L===B&&S0!==B){ try{ localStorage.setItem(HP_SINC_K,B); }catch(e){} return false; }
+    if(B&&B!==L){ /* banco manda: grava no aparelho */ try{ localStorage.setItem('hp:cad',JSON.stringify(data.dados)); localStorage.setItem(HP_SINC_K,B); mudou=true; }catch(e){ toast('Não consegui guardar a planilha do Health Path neste aparelho.'); } }
+    if(!B&&!adm&&S0&&L===S0){ /* sem leitura (acesso tirado no banco): sai a cópia */ try{ localStorage.removeItem('hp:cad'); localStorage.removeItem(HP_SINC_K); mudou=true; }catch(e){} }
+    if(mudou){ const f=document.querySelector('#hp-jan iframe'); if(f){ try{ f.contentWindow.location.reload(); }catch(e){ f.src=HP_URL; } } }
+    return mudou; }catch(e){ return false; } finally{ HP_ST.ultima=Date.now(); } })(); HP_ST.rodando=pr; pr.finally(()=>{ if(HP_ST.rodando===pr) HP_ST.rodando=null; }); return pr; }
+function hpJanPos(){ try{ return JSON.parse(localStorage.getItem(HP_JAN_K)||'null'); }catch(e){ return null; } }
+function hpJanGuardar(w){ try{ const r=w.getBoundingClientRect(); localStorage.setItem(HP_JAN_K,JSON.stringify({x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)})); }catch(e){} }
+function hpJanColocar(w){ const cel=!document.documentElement.classList.contains('rail-ic')||innerWidth<700; w.classList.toggle('cel',cel); if(cel){ w.style.cssText=''; return; }
+  const p=hpJanPos(), W=innerWidth, H=innerHeight; let ww=p&&p.w||Math.min(560,W-40), hh=p&&p.h||Math.min(H-60,820); ww=Math.max(360,Math.min(ww,W-16)); hh=Math.max(320,Math.min(hh,H-16));
+  let x=p?p.x:W-ww-20, y=p?p.y:Math.max(12,(H-hh)/2); x=Math.max(8,Math.min(x,W-ww-8)); y=Math.max(8,Math.min(y,H-hh-8));
+  Object.assign(w.style,{left:x+'px',top:y+'px',width:ww+'px',height:hh+'px'}); }
+function hpJanFoco(){ const f=document.querySelector('#hp-jan iframe'); try{ if(f&&f.contentWindow) f.contentWindow.postMessage({hp:'foco'},location.origin); }catch(e){} }
+const hpJanAberta=()=>{ const w=document.getElementById('hp-jan'); return !!(w&&!w.hidden); };
+hpAbrir=async function(){ const local=Store.modo!=='nuvem'; if(local){ /* sem nuvem: só o Ctrl+D antigo, no computador */ } else if(!hpPode()) return;
+  let w=document.getElementById('hp-jan'); const novo=!w;
+  if(novo){ w=document.createElement('div'); w.id='hp-jan'; w.setAttribute('role','dialog'); w.setAttribute('aria-label','Health Path · KM e frete'); w.hidden=true;
+    w.innerHTML='<div class="hp-cab"><b>Health Path</b><small>KM e frete</small><button type="button" class="hp-min" data-hp-min="1" title="Minimizar (Ctrl+D)" aria-label="Minimizar">–</button></div><div class="hp-corpo"><p class="hp-esp">Carregando a planilha…</p></div>';
+    document.body.appendChild(w); hpJanArrastar(w); }
+  hpJanColocar(w); w.hidden=false; document.documentElement.classList.add('hp-aberto'); hpBotoes();
+  if(novo){ if(!local) await Promise.race([hpCadSinc(),new Promise(r=>setTimeout(r,6000))]);
+    const c=w.querySelector('.hp-corpo'); c.innerHTML='<iframe title="Health Path" src="'+HP_URL+'"></iframe>'; c.querySelector('iframe').addEventListener('load',hpJanFoco); }
+  else { hpCadSinc(); hpJanFoco(); } };
+function hpMinimizar(){ const w=document.getElementById('hp-jan'); if(!w||w.hidden) return; if(!w.classList.contains('cel')) hpJanGuardar(w); w.hidden=true; document.documentElement.classList.remove('hp-aberto'); hpBotoes();
+  try{ const f=w.querySelector('iframe'); if(f&&document.activeElement===f) f.blur(); window.focus(); }catch(e){} if(Store.modo==='nuvem') hpCadSinc(); }
+hpFechar=hpMinimizar;
+function hpAlternar(){ if(hpJanAberta()) hpMinimizar(); else hpAbrir(); }
+function hpJanArrastar(w){ const cab=w.querySelector('.hp-cab'); let ini=null;
+  cab.addEventListener('pointerdown',e=>{ if(w.classList.contains('cel')||e.target.closest('button')||e.button!==0) return; const r=w.getBoundingClientRect(); ini={dx:e.clientX-r.left,dy:e.clientY-r.top}; w.classList.add('arrasta'); cab.setPointerCapture(e.pointerId); e.preventDefault(); });
+  cab.addEventListener('pointermove',e=>{ if(!ini) return; const r=w.getBoundingClientRect(); const x=Math.max(8-r.width+80,Math.min(e.clientX-ini.dx,innerWidth-80)), y=Math.max(4,Math.min(e.clientY-ini.dy,innerHeight-44)); w.style.left=x+'px'; w.style.top=y+'px'; });
+  const fim=()=>{ if(!ini) return; ini=null; w.classList.remove('arrasta'); hpJanGuardar(w); }; cab.addEventListener('pointerup',fim); cab.addEventListener('pointercancel',fim);
+  try{ new ResizeObserver(()=>{ if(!w.hidden&&!w.classList.contains('cel')&&!w.classList.contains('arrasta')) hpJanGuardar(w); }).observe(w); }catch(e){} }
+const HP_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></svg>';
+function hpBotoes(){ const pode=hpPode(), ab=hpJanAberta(), rail=document.querySelector('.rail');
+  let r=document.getElementById('hp-rail');
+  if(pode&&rail&&!r){ r=document.createElement('button'); r.type='button'; r.id='hp-rail'; r.dataset.hpAbre='1'; r.title='Health Path · KM e frete (Ctrl+D)'; r.innerHTML=HP_IC+'<span>Health Path</span>';
+    const x=document.getElementById('enx-rail-x'); if(x) rail.insertBefore(r,x); else rail.appendChild(r); }
+  if(r){ r.hidden=!pode; r.classList.toggle('on',ab); r.setAttribute('aria-pressed',ab?'true':'false'); }
+  let f=document.getElementById('hp-fab');
+  if(pode&&!f){ f=document.createElement('button'); f.type='button'; f.id='hp-fab'; f.dataset.hpAbre='1'; f.setAttribute('aria-label','Health Path · KM e frete'); f.innerHTML=HP_IC; document.body.appendChild(f); }
+  if(f) f.hidden=!pode||ab;
+  if(!pode&&ab&&Store.modo==='nuvem') hpMinimizar(); }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-hp-abre],[data-hp-min]'); if(!t) return; e.preventDefault(); if(t.dataset.hpMin) hpMinimizar(); else hpAlternar(); });
+/* Ctrl+D (computador): antes do atalho antigo, que só servia ao modo escondido */
+window.addEventListener('keydown',e=>{ if(!((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==='d')) return;
+  const pc=(()=>{ try{ return matchMedia('(pointer: fine)').matches&&innerWidth>=1024; }catch(x){ return false; } })(); if(!pc) return;
+  if(Store.modo==='nuvem'&&!hpPode()) return; e.preventDefault(); e.stopImmediatePropagation(); hpAlternar(); },true);
+addEventListener('message',e=>{ const f=document.querySelector('#hp-jan iframe'); if(e.origin===location.origin&&f&&e.source===f.contentWindow&&e.data&&e.data.hp==='fechar') hpMinimizar(); });
+{ const _rm=ricMontar; ricMontar=function(){ const r=_rm.apply(this,arguments); try{ hpBotoes(); }catch(e){} return r; }; }
+addEventListener('resize',()=>{ const w=document.getElementById('hp-jan'); if(w&&!w.hidden) hpJanColocar(w); });
+setInterval(()=>{ try{ hpBotoes(); if(Store.modo==='nuvem'&&NV&&NV.user&&(hpJanAberta()?Date.now()-HP_ST.ultima>60000:Date.now()-HP_ST.ultima>300000)) hpCadSinc(); }catch(e){} },3000);
+(function(){ const st=document.createElement('style'); st.id='hp-jan-st'; st.textContent=`
+#hp-jan{position:fixed;z-index:1490;display:flex;flex-direction:column;background:var(--papel);border:1px solid var(--linha);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden;resize:both;min-width:360px;min-height:320px}
+#hp-jan[hidden]{display:none!important}
+#hp-jan.cel{inset:0;border-radius:0;border:0;resize:none;min-width:0;min-height:0;padding-top:env(safe-area-inset-top)}
+#hp-jan .hp-cab{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--linha);background:var(--sup);cursor:grab;user-select:none;touch-action:none;flex:none}
+#hp-jan.cel .hp-cab{cursor:default}
+#hp-jan.arrasta .hp-cab{cursor:grabbing}
+#hp-jan .hp-cab small{color:var(--mudo);font-size:12px}
+#hp-jan .hp-min{margin-left:auto;width:40px;height:34px;border-radius:10px;border:1px solid var(--linha);background:var(--papel);color:var(--tinta);font:700 22px/1 inherit;cursor:pointer;display:grid;place-items:center}
+#hp-jan .hp-min:hover{background:var(--sup2)}
+#hp-jan .hp-corpo{flex:1;display:flex;min-height:0}
+#hp-jan .hp-esp{margin:auto;color:var(--mudo)}
+#hp-jan iframe{flex:1;border:0;width:100%;height:100%;background:var(--papel)}
+#hp-jan.arrasta iframe{pointer-events:none}
+#hp-rail{display:none}
+html.rail-ic #hp-rail:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:3px;margin:auto 6px 6px;padding:8px 4px;border-radius:12px;border:1px solid var(--linha);background:var(--sup);color:var(--tinta);font-family:inherit;font-size:11px;font-weight:600;line-height:1.15;text-align:center;cursor:pointer;flex:none;width:64px}
+html.rail-ic #hp-rail:hover{background:var(--sup2)}
+html.rail-ic #hp-rail.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+html.rail-ic #hp-rail + #enx-rail-x{margin-top:0}
+#hp-fab{display:none}
+html:not(.rail-ic) #hp-fab:not([hidden]),html.enx-rail-off #hp-fab:not([hidden]){display:grid;place-items:center;position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:120;width:52px;height:52px;border-radius:50%;border:1px solid var(--linha);background:var(--tinta);color:var(--papel);box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+html:not(.pb-bn-on):not(.rail-ic) #hp-fab{bottom:calc(18px + env(safe-area-inset-bottom))}
+html.enx-rail-off #hp-rail{display:none!important}`; document.head.appendChild(st); })();
+/* Manual (só o que todo mundo pode saber: que existe um acesso a liberar) */
+try{ const s=MAN.find(x=>x.id==='cargos'); if(s&&!s.passos.some(x=>x[0]==='Health Path')) s.passos.push(['Health Path','Em Acessos, “Health Path (KM e frete)” libera para a pessoa o botão do Health Path: na barra lateral (computador e tablet) ou o botão redondo (celular). Abre numa janela que fica por cima e não fecha sozinha — o “–” só minimiza, e a conta continua lá. A planilha de motoristas já vem do banco, sem precisar carregar.']); }catch(e){}
+/* ---------- v11.0.18 · Aviso de bipe da equipe mais claro (Tiago, 07/12: "as notificações de bipagem da equipe seja mais clara e
+   bonita, nas cores padrão do app"). Antes era a faixa escura do toast: "⚠ Fulano: Duplicado · pedido 123".
+   Agora é um cartão no canto (no celular, no topo): inicial da pessoa, nome, o que aconteceu numa etiqueta na cor do app
+   (Fora do romaneio = vermelho, Duplicado = roxo), pedido e NF e a hora. Some sozinho em 8 s (parado com o
+   mouse em cima não some), ✕ fecha, no máximo 3 de uma vez. Continua só para quem tem a Conferência completa (opAdmin). */
+const EQ_ST={fora:{t:'Fora do romaneio',c:'var(--no)',bg:'var(--noBg)'},dup:{t:'Bipou de novo (duplicado)',c:'var(--pbBarra)',bg:'var(--pbBarraBg)'},semnota:{t:'Sem nota',c:'var(--amar)',bg:'var(--amarBg)'}};
+function eqNotificar(b){ try{ const st=EQ_ST[b&&b.status]; if(!st) return; let box=document.getElementById('eq-nots');
+    if(!box){ box=document.createElement('div'); box.id='eq-nots'; box.setAttribute('aria-live','polite'); document.body.appendChild(box);
+      box.addEventListener('click',e=>{ const x=e.target.closest('[data-eq-x]'); if(x){ const c=x.closest('.eq-not'); if(c) eqTirar(c); } }); }
+    const nome=String(b.usuario||'Alguém').trim()||'Alguém', ini=nome[0].toUpperCase(), hh=(()=>{ try{ const d=new Date(b.criado_em||Date.now()); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } })();
+    const doc=[b.ped?'Pedido '+esc(b.ped):'',b.nf?'NF '+esc(b.nf):'',!b.ped&&!b.nf&&b.codigo?esc(b.codigo):''].filter(Boolean).join(' · ');
+    const c=document.createElement('div'); c.className='eq-not'; c.style.setProperty('--eqc',st.c); c.style.setProperty('--eqbg',st.bg); c.setAttribute('role','status');
+    c.innerHTML=`<span class="eq-av" aria-hidden="true">${esc(ini)}</span><div class="eq-tx"><div class="eq-l1"><b>${esc(nome.split(' ')[0])}</b><small>${hh}</small></div><span class="eq-tag">${st.t}</span>${doc?`<div class="eq-doc">${doc}</div>`:''}</div><button type="button" class="eq-x" data-eq-x="1" aria-label="Fechar aviso">✕</button>`;
+    box.prepend(c); [...box.children].slice(3).forEach(eqTirar);
+    let t=setTimeout(()=>eqTirar(c),8000); c.addEventListener('mouseenter',()=>clearTimeout(t)); c.addEventListener('mouseleave',()=>{ t=setTimeout(()=>eqTirar(c),3000); });
+  }catch(e){} }
+function eqTirar(c){ if(!c||c.classList.contains('sai')) return; c.classList.add('sai'); setTimeout(()=>c.remove(),250); }
+(function(){ const st=document.createElement('style'); st.id='eq-nots-st'; st.textContent=`
+#eq-nots{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:1480;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 24px));pointer-events:none}
+.eq-not{pointer-events:auto;display:flex;align-items:flex-start;gap:12px;padding:12px 10px 12px 12px;background:var(--papel);color:var(--tinta);border:1px solid var(--linha);border-left:4px solid var(--eqc);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.16);animation:eqEntra .22s ease-out}
+.eq-not.sai{opacity:0;transform:translateX(16px);transition:opacity .22s,transform .22s}
+.eq-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--eqbg);color:var(--eqc);font-weight:800;font-size:16px}
+.eq-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.eq-l1{display:flex;align-items:baseline;gap:8px}.eq-l1 b{font-size:15px}.eq-l1 small{color:var(--mudo);font-size:12px;margin-left:auto}
+.eq-tag{align-self:flex-start;padding:3px 9px;border-radius:999px;background:var(--eqbg);color:var(--eqc);font-size:12.5px;font-weight:700}
+.eq-doc{font-size:13px;color:var(--mudo);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-x{flex:none;width:28px;height:28px;border-radius:8px;border:0;background:transparent;color:var(--mudo);cursor:pointer;font-size:13px}
+.eq-x:hover{background:var(--sup2);color:var(--tinta)}
+@keyframes eqEntra{from{opacity:0;transform:translateY(-8px)}}
+@media (max-width:699px){ #eq-nots{left:12px;right:12px;width:auto;top:calc(62px + env(safe-area-inset-top,0px))} }`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='operacao'); if(s&&!s.passos.some(x=>x[0]==='Aviso de bipe da equipe')) s.passos.push(['Aviso de bipe da equipe','Quem tem a Conferência completa recebe um cartão no canto da tela (no celular, no topo) quando alguém da equipe bipa uma nota fora do romaneio (vermelho) ou bipa de novo a mesma caixa (roxo): mostra quem foi, a hora, o pedido e a NF. Some sozinho em alguns segundos; ✕ fecha na hora.']); }catch(e){}
 /* fim v11.0.12 */
 </script>
 
