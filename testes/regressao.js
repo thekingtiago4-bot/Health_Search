@@ -1902,11 +1902,11 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         R.push(!/5EEAD4|2DD4BF/i.test(hsCineHtml()));
         pbBnMontar(); const bn=document.getElementById('pb-bn'); R.push(bn.querySelectorAll('[data-pb-ir]').length);
         acTela=t=>t==='divergencias'; pbBnMontar(); R.push(['operacao','reentregas','divergencias'].map(t=>bn.querySelector(`[data-pb-ir="${t}"]`).hidden).join('/'));
-        muralAbrir(); R.push(!document.getElementById('pb-bipar')); muralFechar(); acTela=at; muralAbrir(); R.push(!!document.getElementById('pb-bipar'));
-        document.getElementById('pb-bipar').click(); R.push(!document.getElementById('t-operacao').hidden);
+        muralAbrir(); R.push(!document.getElementById('pb-bipar')); muralFechar(); acTela=at; muralAbrir(); R.push(!document.getElementById('pb-bipar')&&document.getElementById('mural-x').classList.contains('pri'));
+        document.getElementById('mural-x').click(); R.push(document.getElementById('mural').hidden===true); /* v11.0.17: sem "Bipar agora"; Entrar é o botão principal */
         return R.join('|'); }
       finally{ acTela=at; try{ muralFechar(); }catch(e){} if(t0===null) localStorage.removeItem('healthSearch.tema'); else localStorage.setItem('healthSearch.tema',t0); aplicarTema(); pbBnMontar(); irPara('operacao'); } });
-    ok(pb==='escuro/escuro|claro|true|3|escuro/true|true|true|5|true/true/false|true|true|true','11.0.10: tema claro/escuro por aparelho, barras roxas com divergência branca, abertura P&B, barra de baixo segue os acessos ('+pb+')'); }
+    ok(pb==='escuro/escuro|claro|true|4|escuro/true|true|true|5|true/true/false|true|true|true','11.0.10: tema claro/escuro por aparelho, barras roxas com divergência branca, abertura P&B, barra de baixo segue os acessos ('+pb+')'); }
   { const rx=await p.evaluate(()=>{ const R=[]; try{ R.push(/#8B8DF7/.test(hsCineHtml())&&!/#5EEAD4/i.test(hsCineHtml()));
         const d=document.createElement('div'); d.innerHTML=HS_LOGO_ANIM; document.body.appendChild(d); pbRoxoSvg(d); const h=d.innerHTML; d.remove(); R.push(/#8B8DF7/i.test(h)&&!/#5EEAD4/i.test(h));
         muralFechar(); nvTela('<p>x</p>'); pbBnMontar(); R.push(document.documentElement.classList.contains('pb-bn-on')); nvFechar(); pbBnMontar(); R.push(document.documentElement.classList.contains('pb-bn-on'));
@@ -1962,6 +1962,30 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ S.divergencias=JSON.parse(d0); if(k0===null) localStorage.removeItem(ENX_MENU_K); else localStorage.setItem(ENX_MENU_K,k0); if(i0===null) localStorage.removeItem(DVP_IGN_K); else localStorage.setItem(DVP_IGN_K,i0); ricMontar(); irPara('operacao'); } });
     ok(m16==='true|true|true|true|true|true','11.0.16: escolher a barra lateral em Ajustes (e voltar ao padrão); Ignorar o aviso de divergências paradas, que volta com divergência nova ('+m16+')'); }
+  { const m17=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const t0=localStorage.getItem('healthSearch.tema'), r0=localStorage.getItem(ENX_RAIL_K);
+      const mo=Store.modo, us=NV.user, po=NUV.primeiraOk, er=NUV.erro, od=OP.dia, cl=ENX_CARGA.liberado, cb=ENX_CARGA.bip;
+      try{ /* Mural: agendados marcados para a grade; Enter entra no programa */
+        muralAbrir(); await w(20); R.push([...document.querySelectorAll('#mural .mural-c')].every(c=>/agendados que seguem rota/i.test((c.querySelector('h3')||{}).textContent||'')===c.classList.contains('enx-ag')));
+        document.body.focus(); document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true})); R.push(document.getElementById('mural').hidden===true);
+        /* Claro suave: menos branco */
+        pbTemaPor('suave'); R.push(document.documentElement.dataset.tema==='claro'&&document.documentElement.dataset.suave==='1'&&getComputedStyle(document.documentElement).getPropertyValue('--papel').trim().toUpperCase()==='#E9E7E2');
+        pbTemaPor('claro'); R.push(!document.documentElement.dataset.suave);
+        /* barra lateral: recolhe e volta pelo botão e pelo atalho Ctrl+A */
+        enxRailPor(true); R.push(document.documentElement.classList.contains('enx-rail-off')&&!!document.getElementById('enx-rail-ab')); enxRailPor(false); R.push(!document.documentElement.classList.contains('enx-rail-off')&&ATALHO_PADRAO.barra==='Ctrl+A');
+        /* janela da nuvem: ícones de traço, nenhum emoji */
+        document.getElementById('nuv-st').onclick(); await w(30); const m=document.querySelector('.modal.nuv2'); R.push(!!m&&m.querySelectorAll('.op .ic svg').length>=4&&!/[\u{1F300}-\u{1FAFF}\u2B07]/u.test(m.textContent)); document.querySelectorAll('.fundo').forEach(f=>f.remove());
+        /* carregamento: segura a entrada até o banco e os bipes de hoje chegarem; com erro dá para entrar com o que tem */
+        ENX_CARGA.liberado=false; ENX_CARGA.bip=false; Store.modo='nuvem'; NV.user={id:'teste'}; NUV.primeiraOk=false; NUV.erro=''; OP.dia=hojeISO(); await w(700);
+        R.push(!!document.getElementById('enx-carga')); NUV.primeiraOk=true; await w(450); R.push(!!document.getElementById('enx-carga')&&document.querySelectorAll('#enx-carga li.ok').length===1);
+        ENX_CARGA.bip=true; await w(800); R.push(!document.getElementById('enx-carga')&&ENX_CARGA.liberado);
+        ENX_CARGA.liberado=false; ENX_CARGA.bip=false; NUV.primeiraOk=false; NUV.erro='falha de teste'; await w(500); const en=document.querySelector('#enx-carga [data-carga="entrar"]'); R.push(!!en); en.click(); await w(500); R.push(!document.getElementById('enx-carga'));
+        Store.modo='local'; ENX_CARGA.liberado=false; await w(500); R.push(!document.getElementById('enx-carga'));
+        /* blindagem: fila de bipes conhecida pelo aviso de fechar */
+        R.push(typeof enxFilaPend==='function'&&enxFilaPend()===opFilaLer().length);
+        return R.join('|'); }
+      finally{ Store.modo=mo; NV.user=us; NUV.primeiraOk=po; NUV.erro=er; OP.dia=od; ENX_CARGA.liberado=true; ENX_CARGA.bip=cb; try{ const c=document.getElementById('enx-carga'); if(c) c.remove(); }catch(e){}
+        if(t0===null) localStorage.removeItem('healthSearch.tema'); else localStorage.setItem('healthSearch.tema',t0); aplicarTema(); if(r0===null) localStorage.removeItem(ENX_RAIL_K); else localStorage.setItem(ENX_RAIL_K,r0); enxRailAplicar(); document.querySelectorAll('.fundo').forEach(f=>f.remove()); irPara('operacao'); } });
+    ok(m17==='true|true|true|true|true|true|true|true|true|true|true|true|true|true','11.0.17: Mural (agendados na grade, Enter entra), Claro suave, recolher a barra, ícones da nuvem, só entra com tudo carregado, aviso de bipe na fila ('+m17+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

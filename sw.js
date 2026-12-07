@@ -1,9 +1,9 @@
 /* Health Search · aplicativo: abre mesmo sem internet e sempre busca a versão nova quando há conexão */
-const CACHE='hs-app-v286';
+const CACHE='hs-app-v287';
 /* v10.6.00: partes pesadas (pasta a/, com ?v=) ficam num cache proprio que nao e apagado a cada versao.
    Mudou algum arquivo de a/? Suba o V no HSA (index.html) E este PARTES. */
 const PARTES='hs-partes-v1';
-self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png']).catch(()=>{}))); });
+self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icone-roxo-192.png','./icone-roxo-512.png']).catch(()=>{}))); });
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==PARTES).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{ const u=new URL(e.request.url); if(e.request.method!=='GET'||(u.origin!==location.origin&&u.hostname!=='cdn.jsdelivr.net')||u.pathname.endsWith('version.json')) return;
   /* pasta a/: o endereco ja leva a versao (?v=), entao o que esta guardado vale — pega do aparelho, sem rede */

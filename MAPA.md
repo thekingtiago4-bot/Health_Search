@@ -971,6 +971,28 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.17 (07/12/2026) — Ícone novo, Mural, Claro suave, recolher a barra, só entra com tudo carregado, ícones da nuvem
+- Ícone instalado antigo: o Chrome só troca o ícone do app instalado quando a URL muda. Arquivos novos `icone-roxo-192.png`
+  e `icone-roxo-512.png` (cópias dos roxos) no `manifest.webmanifest` (any + maskable separados), no `<link rel=icon>`,
+  `apple-touch-icon`, notificação e pré-cache do `sw.js`. O Chrome pode pedir para confirmar a troca; se não trocar,
+  desinstalar e instalar de novo.
+- Mural: agendados com notas viravam `.mu-at` e escapavam da grade. `enxMuMarca()` marca o quadro pelo título
+  ("agendados que seguem rota") com `.enx-ag`; a grade de 6 colunas mira `.enx-ag`. "Bipar agora" (`#pb-bipar`) saiu;
+  "Entrar no programa" (`#mural-x`) virou o botão principal e a tecla Enter (fora de campo) também entra.
+- Tema "Claro suave" (`pbTemaPref()==='suave'` → `data-tema=claro` + `data-suave=1`, fundo #E9E7E2). Ajustes com 4 botões.
+- Recolher a barra lateral: botão « no pé do `.rail` (`#enx-rail-x`), aba » à esquerda (`#enx-rail-ab`), atalho
+  `ATALHO_PADRAO.barra='Ctrl+A'` (configurável). Dentro de campo o Ctrl+A seleciona tudo. `localStorage['healthSearch.railFechada']`.
+- Janela "Seus dados na nuvem": emojis trocados por ícones de traço `NUV2_IC` (s/v/b/p) em quadradinho `--sup2`.
+- Só entra com tudo carregado (`ENX_CARGA`, `#enx-carga`): modo nuvem, depois do login, segura a tela até `NUV.primeiraOk`
+  (primeira sincronização terminou sem erro) e os bipes de hoje (`opAbrirDia` embrulhada marca `ENX_CARGA.bip`). Com erro:
+  "Tentar de novo"; com erro ou mais de 25 s: "Entrar com o que tem neste aparelho". `navigator.onLine===false` libera na hora
+  com aviso. Nunca segura em modo local nem por cima da tela de login/abertura.
+- Blindagem: fila de bipes (`enxFilaPend`) sobe ao minimizar (`visibilitychange`) e no `pagehide`; `beforeunload` pergunta
+  antes de fechar se ainda há bipe na fila e tem internet (cadastros já faziam isso desde a v10.1.5).
+- Fotos do Manual: `ENX_CARGA.liberado=true` no script das fotos (ele finge modo nuvem para Cadastros/Acessos).
+- Manual: Início (Mural), Ajustes (Tema), Atalhos (Ctrl+A), Dados (Abrir o app, Fechar o app, ☁). Teste "11.0.17";
+  teste 11.0.10 ajustado (sem Bipar agora; 4 temas).
+
 ### v11.0.16 (07/12/2026) — Barra lateral escolhida em Ajustes + "Ignorar" no aviso de divergências paradas
 - Tiago: "a barra lateral ficou enxuta demais, deixar eu escolher" e "deixar uma opção para ignorar esse aviso".
 - `enxFica()` lê `localStorage['healthSearch.menuFica']` (por aparelho); sem escolha vale `ENX_FICA`. Se marcar mais do
