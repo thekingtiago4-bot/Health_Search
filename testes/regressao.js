@@ -767,10 +767,8 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       r.ldVe=cargoPodeVer('romaneios','lider'); r.admEva=cargoPodeVer('eva','admin'); r.supEva=cargoPodeVer('eva','supervisor');
       r.cargos=Object.keys(CARGOS).join(',');
       return r; });
-    ok(cg.cfVe&&!cg.cfNao&&!cg.cfRe,'cargo: o Conferente vê Conferência total e não vê Usuários nem Reentregas');
-    ok(cg.supVe&&!cg.supNao,'cargo: o Supervisor vê tudo menos o que é só do Admin');
-    ok(cg.ldVe,'cargo: o Líder vê os romaneios');
-    ok(cg.cargos==='administrativo,nexconf,lider,admin,roteirizador','cargo: Administrativo, NexConf, Líder, Admin e Roteirizador (v11.0.02) ('+cg.cargos+')'); }
+    const pd=await p.evaluate(()=>[AC_PADRAO.administrativo.t.slice().sort().join('+'),AC_PADRAO.lider.t.includes('romaneios'),AC_PADRAO.lider.t.includes('usuarios'),AC_PADRAO.nexconf.t.includes('operacao'),AC_PADRAO.lider.a.includes('gestao'),AC_PADRAO.nexconf.a.includes('simples')].join('|'));
+    ok(pd==='ajustes+checklist+divergencias+geo+reentregas|true|false|true|true|true','11.0.09: acesso inicial de cada pessoa = o que o cargo antigo dava ('+pd+')'); }
   { const mu=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms));
       muralAbrir(); await w(350); murArrumar();
       const g=document.querySelector('#mural .mural-g');
@@ -1670,12 +1668,12 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         S.cargos['u-cf']='lider'; cargoAplicar(); irPara('ajustes'); R.push(getComputedStyle(document.querySelector('#aj-som')).display!=='none'); }
       finally{ Store.modo=mo; NV.user=us; NV.perfil=pf; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} try{ muralFechar(); }catch(e){} irPara('operacao'); }
       return R.join('|'); });
-    ok(cf==='administrativo|reentregas|reentregas|reentregas|reentregas|divergencias|geo|checklist|ajustes+checklist+divergencias+geo+reentregas|Trocar+Ordem+Teclas|false/false/true/true|F||true','11.0.02: Administrativo (ex-Conferente) só vê Mural enxuto, Reentregas, Divergências, Mapa, Checklist e Ajustes de senha/ordem/atalhos ('+cf+')'); }
+    ok(cf==='acesso|reentregas|reentregas|reentregas|reentregas|divergencias|geo|checklist|ajustes+checklist+divergencias+geo+reentregas|Trocar+Ordem+Teclas|false/false/true/true|F||true','11.0.02: Administrativo (ex-Conferente) só vê Mural enxuto, Reentregas, Divergências, Mapa, Checklist e Ajustes de senha/ordem/atalhos ('+cf+')'); }
   { const sel=await p.evaluate(()=>{ const f0=LS.getItem(OP_FILA); try{ LS.setItem(OP_FILA,JSON.stringify([{local_id:'z1'},{local_id:'z2'}])); opFilaSelo(); const a=(document.getElementById('op-fila-selo')||{}).textContent||'';
         LS.setItem(OP_FILA,'[]'); opFilaSelo(); return /2/.test(a)+'|'+!document.getElementById('op-fila-selo'); } finally{ LS.setItem(OP_FILA,f0||'[]'); } });
     ok(sel==='true|true','sem internet: selo mostra bipes guardados e some quando sobem ('+sel+')'); }
-  { const cg=await p.evaluate(()=>{ const c0=JSON.stringify(S.cargos||{}); try{ S.cargos=Object.assign({},S.cargos,{x1:'usuario'}); return [Object.keys(CARGOS).join(','),cargoDe('x1','usuario'),cargoDe('x2','usuario'),cargoDe('x3','admin')].join('|'); } finally{ S.cargos=JSON.parse(c0); } });
-    ok(cg==='administrativo,nexconf,lider,admin,roteirizador|administrativo|administrativo|admin','cargos: sem "Usuário"; quem não tem cargo é Administrativo ('+cg+')'); }
+  { const cg=await p.evaluate(()=>{ const c0=JSON.stringify(S.cargos||{}); try{ S.cargos=Object.assign({},S.cargos,{x1:'usuario'}); return [acCargoAntigo('x1','usuario'),acCargoAntigo('x2','usuario'),acCargoAntigo('x3','admin')].join('|'); } finally{ S.cargos=JSON.parse(c0); } });
+    ok(cg==='administrativo|administrativo|admin','11.0.09: quem não tinha cargo começa com o acesso do Administrativo ('+cg+')'); }
   { const mp=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, dia=OP.dia;
       try{ OP.dia=h; S.romaneios=[{id:'mp1',numero:'CAJ 0237686',base:'CAJ',arquivo:'x '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'448493',ped:'745830',vol:'1',dest:'A'},{nf:'448497',ped:'745830',vol:'1',dest:'B'},{nf:'500',ped:'900',vol:'1',dest:'C'}]}];
         OP.bipes=[{local_id:'b1',dia:h,nf:'448493',ped:'745830',vol:1,tot:1,status:'ok'},{local_id:'b2',dia:h,nf:'',ped:'900',vol:1,tot:1,status:'ok'}]; renderTudo(); await new Promise(r=>setTimeout(r,0));
@@ -1824,7 +1822,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
   { const ro=await p.evaluate(()=>{ const mo=Store.modo, pf=NV.perfil, us=NV.user, cg=JSON.stringify(S.cargos||{}); try{ Store.modo='nuvem'; NV.perfil={id:'urot',nome:'Rafa',papel:'usuario',ativo:true}; NV.user={id:'urot'}; S.cargos=Object.assign({},S.cargos,{urot:'roteirizador'}); cargoAplicar();
         const vis=()=>{ const s=[...document.querySelectorAll('.tela')].find(x=>!x.hidden); return s&&s.id; };
         irPara('conftotal'); const a=vis(); irPara('reentregas'); const b=vis(); irPara('geo'); const c=vis(); irPara('buscar'); const d=vis();
-        return [rotAtivo(),cargoPodeVer('operacao'),cargoPodeVer('geo'),a!=='t-conftotal',b!=='t-reentregas',c==='t-geo',d==='t-buscar',CARGOS.roteirizador].join(','); }
+        return [acCargoAntigo('urot','usuario')==='roteirizador',cargoPodeVer('operacao'),cargoPodeVer('geo'),a!=='t-conftotal',b!=='t-reentregas',c==='t-geo',d==='t-buscar',CARGOS.roteirizador].join(','); }
       finally{ Store.modo=mo; NV.perfil=pf; NV.user=us; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} irPara('operacao'); } });
     ok(ro==='true,false,true,true,true,true,true,Roteirizador','10.6.88: Roteirizador só vê Buscar e Geolocalização ('+ro+')'); }
   { const av=await p.evaluate(()=>{ const mo=Store.modo, pf=NV.perfil, us=NV.user, cg=JSON.stringify(S.cargos||{}); const R=[];
@@ -1865,7 +1863,21 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       const n=L.find(x=>x.u==='Noli'), t=L.find(x=>x.u==='Tom');
       return [L[0].u, n.notasN, n.n, n.prob, t.notasN, t.n, t.prob, Math.round(t.ph*10)/10].join('|'); });
     ok(rn==='Tom|2|3|2|3|3|2|3','11.0.07: ranking por notas conferidas; bipe repetido da mesma caixa não soma e vira problema ('+rn+')'); }
-  { const ne=await p.evaluate(async()=>{ const R=[]; const r0=JSON.stringify(S.romaneios||[]), mo=Store.modo, cm=cargoMeu;
+  { const ac=await p.evaluate(async()=>{ const R=[]; const mo=Store.modo, us=NV.user, pf=NV.perfil, a0=JSON.stringify(S.acessos||{}), c0=JSON.stringify(S.cargos||{}), l0=NV.lista;
+      try{ NV.lista=[{id:'u-ac',nome:'Ana',usuario:'ana',papel:'usuario'}]; NV.todos=NV.lista; acAbrir('u-ac'); const f=document.getElementById('ac-fundo'); R.push(!!f);
+        f.querySelector('[data-ac-nenhuma]').click(); f.querySelector('[data-ac="ok"]').click(); R.push(!!document.getElementById('ac-fundo')&&!(S.acessos||{})['u-ac']);
+        f.querySelector('[data-ac-t="buscar"]').checked=true; f.querySelector('[data-ac-t="gestor"]').checked=true; f.querySelectorAll('[data-ac-a]').forEach(c=>c.checked=c.dataset.acA==='avisos'); f.querySelector('[data-ac="ok"]').click();
+        R.push(JSON.stringify([S.acessos['u-ac'].t,S.acessos['u-ac'].a])); R.push(NUV_SO_ADMIN.has('s:acessos')&&NUV_CAMPOS.includes('acessos'));
+        Store.modo='nuvem'; NV.user={id:'u-ac'}; NV.perfil={id:'u-ac',nome:'Ana',papel:'usuario',ativo:true}; cargoAplicar();
+        irPara('conftotal'); R.push(telaAtual()); irPara('gestor'); R.push(telaAtual());
+        R.push([...document.querySelectorAll('.nav button[data-tela]')].filter(b=>!b.hidden).map(b=>b.dataset.tela).sort().join('+'));
+        R.push([cfTravado(),nePode(),hsAvisoSemCargo(),cargoCompleto(cargoMeu()),cfAtivo()].join('/'));
+        S.acessos['u-ac']={t:['operacao','conftotal'],a:['baixa','gestao','editarnf']}; cargoAplicar(); R.push([cfTravado(),nePode(),hsAvisoSemCargo(),cargoCompleto(cargoMeu())].join('/'));
+        delete S.acessos['u-ac']; S.cargos=Object.assign({},S.cargos,{'u-ac':'nexconf'}); R.push(acMeu().t.slice().sort().join('+')+'/'+cfAtivo());
+        return R.join('|'); }
+      finally{ Store.modo=mo; NV.user=us; NV.perfil=pf; NV.lista=l0; S.acessos=JSON.parse(a0); S.cargos=JSON.parse(c0); document.querySelectorAll('.fundo').forEach(f=>f.remove()); try{ cargoAplicar(); }catch(e){} irPara('operacao'); } });
+    ok(ac==='true|true|[["buscar","gestor"],["avisos"]]|true|buscar|gestor|buscar+gestor|true/false/false/false/false|false/true/true/true|buscar+conftotal+geo+operacao/true','11.0.09: acessos liberados por pessoa valem no menu, nas telas e nas ações ('+ac+')'); }
+  { const ne=await p.evaluate(async()=>{ const R=[]; const r0=JSON.stringify(S.romaneios||[]), mo=Store.modo, cm=acPode;
       try{ Store.modo='local'; const h=hojeISO(); S.romaneios=[{id:'ne1',numero:'77',base:'DF',arquivo:'x '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'8801',ped:'9901',vol:'2',dest:'CLI',cid:'CAJAMAR',uf:'SP'},{nf:'8802',ped:'9902',vol:'1',dest:'CLI2',cid:'CAJAMAR',uf:'SP'}]}];
         irPara('conftotal'); document.querySelectorAll('.fundo').forEach(f=>f.remove()); opRomLista('ne1');
         const b=[...document.querySelectorAll('.fundo[data-rom-id] b')].find(x=>/NF 8801/.test(x.textContent));
@@ -1874,9 +1886,9 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         document.getElementById('ne-vol').value='5'; document.getElementById('ne-cid').value='jundiai'; document.querySelector('[data-ne="ok"]').click();
         const x=S.romaneios[0].rows[0]; R.push([x.vol,x.cid,x.uf,x._ed&&x._ed[0].de.vol,x._ed&&x._ed[0].de.cid,S.romaneios[0].rows[1].vol].join('/'));
         R.push(!document.getElementById('ne-fundo')&&document.querySelectorAll('.fundo[data-rom-id]').length===1);
-        cargoMeu=()=>'nexconf'; const b2=[...document.querySelectorAll('.fundo[data-rom-id] b')].find(y=>/NF 8802/.test(y.textContent)); const ev2=new MouseEvent('contextmenu',{bubbles:true,cancelable:true}); b2.dispatchEvent(ev2); R.push(!ev2.defaultPrevented&&!document.getElementById('ne-fundo'));
+        acPode=()=>false; const b2=[...document.querySelectorAll('.fundo[data-rom-id] b')].find(y=>/NF 8802/.test(y.textContent)); const ev2=new MouseEvent('contextmenu',{bubbles:true,cancelable:true}); b2.dispatchEvent(ev2); R.push(!ev2.defaultPrevented&&!document.getElementById('ne-fundo'));
         return R.join('|'); }
-      finally{ cargoMeu=cm; document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.romaneios=JSON.parse(r0); Store.modo=mo; irPara('operacao'); } });
+      finally{ acPode=cm; document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.romaneios=JSON.parse(r0); Store.modo=mo; irPara('operacao'); } });
     ok(ne==='true|true|5/JUNDIAI/SP/2/CAJAMAR/1|true|true','11.0.08: botão direito na NF da Conferência edita volumes e cidade, guarda o antigo, só Líder pra cima ('+ne+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];

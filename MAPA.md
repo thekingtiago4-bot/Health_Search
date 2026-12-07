@@ -971,6 +971,25 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.09 (07/12/2026) — Só "Usuário" e "Administrador"; acessos liberados por pessoa; Manual com fotos das 3 máquinas
+- Tiago: "teremos apenas Usuário e Admin, cada cadastro eu libero as funcionalidades individualmente".
+- Bloco no fim do script. `S.acessos[userId]={t:[telas],a:[ações],em,por,antes}` em `s:acessos` (NUV_CAMPOS; `NUV_SO_ADMIN`;
+  migração `2026-12-07-001` põe `s:acessos` no `hs_chave_admin`). Sem acesso gravado: `AC_PADRAO[acCargoAntigo()]` = foto do
+  que o cargo antigo dava (tirada com as regras antigas no carregamento) → ninguém perde nem ganha. `s:cargos` não foi mexido.
+- `AC_TELAS` (17 telas), `AC_ACOES` (baixa, editarnf, gestao, avisos, mural, ajustes_todos, simples), `AC_SO_ADM` (usuarios,
+  cadastros, correcao, backups). `acDe`, `acMeu`, `acPode`, `acTela`. Admin (`nvAdmin`) e sem login: tudo.
+- As regras antigas viraram perguntas ao acesso: `cargoPodeVer`→`acTela`; `cargoMeu` = admin | 'lider' (tem gestao, para o
+  `cargoCompleto` continuar valendo) | 'acesso'; `cfAtivo`=simples; `cfTravado`=!baixa; `hsAvisoSemCargo`=!avisos; `nePode`=editarnf;
+  `rotAtivo`/`admAtivo`=false; `CARGO_TELAS.conferente` virou getter (telas liberadas). `irPara` manda tela não liberada para a
+  inicial; `permVerificar` só com NexBip; Ajustes/Mural pela metade via `html[data-ac-aj|data-ac-mu]` (+ `admAjustes`/`admMural`).
+  Tela simples (`cfInicioDesenhar`): um cartão por tela liberada.
+- Cadastros → Usuários: coluna "Perfil e acessos" com botão **Acessos (N telas + M)** → `acAbrir` (só admin, não no próprio).
+  Criar usuário: Perfil Usuário/Administrador; ao criar Usuário grava `AC_PADRAO.novo` e abre a janela de Acessos.
+- Manual: seção "Usuários e acessos" (era Cargos) e Cadastros reescritos; textos sem cargo. Fotos novas das 14 telas nas 3
+  máquinas (`v11-*`, `v11-*-tab`, `v11-*-cel`; `manImgK` escolhe pelo aparelho) em `a/manual.js` (`VERS['manual.js']='5'`).
+  Roteiro das fotos: dados inventados (nada real — repositório público).
+- Testes: os antigos de cargo agora conferem o `AC_PADRAO`; teste novo 11.0.09 (janela, menu, telas, ações, padrão do NexConf).
+
 ### v11.0.08 (04/12/2026) — Editar a NF na Conferência total (botão direito)
 - Tiago: "na aba Conferência, clicar com o botão direito e abrir um modo edição da NF, onde posso alterar volumetria e cidade".
 - `neAchar` acha NF/pedido da linha clicada (tabela com colunas NF/Pedido, ou texto "NF 123" da linha): vale na janela do

@@ -1,13 +1,13 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 04/12/2026 05:18 · versão 11.0.08
+Gerado em 07/12/2026 02:24 · versão 11.0.09
 
 
 ## a1
-- `a1Barra` — linha 13187
-- `a1Base` — linha 13186
-- `a1Montar` — linha 13189
+- `a1Barra` — linha 13189
+- `a1Base` — linha 13188
+- `a1Montar` — linha 13191
 
 ## ab
 - `abrir` — linha 1227
@@ -16,15 +16,22 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `abrirSug` — linha 2608
 
 ## ac
+- `acAbrir` — linha 14663
+- `acCargoAntigo` — linha 14617
+- `acDe` — linha 14620
+- `acMeu` — linha 14622
+- `acParciais` — linha 14640
+- `acPode` — linha 14623
+- `acTela` — linha 14624
 - `acharCidade` — linha 1601
 - `acharFolha` — linha 1677
-- `acoesDoCartao` — linha 11145
+- `acoesDoCartao` — linha 11147
 
 ## ad
 - `addTemplate` — linha 1412
-- `admAjustes` — linha 14420
-- `admAtivo` — linha 14417
-- `admMural` — linha 14423
+- `admAjustes` — linha 14424
+- `admAtivo` — linha 14421
+- `admMural` — linha 14427
 
 ## ag
 - `agDaLinha` — linha 2413
@@ -35,18 +42,18 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `agfRender` — linha 5955
 
 ## aj
-- `ajTela` — linha 10631
-- `ajudaAbrir` — linha 9420
-- `ajudaBotoes` — linha 9423
+- `ajTela` — linha 10633
+- `ajudaAbrir` — linha 9422
+- `ajudaBotoes` — linha 9425
 - `ajustarCantos` — linha 2198
 
 ## an
 - `anosJanela` — linha 3152
 
 ## ap
-- `apConferir` — linha 9076
-- `apId` — linha 9074
-- `apRegistrar` — linha 9075
+- `apConferir` — linha 9078
+- `apId` — linha 9076
+- `apRegistrar` — linha 9077
 - `aplicarPacote` — linha 2767
 - `aplicarRegraBase` — linha 3694
 - `aplicarRegraTodos` — linha 3703
@@ -59,112 +66,112 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `assemble` — linha 1490
 
 ## at
-- `atalhoDoEvento` — linha 11713
-- `atalhosCard` — linha 11721
-- `atalhosGravar` — linha 11712
-- `atalhosLer` — linha 11711
-- `atuDevolver` — linha 9301
-- `atuFoto` — linha 9297
+- `atalhoDoEvento` — linha 11715
+- `atalhosCard` — linha 11723
+- `atalhosGravar` — linha 11714
+- `atalhosLer` — linha 11713
+- `atuDevolver` — linha 9303
+- `atuFoto` — linha 9299
 - `atualizarAgora` — linha 4496
 - `atualizarBotoesAdmin` — linha 4158
 - `atualizarFeriados` — linha 3199
 - `atualizarResumo` — linha 2152
 
 ## au
-- `audAbrir` — linha 7431
-- `audDesc` — linha 7436
-- `audDif` — linha 7443
-- `audFiltrada` — linha 7447
-- `audPodeRestaurar` — linha 7442
-- `audRender` — linha 7448
+- `audAbrir` — linha 7433
+- `audDesc` — linha 7438
+- `audDif` — linha 7445
+- `audFiltrada` — linha 7449
+- `audPodeRestaurar` — linha 7444
+- `audRender` — linha 7450
 
 ## av
-- `avS` — linha 10179
+- `avS` — linha 10181
 - `avisoDiario` — linha 3297
-- `avisoGravar` — linha 11651
-- `avisoLer` — linha 11650
+- `avisoGravar` — linha 11653
+- `avisoLer` — linha 11652
 
 ## b2
-- `b2Montar` — linha 13214
-- `b2Topo` — linha 13280
+- `b2Montar` — linha 13216
+- `b2Topo` — linha 13282
 
 ## ba
 - `baixar` — linha 2743
 
 ## bi
-- `bipFlash` — linha 14098
+- `bipFlash` — linha 14100
 
 ## bk
 - `bkBaixar` — linha 4634
 - `bkMontar` — linha 4631
 - `bkRestaurarCompleto` — linha 4638
 - `bkResumo` — linha 4633
-- `bkSoAdmin` — linha 10305
-- `bkTela` — linha 10491
+- `bkSoAdmin` — linha 10307
+- `bkTela` — linha 10493
 - `bkUltimo` — linha 4651
-- `bkfBackupFisico` — linha 8247
+- `bkfBackupFisico` — linha 8249
 - `bknBaixar` — linha 7140
 - `bknRestaurar` — linha 7157
 - `bknTabela` — linha 7139
 
 ## bl
-- `blqApagarAparelho` — linha 8270
-- `blqChecar` — linha 8278
-- `blqChecarSessao` — linha 8285
+- `blqApagarAparelho` — linha 8272
+- `blqChecar` — linha 8280
+- `blqChecarSessao` — linha 8287
 
 ## bo
 - `borrar` — linha 1671
 
 ## bu
 - `buscaCampo` — linha 2510
-- `buscaHist` — linha 10715
+- `buscaHist` — linha 10717
 - `buscaNum` — linha 2417
-- `buscaResumo` — linha 10703
+- `buscaResumo` — linha 10705
 - `buscaTxt` — linha 2418
 - `buscarJSON` — linha 3192
 
 ## bx
-- `bxBipes` — linha 9387
-- `bxCidade` — linha 9399
-- `bxExtras` — linha 9388
-- `bxHist` — linha 9409
-- `bxHistRender` — linha 9410
-- `bxOutroDia` — linha 9397
+- `bxBipes` — linha 9389
+- `bxCidade` — linha 9401
+- `bxExtras` — linha 9390
+- `bxHist` — linha 9411
+- `bxHistRender` — linha 9412
+- `bxOutroDia` — linha 9399
 
 ## ca
-- `cad2Adm` — linha 13779
-- `cad2Menu` — linha 13793
-- `cad2Montar` — linha 13782
-- `cad2Mostrar` — linha 13795
-- `cad2So` — linha 13925
-- `cadApelidos` — linha 7769
-- `cadBaseSet` — linha 7781
-- `cadBases` — linha 7778
-- `cadBasesNome` — linha 7780
-- `cadCarimbar` — linha 12472
-- `cadDatalists` — linha 7786
-- `cadFaltam` — linha 7512
-- `cadFoto` — linha 12471
-- `cadInit` — linha 7762
-- `cadMotivosHtml` — linha 7843
-- `cadMudou` — linha 7850
-- `cadNotasLevadas` — linha 7801
-- `cadRastDe` — linha 7783
-- `cadRastNome` — linha 7785
-- `cadRender` — linha 7820
-- `cadSemDuplicado` — linha 12473
-- `cadTipo` — linha 7782
-- `cadUsados` — linha 7761
+- `cad2Adm` — linha 13781
+- `cad2Menu` — linha 13795
+- `cad2Montar` — linha 13784
+- `cad2Mostrar` — linha 13797
+- `cad2So` — linha 13927
+- `cadApelidos` — linha 7771
+- `cadBaseSet` — linha 7783
+- `cadBases` — linha 7780
+- `cadBasesNome` — linha 7782
+- `cadCarimbar` — linha 12474
+- `cadDatalists` — linha 7788
+- `cadFaltam` — linha 7514
+- `cadFoto` — linha 12473
+- `cadInit` — linha 7764
+- `cadMotivosHtml` — linha 7845
+- `cadMudou` — linha 7852
+- `cadNotasLevadas` — linha 7803
+- `cadRastDe` — linha 7785
+- `cadRastNome` — linha 7787
+- `cadRender` — linha 7822
+- `cadSemDuplicado` — linha 12475
+- `cadTipo` — linha 7784
+- `cadUsados` — linha 7763
 - `camLiberar` — linha 6666
 - `cardDoRomaneio` — linha 2230
 - `cardHTML` — linha 2132
-- `cargoAplicar` — linha 9503
-- `cargoDe` — linha 9485
-- `cargoLogado` — linha 9502
-- `cargoMapa` — linha 9484
-- `cargoMeu` — linha 9492
-- `cargoPodeVer` — linha 9494
-- `cargoTelaInicial` — linha 9501
+- `cargoAplicar` — linha 9505
+- `cargoDe` — linha 9487
+- `cargoLogado` — linha 9504
+- `cargoMapa` — linha 9486
+- `cargoMeu` — linha 9494
+- `cargoPodeVer` — linha 9496
+- `cargoTelaInicial` — linha 9503
 - `cartao` — linha 2463
 
 ## ce
@@ -173,18 +180,18 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `celulasParaLinha` — linha 1845
 
 ## cf
-- `cfAplicar` — linha 12864
-- `cfAtivo` — linha 12782
-- `cfBaixarTudo` — linha 12984
+- `cfAplicar` — linha 12866
+- `cfAtivo` — linha 12784
+- `cfBaixarTudo` — linha 12986
 - `cfBuscarDest` — linha 5808
-- `cfCel` — linha 12863
+- `cfCel` — linha 12865
 - `cfDestXml` — linha 5806
-- `cfIco` — linha 12826
-- `cfInicioDesenhar` — linha 12836
-- `cfSelo` — linha 12827
-- `cfTopo` — linha 12829
-- `cfTravado` — linha 12783
-- `cfTravas` — linha 12859
+- `cfIco` — linha 12828
+- `cfInicioDesenhar` — linha 12838
+- `cfSelo` — linha 12829
+- `cfTopo` — linha 12831
+- `cfTravado` — linha 12785
+- `cfTravas` — linha 12861
 
 ## ch
 - `checar` — linha 4492
@@ -206,29 +213,29 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `cinzaDe` — linha 1663
 
 ## ck
-- `ckApagadaId` — linha 8428
-- `ckApagado` — linha 8425
-- `ckApagados` — linha 8424
-- `ckBaixar` — linha 8554
-- `ckChaveMot` — linha 8434
-- `ckDedup` — linha 8435
-- `ckDesativado` — linha 8470
-- `ckEnviar` — linha 8558
-- `ckEscolher` — linha 8542
-- `ckExcluir` — linha 8456
-- `ckImagem` — linha 8496
-- `ckLista` — linha 8471
-- `ckRRect` — linha 8494
-- `ckRast` — linha 8469
-- `ckRender` — linha 8564
-- `ckS` — linha 8430
-- `ckSalvar` — linha 8452
-- `ckSeedRow` — linha 8423
-- `ckSincronizar` — linha 8476
-- `ckStatus` — linha 8482
-- `ckTexto` — linha 8485
-- `ckTudo` — linha 8431
-- `ckVenc` — linha 8466
+- `ckApagadaId` — linha 8430
+- `ckApagado` — linha 8427
+- `ckApagados` — linha 8426
+- `ckBaixar` — linha 8556
+- `ckChaveMot` — linha 8436
+- `ckDedup` — linha 8437
+- `ckDesativado` — linha 8472
+- `ckEnviar` — linha 8560
+- `ckEscolher` — linha 8544
+- `ckExcluir` — linha 8458
+- `ckImagem` — linha 8498
+- `ckLista` — linha 8473
+- `ckRRect` — linha 8496
+- `ckRast` — linha 8471
+- `ckRender` — linha 8566
+- `ckS` — linha 8432
+- `ckSalvar` — linha 8454
+- `ckSeedRow` — linha 8425
+- `ckSincronizar` — linha 8478
+- `ckStatus` — linha 8484
+- `ckTexto` — linha 8487
+- `ckTudo` — linha 8433
+- `ckVenc` — linha 8468
 
 ## cl
 - `clarear` — linha 1710
@@ -239,16 +246,16 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `cliS` — linha 5804
 
 ## cm
-- `cmCarimbar` — linha 12588
-- `cmFoto` — linha 12587
-- `cmJuntarAlias` — linha 12595
-- `cmJuntarAtend` — linha 12599
+- `cmCarimbar` — linha 12590
+- `cmFoto` — linha 12589
+- `cmJuntarAlias` — linha 12597
+- `cmJuntarAtend` — linha 12601
 
 ## co
 - `components` — linha 1374
 - `computar` — linha 2513
-- `confDiasReg` — linha 8301
-- `confRelTela` — linha 10512
+- `confDiasReg` — linha 8303
+- `confRelTela` — linha 10514
 - `conferir` — linha 1996
 - `confirmar` — linha 2737
 - `contar` — linha 2346
@@ -263,24 +270,24 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `corpoHTML` — linha 2124
 
 ## cp
-- `cpfFmt` — linha 7758
+- `cpfFmt` — linha 7760
 
 ## cr
 - `cremerAchar` — linha 6843
 - `cropBits` — linha 1400
 
 ## ct
-- `ctBuscaLista` — linha 8823
-- `ctBuscaRender` — linha 8813
+- `ctBuscaLista` — linha 8825
+- `ctBuscaRender` — linha 8815
 - `ctDentro` — linha 4480
-- `ctLista` — linha 8859
-- `ctMontar` — linha 8783
+- `ctLista` — linha 8861
+- `ctMontar` — linha 8785
 - `ctPoligonos` — linha 4477
-- `ctVerDvAplicar` — linha 13051
+- `ctVerDvAplicar` — linha 13053
 
 ## cv
-- `cvNum` — linha 13900
-- `cvTabela` — linha 13893
+- `cvNum` — linha 13902
+- `cvTabela` — linha 13895
 
 ## de
 - `decode` — linha 1442
@@ -289,7 +296,7 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `descarregar` — linha 1215
 - `desenharGeo` — linha 3596
 - `desenharGeoAgora` — linha 3597
-- `desfazerOferecer` — linha 10245
+- `desfazerOferecer` — linha 10247
 - `detalhesLinha` — linha 2433
 - `deuCerto` — linha 1209
 - `deuErrado` — linha 1212
@@ -300,95 +307,95 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `digitos` — linha 1584
 
 ## ds
-- `dsBarras` — linha 13536
-- `dsCSV` — linha 13598
-- `dsDias` — linha 13506
-- `dsHTML` — linha 13547
-- `dsJanela` — linha 13602
-- `dsLinha` — linha 13525
-- `dsResumo` — linha 13515
-- `dsSeta` — linha 13545
-- `dsTend` — linha 13520
+- `dsBarras` — linha 13538
+- `dsCSV` — linha 13600
+- `dsDias` — linha 13508
+- `dsHTML` — linha 13549
+- `dsJanela` — linha 13604
+- `dsLinha` — linha 13527
+- `dsResumo` — linha 13517
+- `dsSeta` — linha 13547
+- `dsTend` — linha 13522
 
 ## du
-- `duBaixa` — linha 10096
-- `duBancoDia` — linha 10147
-- `duCard` — linha 10101
-- `duCfg` — linha 10092
-- `duColunas` — linha 10131
-- `duDiaHora` — linha 10095
-- `duHora` — linha 10094
-- `duLinha` — linha 10100
-- `duMudarDia` — linha 10160
-- `duOrdenar` — linha 10098
-- `duPend` — linha 10097
-- `duQuando` — linha 10093
+- `duBaixa` — linha 10098
+- `duBancoDia` — linha 10149
+- `duCard` — linha 10103
+- `duCfg` — linha 10094
+- `duColunas` — linha 10133
+- `duDiaHora` — linha 10097
+- `duHora` — linha 10096
+- `duLinha` — linha 10102
+- `duMudarDia` — linha 10162
+- `duOrdenar` — linha 10100
+- `duPend` — linha 10099
+- `duQuando` — linha 10095
 - `dupPorRomaneio` — linha 2377
 
 ## dv
 - `dvAcha` — linha 6077
-- `dvAvisarDono` — linha 9792
-- `dvAvisoVisto` — linha 9799
-- `dvAvisosVistos` — linha 9798
+- `dvAvisarDono` — linha 9794
+- `dvAvisoVisto` — linha 9801
+- `dvAvisosVistos` — linha 9800
 - `dvBadge` — linha 6085
-- `dvBaixaPeloBipe` — linha 9802
+- `dvBaixaPeloBipe` — linha 9804
 - `dvBipar` — linha 6217
-- `dvBotaoBaixa` — linha 9809
+- `dvBotaoBaixa` — linha 9811
 - `dvCaixas` — linha 5446
-- `dvCancelar` — linha 11759
-- `dvChegou` — linha 12316
+- `dvCancelar` — linha 11761
+- `dvChegou` — linha 12318
 - `dvCidade` — linha 6072
-- `dvCobrancaTxt` — linha 14169
-- `dvDaNota` — linha 12265
-- `dvDesbipada` — linha 12267
-- `dvDesfazChegadas` — linha 12278
-- `dvDiaLocal` — linha 12277
-- `dvEscolha` — linha 13287
+- `dvCobrancaTxt` — linha 14171
+- `dvDaNota` — linha 12267
+- `dvDesbipada` — linha 12269
+- `dvDesfazChegadas` — linha 12280
+- `dvDiaLocal` — linha 12279
+- `dvEscolha` — linha 13289
 - `dvJanelaFalta` — linha 6186
 - `dvLeitura` — linha 6174
-- `dvMeusAvisos` — linha 9800
+- `dvMeusAvisos` — linha 9802
 - `dvNoBanco` — linha 6182
-- `dvParadaDias` — linha 14168
-- `dvParadas` — linha 14166
-- `dvPerguntarChegou` — linha 12323
-- `dvPodeCancelar` — linha 11756
-- `dvRegistrar` — linha 10189
+- `dvParadaDias` — linha 14170
+- `dvParadas` — linha 14168
+- `dvPerguntarChegou` — linha 12325
+- `dvPodeCancelar` — linha 11758
+- `dvRegistrar` — linha 10191
 - `dvRender` — linha 6162
 - `dvRenderLista` — linha 6166
 - `dvS` — linha 6068
-- `dvSo` — linha 10087
-- `dvTiposAplicar` — linha 13766
+- `dvSo` — linha 10089
+- `dvTiposAplicar` — linha 13768
 - `dvVarrer` — linha 6080
-- `dvavBarra` — linha 10199
-- `dvavDaNota` — linha 10214
-- `dvavFoto` — linha 10248
-- `dvavVoltar` — linha 10249
-- `dvnAcao` — linha 13399
-- `dvnBaixa` — linha 13400
-- `dvnDia` — linha 13341
-- `dvnEditar` — linha 13411
-- `dvnGuardar` — linha 13333
-- `dvnHist` — linha 13401
-- `dvnLista` — linha 13352
-- `dvnMenu` — linha 13404
-- `dvnMesDe` — linha 13334
-- `dvnMontar` — linha 13357
-- `dvnNoPeriodo` — linha 13342
-- `dvnPeriodo` — linha 13335
-- `dvnQtdTxt` — linha 13349
-- `dvnTipo` — linha 13351
-- `dvnTot` — linha 13344
-- `dvnValor` — linha 13346
-- `dvrConta` — linha 12011
-- `dvrDias` — linha 11993
-- `dvrHTML` — linha 12096
-- `dvrJanela` — linha 12150
-- `dvrLinha` — linha 12006
-- `dvrLista` — linha 12002
-- `dvrPDF` — linha 12146
-- `dvrPeriodo` — linha 11995
-- `dvrXLSX` — linha 12024
-- `dvtHtml` — linha 13769
+- `dvavBarra` — linha 10201
+- `dvavDaNota` — linha 10216
+- `dvavFoto` — linha 10250
+- `dvavVoltar` — linha 10251
+- `dvnAcao` — linha 13401
+- `dvnBaixa` — linha 13402
+- `dvnDia` — linha 13343
+- `dvnEditar` — linha 13413
+- `dvnGuardar` — linha 13335
+- `dvnHist` — linha 13403
+- `dvnLista` — linha 13354
+- `dvnMenu` — linha 13406
+- `dvnMesDe` — linha 13336
+- `dvnMontar` — linha 13359
+- `dvnNoPeriodo` — linha 13344
+- `dvnPeriodo` — linha 13337
+- `dvnQtdTxt` — linha 13351
+- `dvnTipo` — linha 13353
+- `dvnTot` — linha 13346
+- `dvnValor` — linha 13348
+- `dvrConta` — linha 12013
+- `dvrDias` — linha 11995
+- `dvrHTML` — linha 12098
+- `dvrJanela` — linha 12152
+- `dvrLinha` — linha 12008
+- `dvrLista` — linha 12004
+- `dvrPDF` — linha 12148
+- `dvrPeriodo` — linha 11997
+- `dvrXLSX` — linha 12026
+- `dvtHtml` — linha 13771
 
 ## ed
 - `edAbrir` — linha 4303
@@ -407,36 +414,36 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `endireitar` — linha 1702
 - `ensinar` — linha 2682
 - `entregar` — linha 2088
-- `enviarNoZap` — linha 11228
+- `enviarNoZap` — linha 11230
 
 ## es
 - `escalar` — linha 1708
 - `escolherSug` — linha 2620
-- `espChip` — linha 10994
-- `espCor` — linha 10993
-- `espEquipe` — linha 11020
-- `espIDB` — linha 10986
-- `espLim` — linha 10985
-- `espMedir` — linha 10987
-- `espPainel` — linha 10998
-- `espReportar` — linha 11015
+- `espChip` — linha 10996
+- `espCor` — linha 10995
+- `espEquipe` — linha 11022
+- `espIDB` — linha 10988
+- `espLim` — linha 10987
+- `espMedir` — linha 10989
+- `espPainel` — linha 11000
+- `espReportar` — linha 11017
 
 ## et
-- `etqAchouAlgo` — linha 8901
-- `etqCandidatos` — linha 11928
-- `etqEscolher` — linha 11946
-- `etqHLSufixos` — linha 8897
+- `etqAchouAlgo` — linha 8903
+- `etqCandidatos` — linha 11930
+- `etqEscolher` — linha 11948
+- `etqHLSufixos` — linha 8899
 - `etqInterpretar` — linha 6779
-- `etqLancarFora` — linha 11942
+- `etqLancarFora` — linha 11944
 - `etqLinhas` — linha 6777
-- `etqNfTopoDir` — linha 8890
-- `etqPorCliente` — linha 8314
-- `etqQuadro` — linha 8875
-- `etqRecAmarelo` — linha 8872
-- `etqTokens` — linha 11927
+- `etqNfTopoDir` — linha 8892
+- `etqPorCliente` — linha 8316
+- `etqQuadro` — linha 8877
+- `etqRecAmarelo` — linha 8874
+- `etqTokens` — linha 11929
 
 ## ev
-- `evaEtqSug` — linha 9318
+- `evaEtqSug` — linha 9320
 
 ## ex
 - `executar` — linha 2531
@@ -453,34 +460,34 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `fecharIntro` — linha 3124
 - `fecharSug` — linha 2617
 - `ferCidadesTodas` — linha 3194
-- `ferLargura` — linha 13137
+- `ferLargura` — linha 13139
 - `ferMapaCidades` — linha 4594
-- `ferMuralDias` — linha 13819
-- `ferMuralHtml` — linha 13829
-- `ferMuralLista` — linha 13820
+- `ferMuralDias` — linha 13821
+- `ferMuralHtml` — linha 13831
+- `ferMuralLista` — linha 13822
 - `feriadosCidade` — linha 3231
 - `feriadosDoDia` — linha 3221
 
 ## fm
-- `fmMotivosHtml` — linha 7545
-- `fmMotivosRender` — linha 7551
-- `fmMotivosSalvar` — linha 7552
+- `fmMotivosHtml` — linha 7547
+- `fmMotivosRender` — linha 7553
+- `fmMotivosSalvar` — linha 7554
 
 ## fn
 - `fnv` — linha 1364
 
 ## fo
-- `foraAlertas` — linha 7646
-- `foraDialogo` — linha 7581
-- `foraFiltrada` — linha 7622
-- `foraLista` — linha 7611
-- `foraMesaHoje` — linha 7574
-- `foraMot` — linha 7544
-- `foraOrigemSug` — linha 7571
-- `foraRegistrar` — linha 7578
-- `foraRender` — linha 7612
-- `forcar` — linha 13012
-- `fotoSegura` — linha 10080
+- `foraAlertas` — linha 7648
+- `foraDialogo` — linha 7583
+- `foraFiltrada` — linha 7624
+- `foraLista` — linha 7613
+- `foraMesaHoje` — linha 7576
+- `foraMot` — linha 7546
+- `foraOrigemSug` — linha 7573
+- `foraRegistrar` — linha 7580
+- `foraRender` — linha 7614
+- `forcar` — linha 13014
+- `fotoSegura` — linha 10082
 
 ## fr
 - `fromB64` — linha 1363
@@ -492,14 +499,14 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `geoCasar` — linha 3413
 - `geoClass` — linha 3386
 - `geoCodLinha` — linha 3404
-- `geoConferir` — linha 10364
+- `geoConferir` — linha 10366
 - `geoCoords` — linha 3348
 - `geoDesenharRuas` — linha 3578
-- `geoDiagnostico` — linha 10390
-- `geoEnsAnotar` — linha 12559
-- `geoEnsAplicar` — linha 12568
-- `geoEnsCapturar` — linha 12562
-- `geoEnsFoto` — linha 12558
+- `geoDiagnostico` — linha 10392
+- `geoEnsAnotar` — linha 12561
+- `geoEnsAplicar` — linha 12570
+- `geoEnsCapturar` — linha 12564
+- `geoEnsFoto` — linha 12560
 - `geoEnsinar` — linha 3524
 - `geoEscolher` — linha 3549
 - `geoIdViaMinas` — linha 3403
@@ -513,85 +520,85 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `geoMudou` — linha 3376
 - `geoOriginais` — linha 3350
 - `geoParaConferir` — linha 3516
-- `geoPendente` — linha 10318
-- `geoPerdeu` — linha 10357
+- `geoPendente` — linha 10320
+- `geoPerdeu` — linha 10359
 - `geoPerto` — linha 3635
 - `geoPontosMapa` — linha 3567
-- `geoPorLista` — linha 10356
+- `geoPorLista` — linha 10358
 - `geoPrevia` — linha 3471
-- `geoProv` — linha 10379
-- `geoPubBarra` — linha 10339
-- `geoPubLer` — linha 10317
-- `geoPublicar` — linha 10325
-- `geoRecuperar` — linha 7746
+- `geoProv` — linha 10381
+- `geoPubBarra` — linha 10341
+- `geoPubLer` — linha 10319
+- `geoPublicar` — linha 10327
+- `geoRecuperar` — linha 7748
 - `geoSalvarPrev` — linha 3503
 - `geoSegmentos` — linha 3431
 - `geoSlug` — linha 3470
 - `geoSugerir` — linha 3554
 - `geoTile` — linha 3570
 - `geoTituloDeArquivo` — linha 3469
-- `geoVoltarPublicado` — linha 10382
+- `geoVoltarPublicado` — linha 10384
 - `geoXY` — linha 3565
 - `geoZoom` — linha 3636
 - `gerarPacote` — linha 2783
-- `gestorBarras` — linha 9595
-- `gestorDados2` — linha 11392
-- `gestorRender` — linha 9596
+- `gestorBarras` — linha 9597
+- `gestorDados2` — linha 11394
+- `gestorRender` — linha 9598
 
 ## gi
 - `girar` — linha 1748
 
 ## gr
-- `gravFaixa` — linha 9834
+- `gravFaixa` — linha 9836
 - `gravarLote` — linha 1238
 - `grayParaCanvas` — linha 1665
 - `gridDist` — linha 1414
 - `groupComps` — linha 1382
 
 ## gs
-- `gsAjK` — linha 9887
-- `gsAjLer` — linha 9886
-- `gsAjMarcar` — linha 9888
-- `gsBarras2` — linha 9767
-- `gsBipes` — linha 9591
-- `gsBipesAntigos` — linha 9777
-- `gsBipesDia` — linha 9939
-- `gsCartao` — linha 9629
-- `gsCompletarDeFotos` — linha 12619
-- `gsContaMapa` — linha 11388
-- `gsContar` — linha 9735
-- `gsDia` — linha 9587
-- `gsDiaNome` — linha 9590
-- `gsDias` — linha 9584
-- `gsDvDoDia` — linha 9732
-- `gsEnxugarBipes` — linha 9782
-- `gsFecharDia` — linha 9909
-- `gsFiltros` — linha 11411
-- `gsFotoAgendar` — linha 9626
-- `gsFotoDeDiaPassado` — linha 9947
-- `gsFotoGravar` — linha 9622
-- `gsFotoLer` — linha 9627
-- `gsFotoMontar` — linha 9608
-- `gsFotoNuvemDias` — linha 10000
-- `gsFotoNuvemGravar` — linha 9990
-- `gsFotoNuvemLer` — linha 9997
-- `gsGarantirFoto` — linha 9964
-- `gsMensal` — linha 11416
-- `gsNotasUnicas` — linha 11383
-- `gsOrigemBox` — linha 10023
-- `gsPdfEscolher` — linha 9657
-- `gsPdfProjetor` — linha 9680
-- `gsPerDias` — linha 11379
-- `gsPerNome` — linha 11377
-- `gsPorHora` — linha 9676
-- `gsPorPessoa` — linha 9674
-- `gsRemontarTudo` — linha 9970
-- `gsRomsDia` — linha 9928
-- `gsSnapFaxina` — linha 10034
-- `gsSnapUniao` — linha 12613
-- `gsSoma` — linha 11391
-- `gsTab` — linha 9679
-- `gsTabDv` — linha 9642
+- `gsAjK` — linha 9889
+- `gsAjLer` — linha 9888
+- `gsAjMarcar` — linha 9890
+- `gsBarras2` — linha 9769
+- `gsBipes` — linha 9593
+- `gsBipesAntigos` — linha 9779
+- `gsBipesDia` — linha 9941
+- `gsCartao` — linha 9631
+- `gsCompletarDeFotos` — linha 12621
+- `gsContaMapa` — linha 11390
+- `gsContar` — linha 9737
+- `gsDia` — linha 9589
+- `gsDiaNome` — linha 9592
+- `gsDias` — linha 9586
+- `gsDvDoDia` — linha 9734
+- `gsEnxugarBipes` — linha 9784
+- `gsFecharDia` — linha 9911
+- `gsFiltros` — linha 11413
+- `gsFotoAgendar` — linha 9628
+- `gsFotoDeDiaPassado` — linha 9949
+- `gsFotoGravar` — linha 9624
+- `gsFotoLer` — linha 9629
+- `gsFotoMontar` — linha 9610
+- `gsFotoNuvemDias` — linha 10002
+- `gsFotoNuvemGravar` — linha 9992
+- `gsFotoNuvemLer` — linha 9999
+- `gsGarantirFoto` — linha 9966
+- `gsMensal` — linha 11418
+- `gsNotasUnicas` — linha 11385
+- `gsOrigemBox` — linha 10025
+- `gsPdfEscolher` — linha 9659
+- `gsPdfProjetor` — linha 9682
+- `gsPerDias` — linha 11381
+- `gsPerNome` — linha 11379
+- `gsPorHora` — linha 9678
+- `gsPorPessoa` — linha 9676
+- `gsRemontarTudo` — linha 9972
+- `gsRomsDia` — linha 9930
+- `gsSnapFaxina` — linha 10036
+- `gsSnapUniao` — linha 12615
+- `gsSoma` — linha 11393
+- `gsTab` — linha 9681
+- `gsTabDv` — linha 9644
 
 ## gu
 - `guardarMunicipais` — linha 3197
@@ -605,28 +612,28 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `hora` — linha 5104
 
 ## hp
-- `hpAbrir` — linha 14472
-- `hpFechar` — linha 14479
-- `hpFoco` — linha 14471
+- `hpAbrir` — linha 14476
+- `hpFechar` — linha 14483
+- `hpFoco` — linha 14475
 
 ## hs
-- `hsAparelho` — linha 8129
-- `hsAvisoPode` — linha 14400
-- `hsAvisoSemCargo` — linha 14399
-- `hsCanon` — linha 13102
-- `hsCanonChave` — linha 13104
-- `hsCineHtml` — linha 10899
-- `hsLimparHtml` — linha 13993
-- `hsLoginOk` — linha 14396
+- `hsAparelho` — linha 8131
+- `hsAvisoPode` — linha 14404
+- `hsAvisoSemCargo` — linha 14403
+- `hsCanon` — linha 13104
+- `hsCanonChave` — linha 13106
+- `hsCineHtml` — linha 10901
+- `hsLimparHtml` — linha 13995
+- `hsLoginOk` — linha 14400
 - `hsMemo1` — linha 1469
 - `hsMesclarRom` — linha 2745
-- `hsMotTirar` — linha 13323
-- `hsMotVolta` — linha 13324
-- `hsResetAplicar` — linha 14053
-- `hsSalvarAgora` — linha 8192
+- `hsMotTirar` — linha 13325
+- `hsMotVolta` — linha 13326
+- `hsResetAplicar` — linha 14055
+- `hsSalvarAgora` — linha 8194
 - `hsSplash` — linha 5990
-- `hsTxtK` — linha 13322
-- `hsXmlDaNota` — linha 12493
+- `hsTxtK` — linha 13324
+- `hsXmlDaNota` — linha 12495
 
 ## ib
 - `ibge` — linha 3160
@@ -640,8 +647,8 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `iniciar` — linha 1264
 - `iniciarTela` — linha 2241
 - `inkMask` — linha 1367
-- `integConferir` — linha 8104
-- `integFalta` — linha 8094
+- `integConferir` — linha 8106
+- `integFalta` — linha 8096
 
 ## ir
 - `irPara` — linha 2734
@@ -673,16 +680,16 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `limparTxt` — linha 1589
 - `linhaAgendada` — linha 5923
 - `linhaSug` — linha 2603
-- `linhaTempo` — linha 10271
+- `linhaTempo` — linha 10273
 - `linhasDe` — linha 1789
 - `linhasPlanilha` — linha 2018
-- `linhasQueFaltavam` — linha 11153
-- `listaChave` — linha 12374
-- `listaJuntar` — linha 12376
-- `listaTirado` — linha 12375
-- `listaTirar` — linha 12372
-- `listasConferir` — linha 12669
-- `listasProteger` — linha 12380
+- `linhasQueFaltavam` — linha 11155
+- `listaChave` — linha 12376
+- `listaJuntar` — linha 12378
+- `listaTirado` — linha 12377
+- `listaTirar` — linha 12374
+- `listasConferir` — linha 12671
+- `listasProteger` — linha 12382
 
 ## lo
 - `loadDict` — linha 1407
@@ -690,10 +697,11 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 ## ma
 - `makeGlyph` — linha 1394
 - `malha` — linha 4246
-- `manFlutAberto` — linha 13882
-- `manFlutAbrir` — linha 13875
-- `manFlutFechar` — linha 13881
-- `manHTML` — linha 7357
+- `manFlutAberto` — linha 13884
+- `manFlutAbrir` — linha 13877
+- `manFlutFechar` — linha 13883
+- `manHTML` — linha 7359
+- `manImgK` — linha 7174
 - `mapaCheia` — linha 4286
 - `mapaCorCidade` — linha 4252
 - `marcar` — linha 2598
@@ -703,12 +711,12 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 
 ## mb
 - `mbFaixa` — linha 6325
-- `mbGradeRotulos` — linha 12894
+- `mbGradeRotulos` — linha 12896
 - `mbInstalarAviso` — linha 6331
 
 ## me
-- `mensalAbrir` — linha 8401
-- `mensalHTML` — linha 8378
+- `mensalAbrir` — linha 8403
+- `mensalHTML` — linha 8380
 - `metaHTML` — linha 2102
 
 ## mi
@@ -720,36 +728,36 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `montarPagina` — linha 1813
 - `mostrar` — linha 2465
 - `mostrarBusca` — linha 2526
-- `motCanon` — linha 7770
-- `motMaiusculas` — linha 14288
+- `motCanon` — linha 7772
+- `motMaiusculas` — linha 14290
 - `moverSug` — linha 2618
 
 ## mu
 - `muAplicar` — linha 6028
 - `muGravar` — linha 6003
 - `muLer` — linha 6002
-- `muNum` — linha 7713
-- `muPainelHtml` — linha 13944
+- `muNum` — linha 7715
+- `muPainelHtml` — linha 13946
 - `muSalvarDoDom` — linha 6038
-- `murArrumar` — linha 9526
-- `murPodeBackup` — linha 9525
-- `murTitulo` — linha 9524
+- `murArrumar` — linha 9528
+- `murPodeBackup` — linha 9527
+- `murTitulo` — linha 9526
 - `muralAbrir` — linha 4868
 - `muralDados` — linha 4861
 - `muralFechar` — linha 4880
 
 ## na
 - `nacionaisCalculados` — linha 3154
-- `navGruposVazios` — linha 14445
+- `navGruposVazios` — linha 14449
 
 ## ne
-- `neAbrir` — linha 14543
-- `neAchar` — linha 14527
-- `neAlvoOk` — linha 14577
-- `neLinhas` — linha 14537
-- `neNaConf` — linha 14525
-- `nePode` — linha 14524
-- `neUfOpcoes` — linha 14542
+- `neAbrir` — linha 14547
+- `neAchar` — linha 14531
+- `neAlvoOk` — linha 14581
+- `neLinhas` — linha 14541
+- `neNaConf` — linha 14529
+- `nePode` — linha 14528
+- `neUfOpcoes` — linha 14546
 - `nexAbrirNotif` — linha 4038
 - `nexAbrirSuspeitas` — linha 3967
 - `nexAvisos` — linha 4018
@@ -764,7 +772,7 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `nexForaDaRegra` — linha 3809
 - `nexIsoDe` — linha 3775
 - `nexJogar` — linha 3932
-- `nexJuntarReent` — linha 9089
+- `nexJuntarReent` — linha 9091
 - `nexLimparReent` — linha 3850
 - `nexLog` — linha 3774
 - `nexNum` — linha 3761
@@ -773,26 +781,26 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `nexProxUtil` — linha 3778
 - `nexReentDoRom` — linha 3842
 - `nexRetirar` — linha 3816
-- `nexReverificar` — linha 8065
+- `nexReverificar` — linha 8067
 - `nexS` — linha 3765
-- `nexSemearBanco` — linha 8060
-- `nexSemearDe` — linha 8058
+- `nexSemearBanco` — linha 8062
+- `nexSemearDe` — linha 8060
 - `nexSetTag` — linha 3771
 - `nexSuspeitas` — linha 3966
 - `nexVarrer` — linha 3789
 
 ## nf
-- `nfDoXml` — linha 7463
+- `nfDoXml` — linha 7465
 
 ## nn
 - `nn` — linha 1415
 
 ## no
 - `nomeArquivo` — linha 2082
-- `notifMostrar` — linha 11664
-- `notifPedir` — linha 11674
-- `notifPode` — linha 11663
-- `notifVarrer` — linha 11668
+- `notifMostrar` — linha 11666
+- `notifPedir` — linha 11676
+- `notifPode` — linha 11665
+- `notifVarrer` — linha 11670
 - `novoCard` — linha 2159
 
 ## nu
@@ -803,32 +811,32 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `nuvAoVivo` — linha 7125
 - `nuvApTab` — linha 7008
 - `nuvAplicar` — linha 6998
-- `nuvBackupNuvem` — linha 8131
-- `nuvBackups` — linha 8142
-- `nuvBase` — linha 8127
-- `nuvBaseMarca` — linha 8128
-- `nuvBases` — linha 8126
-- `nuvBkpLimpar` — linha 8137
+- `nuvBackupNuvem` — linha 8133
+- `nuvBackups` — linha 8144
+- `nuvBase` — linha 8129
+- `nuvBaseMarca` — linha 8130
+- `nuvBases` — linha 8128
+- `nuvBkpLimpar` — linha 8139
 - `nuvGuardar` — linha 6994
 - `nuvHash` — linha 6993
-- `nuvJa` — linha 9877
+- `nuvJa` — linha 9879
 - `nuvJuntar` — linha 7003
 - `nuvLocal` — linha 6996
 - `nuvMesclar` — linha 7112
 - `nuvPing` — linha 7009
-- `nuvPuxarTudo` — linha 8078
+- `nuvPuxarTudo` — linha 8080
 - `nuvReconciliar` — linha 6992
-- `nuvReconstruir` — linha 13081
-- `nuvRestaurarBkp` — linha 8143
+- `nuvReconstruir` — linha 13083
+- `nuvRestaurarBkp` — linha 8145
 - `nuvSinc` — linha 7022
 - `nuvSoDias` — linha 7090
 - `nuvStatus` — linha 7013
-- `nuvSujo` — linha 9858
-- `nuvTelaBackups` — linha 8149
+- `nuvSujo` — linha 9860
+- `nuvTelaBackups` — linha 8151
 
 ## nv
 - `nvAplicarRE` — linha 4087
-- `nvCargoSelect` — linha 14046
+- `nvCargoSelect` — linha 14048
 - `nvCarregar` — linha 4086
 - `nvCfg` — linha 4065
 - `nvConfigurar` — linha 4073
@@ -839,42 +847,42 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `nvFechar` — linha 4068
 - `nvLib` — linha 4066
 - `nvLogin` — linha 4079
-- `nvMfa` — linha 7405
+- `nvMfa` — linha 7407
 - `nvNovaSenha` — linha 4175
 - `nvOffline` — linha 4091
 - `nvPerfil` — linha 4085
 - `nvSelo` — linha 4156
 - `nvTela` — linha 4067
 - `nvTempoReal` — linha 4152
-- `nvTrocaPrimeiroAcesso` — linha 10594
+- `nvTrocaPrimeiroAcesso` — linha 10596
 - `nvUI` — linha 4169
 - `nvValidar` — linha 4185
 
 ## nx
-- `nxIdx` — linha 11266
-- `nxUniao` — linha 11281
-- `nxUniaoLista` — linha 11274
+- `nxIdx` — linha 11268
+- `nxUniao` — linha 11283
+- `nxUniaoLista` — linha 11276
 - `nxopAchar` — linha 4694
 - `nxopCarregar` — linha 4680
 - `nxopRender` — linha 4683
 
 ## of
-- `offChecar` — linha 8290
+- `offChecar` — linha 8292
 
 ## on
 - `ondeTxt` — linha 2365
 
 ## op
 - `opAbrirDia` — linha 5645
-- `opAcharDados` — linha 9148
-- `opAltaVol` — linha 9155
-- `opAmbiguo` — linha 13630
+- `opAcharDados` — linha 9150
+- `opAltaVol` — linha 9157
+- `opAmbiguo` — linha 13632
 - `opAoVivo` — linha 5653
 - `opApagar` — linha 5666
-- `opApagarLote` — linha 12283
+- `opApagarLote` — linha 12285
 - `opBadge` — linha 5725
 - `opBipIx` — linha 5694
-- `opBipeHora` — linha 8927
+- `opBipeHora` — linha 8929
 - `opBipsDe` — linha 5699
 - `opCSV` — linha 5747
 - `opCamAbrir` — linha 5347
@@ -894,39 +902,39 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `opConferirOutro` — linha 5108
 - `opContagem` — linha 5134
 - `opConteudo` — linha 5166
-- `opCorBase` — linha 9182
-- `opCorrigirDias` — linha 8928
+- `opCorBase` — linha 9184
+- `opCorrigirDias` — linha 8930
 - `opCtHtml` — linha 5176
 - `opCtTexto` — linha 5172
-- `opDesbipar` — linha 12293
-- `opDesfazer` — linha 9460
+- `opDesbipar` — linha 12295
+- `opDesfazer` — linha 9462
 - `opDetector` — linha 5307
-- `opDiaAviso` — linha 8849
-- `opDiaIso` — linha 8729
+- `opDiaAviso` — linha 8851
+- `opDiaIso` — linha 8731
 - `opDiaRom` — linha 6681
 - `opDupLinha` — linha 5105
 - `opDupTitulo` — linha 5101
 - `opDvChegaram` — linha 5521
-- `opDvDoDiaSo` — linha 9184
+- `opDvDoDiaSo` — linha 9186
 - `opDvPainel` — linha 5500
 - `opDvPend` — linha 5499
 - `opDvQuantos` — linha 5508
 - `opEhPallet` — linha 5094
 - `opEntrar` — linha 5689
 - `opEnviar` — linha 5634
-- `opErroDeDado` — linha 8726
-- `opErroDuplicado` — linha 8728
+- `opErroDeDado` — linha 8728
+- `opErroDuplicado` — linha 8730
 - `opFaltaAnt` — linha 5718
-- `opFicha` — linha 7925
+- `opFicha` — linha 7927
 - `opFila` — linha 5638
-- `opFilaSelo` — linha 12686
+- `opFilaSelo` — linha 12688
 - `opForaAtualizar` — linha 6739
-- `opForaEditar` — linha 7951
+- `opForaEditar` — linha 7953
 - `opForaFiltro` — linha 5709
-- `opForaGuardar` — linha 7941
-- `opForaPatch` — linha 7939
-- `opForaReler` — linha 7963
-- `opForaRelido` — linha 7965
+- `opForaGuardar` — linha 7943
+- `opForaPatch` — linha 7941
+- `opForaReler` — linha 7965
+- `opForaRelido` — linha 7967
 - `opFrame` — linha 6812
 - `opIndice` — linha 5031
 - `opInfoFora` — linha 6724
@@ -935,57 +943,57 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `opLer` — linha 5045
 - `opLerEtiqueta` — linha 6819
 - `opLidosBips` — linha 5125
-- `opLinhaBanco` — linha 8712
+- `opLinhaBanco` — linha 8714
 - `opListaMax` — linha 5746
 - `opLocalGravar` — linha 5632
 - `opLocalLer` — linha 5631
-- `opMarcarMao` — linha 9226
+- `opMarcarMao` — linha 9228
 - `opMostrar` — linha 5185
 - `opMsgTrocar` — linha 5301
-- `opNomeMot` — linha 9178
-- `opNotaBate` — linha 12263
+- `opNomeMot` — linha 9180
+- `opNotaBate` — linha 12265
 - `opOcr` — linha 6813
-- `opOutraCaixa` — linha 9156
+- `opOutraCaixa` — linha 9158
 - `opPendentes` — linha 5710
-- `opPorRom` — linha 9165
-- `opPorRomHtml` — linha 9189
-- `opPuxarDia` — linha 8675
-- `opQuantosMao` — linha 9212
+- `opPorRom` — linha 9167
+- `opPorRomHtml` — linha 9191
+- `opPuxarDia` — linha 8677
+- `opQuantosMao` — linha 9214
 - `opRegFaltas` — linha 5719
 - `opRelDia` — linha 6682
 - `opRender` — linha 5726
 - `opRenderLista` — linha 5732
-- `opRomChips` — linha 9203
-- `opRomLista` — linha 9252
-- `opRomOrdem` — linha 9247
+- `opRomChips` — linha 9205
+- `opRomLista` — linha 9254
+- `opRomOrdem` — linha 9249
 - `opRomsDoDia` — linha 6683
-- `opRotOrigem` — linha 9179
-- `opRuinsDevolver` — linha 8753
-- `opRuinsGravar` — linha 8721
-- `opRuinsLer` — linha 8720
-- `opSemChave` — linha 8034
-- `opSemRomaneios` — linha 8802
+- `opRotOrigem` — linha 9181
+- `opRuinsDevolver` — linha 8755
+- `opRuinsGravar` — linha 8723
+- `opRuinsLer` — linha 8722
+- `opSemChave` — linha 8036
+- `opSemRomaneios` — linha 8804
 - `opSinc` — linha 5642
 - `opSom` — linha 5181
 - `opSubNum` — linha 6837
-- `opSubirLote` — linha 8742
+- `opSubirLote` — linha 8744
 - `opValor` — linha 5162
 - `opVisiveis` — linha 5705
 - `opVolFaixa` — linha 5433
-- `opVoltarHoje` — linha 8848
+- `opVoltarHoje` — linha 8850
 - `opXmlImportar` — linha 5152
 - `opXmlInfo` — linha 5159
 - `opXmlLer` — linha 5141
 
 ## or
-- `oresAbrir` — linha 9338
+- `oresAbrir` — linha 9340
 - `oresApagar` — linha 5679
-- `oresDesfazer` — linha 9374
+- `oresDesfazer` — linha 9376
 - `oresGrupo` — linha 5671
-- `oresResolver` — linha 9372
-- `oresResolvidosRender` — linha 9378
-- `oresUmDigito` — linha 9317
-- `oresVincular` — linha 9361
+- `oresResolver` — linha 9374
+- `oresResolvidosRender` — linha 9380
+- `oresUmDigito` — linha 9319
+- `oresVincular` — linha 9363
 
 ## ot
 - `otsu` — linha 1669
@@ -1000,14 +1008,14 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `pascoa` — linha 3153
 
 ## pc
-- `pctConf` — linha 9187
-- `pctDv` — linha 9188
+- `pctConf` — linha 9189
+- `pctDv` — linha 9190
 
 ## pe
 - `peel` — linha 1424
-- `pendFaixa` — linha 9862
-- `perfilAcesso` — linha 9552
-- `perfilAplicar` — linha 9553
+- `pendFaixa` — linha 9864
+- `perfilAcesso` — linha 9554
+- `perfilAplicar` — linha 9555
 - `permEstado` — linha 6296
 - `permPedirCamera` — linha 6297
 - `permVerificar` — linha 6298
@@ -1044,97 +1052,97 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `rbReavaliar` — linha 6356
 - `rbRegistrarHist` — linha 6351
 - `rbRender` — linha 6438
-- `rbVirada` — linha 7985
+- `rbVirada` — linha 7987
 - `rbZerarTudo` — linha 6603
 
 ## rd
-- `rdDiaDoNome` — linha 8372
-- `rdLerPlanilha` — linha 8355
-- `rdLerXml` — linha 8363
-- `rdTexto` — linha 8353
+- `rdDiaDoNome` — linha 8374
+- `rdLerPlanilha` — linha 8357
+- `rdLerXml` — linha 8365
+- `rdTexto` — linha 8355
 
 ## re
-- `re2Abrangencia` — linha 13708
-- `re2Acao` — linha 13711
-- `re2Aviso` — linha 13728
-- `re2Bar` — linha 13700
-- `re2Dias` — linha 13697
-- `re2Ir` — linha 13698
-- `re2Menu` — linha 13714
-- `re2Rotulo` — linha 13699
+- `re2Abrangencia` — linha 13710
+- `re2Acao` — linha 13713
+- `re2Aviso` — linha 13730
+- `re2Bar` — linha 13702
+- `re2Dias` — linha 13699
+- `re2Ir` — linha 13700
+- `re2Menu` — linha 13716
+- `re2Rotulo` — linha 13701
 - `reApi` — linha 2878
 - `reAtiva` — linha 5795
 - `reAvisarPopup` — linha 6567
 - `reBackup` — linha 2945
 - `reBase` — linha 2855
-- `reBaseGarantir` — linha 14042
+- `reBaseGarantir` — linha 14044
 - `reBaseIds` — linha 2852
 - `reBaseSel` — linha 2853
 - `reBuscarChave` — linha 2892
-- `reCarimbar` — linha 12515
-- `reCarimbo` — linha 9101
-- `reCarimboTxt` — linha 9102
+- `reCarimbar` — linha 12517
+- `reCarimbo` — linha 9103
+- `reCarimboTxt` — linha 9104
 - `reConsertarDias` — linha 6641
-- `reContida` — linha 12533
+- `reContida` — linha 12535
 - `reCsv` — linha 2937
 - `reDesfazMesa` — linha 6555
 - `reDia` — linha 2851
 - `reDiag` — linha 6517
 - `reDiagRender` — linha 6649
 - `reDiagTexto` — linha 6558
-- `reDupPerguntar` — linha 9117
-- `reDupVarrer` — linha 9115
-- `reEhDivergencia` — linha 11373
+- `reDupPerguntar` — linha 9119
+- `reDupVarrer` — linha 9117
+- `reEhDivergencia` — linha 11375
 - `reEhReimport` — linha 6542
-- `reFeitoDeNex` — linha 9094
-- `reFoto` — linha 12513
-- `reFundir` — linha 12524
+- `reFeitoDeNex` — linha 9096
+- `reFoto` — linha 12515
+- `reFundir` — linha 12526
 - `reHistNota` — linha 6513
 - `reImprimir` — linha 2926
-- `reIrHoje` — linha 8076
-- `reJaLancada` — linha 9131
-- `reJanelasAbertas` — linha 14459
-- `reJuntarDia` — linha 12539
+- `reIrHoje` — linha 8078
+- `reJaLancada` — linha 9133
+- `reJanelasAbertas` — linha 14463
+- `reJuntarDia` — linha 12541
 - `reLancar` — linha 2907
 - `reLancarDetectadas` — linha 6642
 - `reLimparHoje` — linha 6584
 - `reLimparVelhas` — linha 6600
 - `reMesmoRomaneio` — linha 6539
-- `reMotivosRender` — linha 7847
+- `reMotivosRender` — linha 7849
 - `reNoDia` — linha 5797
-- `reOrdI` — linha 13237
-- `reOrdenarTela` — linha 13238
-- `rePopGravar` — linha 12636
-- `rePopLer` — linha 12635
-- `reRapida` — linha 10254
-- `reRapidaLancar` — linha 10263
+- `reOrdI` — linha 13239
+- `reOrdenarTela` — linha 13240
+- `rePopGravar` — linha 12638
+- `rePopLer` — linha 12637
+- `reRapida` — linha 10256
+- `reRapidaLancar` — linha 10265
 - `reRecuperarConfirmadas` — linha 6624
-- `reRegistrar` — linha 12514
-- `reRegistrarForcado` — linha 12521
+- `reRegistrar` — linha 12516
+- `reRegistrarForcado` — linha 12523
 - `reRegraMesa` — linha 5931
 - `reRender` — linha 2538
 - `reRestaurar` — linha 2952
 - `reRevisarMesa` — linha 6534
 - `reSel` — linha 2923
-- `reSemCopiaVelha` — linha 12534
+- `reSemCopiaVelha` — linha 12536
 - `reStatus` — linha 2856
 - `reSub` — linha 3037
 - `reTela` — linha 2857
-- `reTiradaNf` — linha 12935
-- `reTirado` — linha 11507
-- `reTirar` — linha 11509
+- `reTiradaNf` — linha 12937
+- `reTirado` — linha 11509
+- `reTirar` — linha 11511
 - `reValorDe` — linha 3831
-- `reValoresCompletar` — linha 12485
+- `reValoresCompletar` — linha 12487
 - `reVarrerPed` — linha 5779
-- `reVarrerTirados` — linha 11510
+- `reVarrerTirados` — linha 11512
 - `reabrir` — linha 1222
 - `recorte` — linha 1874
-- `redAbrir` — linha 7490
-- `redAdicionar` — linha 7471
-- `redCriar` — linha 7500
-- `redPelaChave` — linha 7469
-- `redRender` — linha 7475
-- `redSalvar` — linha 7491
+- `redAbrir` — linha 7492
+- `redAdicionar` — linha 7473
+- `redCriar` — linha 7502
+- `redPelaChave` — linha 7471
+- `redRender` — linha 7477
+- `redSalvar` — linha 7493
 - `reduzir` — linha 1666
 - `regDaLinha` — linha 3229
 - `regiaoVMSemNotas` — linha 3723
@@ -1144,7 +1152,7 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `relImportar` — linha 6713
 - `relLer` — linha 6696
 - `relSeparar` — linha 6717
-- `relTela` — linha 10507
+- `relTela` — linha 10509
 - `relatorioCarga` — linha 2386
 - `reler` — linha 1885
 - `renderAgenda` — linha 2713
@@ -1178,27 +1186,27 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `resumoFontes` — linha 2100
 
 ## ri
-- `ricAbrir` — linha 12757
-- `ricBotoes` — linha 12735
-- `ricDevolver` — linha 12764
-- `ricFechar` — linha 12767
-- `ricMontar` — linha 12737
-- `ricPopDesenhar` — linha 12754
-- `ricVisivel` — linha 12736
+- `ricAbrir` — linha 12759
+- `ricBotoes` — linha 12737
+- `ricDevolver` — linha 12766
+- `ricFechar` — linha 12769
+- `ricMontar` — linha 12739
+- `ricPopDesenhar` — linha 12756
+- `ricVisivel` — linha 12738
 
 ## rm
-- `rmXmlStatus` — linha 8938
+- `rmXmlStatus` — linha 8940
 
 ## rn
-- `rnkBipes` — linha 14186
-- `rnkCalc` — linha 14190
-- `rnkRender` — linha 14193
+- `rnkBipes` — linha 14188
+- `rnkCalc` — linha 14192
+- `rnkRender` — linha 14195
 
 ## ro
-- `roboChecar` — linha 8404
-- `roboSqlChecar` — linha 10424
-- `romConferirHoje` — linha 13069
-- `rotAtivo` — linha 14244
+- `roboChecar` — linha 8406
+- `roboSqlChecar` — linha 10426
+- `romConferirHoje` — linha 13071
+- `rotAtivo` — linha 14246
 - `rotDia` — linha 3148
 - `rotulo` — linha 1777
 - `rowsOf` — linha 1486
@@ -1219,7 +1227,7 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `rpRegOpts` — linha 3017
 - `rpRegiao` — linha 2973
 - `rpRender` — linha 2978
-- `rpSemMot` — linha 7792
+- `rpSemMot` — linha 7794
 - `rpTipo` — linha 2968
 - `rpTodas` — linha 2975
 
@@ -1237,25 +1245,25 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 
 ## se
 - `segment` — linha 1401
-- `semBkFalta` — linha 11037
-- `semBkFeito` — linha 11035
-- `semBkMarcar` — linha 11036
+- `semBkFalta` — linha 11039
+- `semBkFeito` — linha 11037
+- `semBkMarcar` — linha 11038
 - `semPedido` — linha 2420
 - `semRegiaoHoje` — linha 4898
-- `semSegunda` — linha 11034
-- `semanalAbrir` — linha 7672
-- `semanalHTML` — linha 7652
+- `semSegunda` — linha 11036
+- `semanalAbrir` — linha 7674
+- `semanalHTML` — linha 7654
 - `senhaFraca` — linha 4100
 - `setTipo` — linha 2704
 
 ## sf
-- `sfAbrir` — linha 8001
-- `sfChaveInfo` — linha 8003
-- `sfColar` — linha 8004
+- `sfAbrir` — linha 8003
+- `sfChaveInfo` — linha 8005
+- `sfColar` — linha 8006
 
 ## si
-- `simAplicaRemoto` — linha 11078
-- `simAvisos` — linha 11084
+- `simAplicaRemoto` — linha 11080
+- `simAvisos` — linha 11086
 - `simCadResumo` — linha 4850
 - `simCadastrado` — linha 4837
 - `simCalc` — linha 4838
@@ -1263,18 +1271,18 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `simCidSel` — linha 4834
 - `simEhMesa` — linha 4836
 - `simFora` — linha 4833
-- `simGrava` — linha 11076
-- `simNao` — linha 12269
+- `simGrava` — linha 11078
+- `simNao` — linha 12271
 - `simRegistrar` — linha 4906
 - `simRender` — linha 4842
 - `simTexto` — linha 4918
 - `simVale` — linha 4832
 
 ## so
-- `somCfg` — linha 14084
-- `somGuardar` — linha 14085
-- `somHtml` — linha 14104
-- `somMontar` — linha 14111
+- `somCfg` — linha 14086
+- `somGuardar` — linha 14087
+- `somHtml` — linha 14106
+- `somMontar` — linha 14113
 
 ## st
 - `statusImp` — linha 2623
@@ -1289,7 +1297,7 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 
 ## te
 - `telaTravada` — linha 1260
-- `textoDaOcorrencia` — linha 11209
+- `textoDaOcorrencia` — linha 11211
 
 ## to
 - `toB64` — linha 1362
@@ -1297,8 +1305,8 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `totaisTxt` — linha 2350
 
 ## tu
-- `turnoFechar` — linha 9456
-- `turnoResumo` — linha 9448
+- `turnoFechar` — linha 9458
+- `turnoResumo` — linha 9450
 
 ## tx
 - `txtAplicar` — linha 4814
@@ -1311,8 +1319,8 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `unpackBits` — linha 1360
 
 ## us
-- `usoAviso` — linha 8241
-- `usoLer` — linha 8240
+- `usoAviso` — linha 8243
+- `usoLer` — linha 8242
 
 ## v6
 - `v61AplicarMulti` — linha 4772
@@ -1339,11 +1347,11 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `vizinhos` — linha 1731
 
 ## vm
-- `vmFaltaAlinha` — linha 7895
-- `vmFaltaCids` — linha 7898
+- `vmFaltaAlinha` — linha 7897
+- `vmFaltaCids` — linha 7900
 - `vmMarcar` — linha 4712
-- `vmPrevCid` — linha 7899
-- `vmPrevGravar` — linha 7909
+- `vmPrevCid` — linha 7901
+- `vmPrevGravar` — linha 7911
 - `vmTransf` — linha 4713
 
 ## vo
@@ -1353,33 +1361,33 @@ Gerado em 04/12/2026 05:18 · versão 11.0.08
 - `volListaM` — linha 5445
 
 ## vs
-- `vsnBaseGravar` — linha 8166
-- `vsnBaseLer` — linha 8165
-- `vsnDiaria` — linha 8200
-- `vsnGravar` — linha 8186
-- `vsnItens` — linha 8184
-- `vsnRestaurar` — linha 8214
-- `vsnTela` — linha 8204
+- `vsnBaseGravar` — linha 8168
+- `vsnBaseLer` — linha 8167
+- `vsnDiaria` — linha 8202
+- `vsnGravar` — linha 8188
+- `vsnItens` — linha 8186
+- `vsnRestaurar` — linha 8216
+- `vsnTela` — linha 8206
 
 ## xc
-- `xcBaixar` — linha 9059
-- `xcConsertar` — linha 8951
-- `xcLatin1` — linha 9058
-- `xcLer` — linha 8957
-- `xcLinhas` — linha 8964
-- `xcXml` — linha 8968
+- `xcBaixar` — linha 9061
+- `xcConsertar` — linha 8953
+- `xcLatin1` — linha 9060
+- `xcLer` — linha 8959
+- `xcLinhas` — linha 8966
+- `xcXml` — linha 8970
 
 ## xl
 - `xlStatus` — linha 2096
 
 ## xm
-- `xmlArqLer` — linha 10961
-- `xmlArquivar` — linha 10964
-- `xmlResumo` — linha 9062
+- `xmlArqLer` — linha 10963
+- `xmlArquivar` — linha 10966
+- `xmlResumo` — linha 9064
 
 ## za
-- `zapConfig` — linha 10580
-- `zapEscolher` — linha 10576
+- `zapConfig` — linha 10582
+- `zapEscolher` — linha 10578
 
 ## zi
 - `zip` — linha 2023
