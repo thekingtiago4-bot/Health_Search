@@ -971,6 +971,16 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.16 (07/12/2026) — Barra lateral escolhida em Ajustes + "Ignorar" no aviso de divergências paradas
+- Tiago: "a barra lateral ficou enxuta demais, deixar eu escolher" e "deixar uma opção para ignorar esse aviso".
+- `enxFica()` lê `localStorage['healthSearch.menuFica']` (por aparelho); sem escolha vale `ENX_FICA`. Se marcar mais do
+  que cabe na altura, o excesso vai para o Mais. Cartão `#enx-menu-card` ("☰ Barra lateral") em Ajustes, logo depois do
+  Tema, só aparece com a barra lateral (`html.rail-ic`); "Voltar ao padrão" apaga a escolha.
+- Aviso rosa `#dvn-parada`: botão `[data-dvp-ign]` "✕ Ignorar" grava os ids das paradas em
+  `localStorage['healthSearch.dvpIgnorar']`; `dvpIgnorado()` esconde o aviso, o item do sino e o "⏰" do Mural até
+  aparecer parada nova. (Atributo próprio porque `[data-dvp]` já copia a cobrança.)
+- Manual: Ajustes (☰ Barra lateral), Primeiros passos (Menu) e Divergências (Paradas). Teste "11.0.16".
+
 ### v11.0.15 (07/12/2026) — Ícone do item marcado do menu visível
 - Tiago: "fica tão branco que fica impossível enxergar o símbolo". `.nav button[aria-current] .ico` usava `--aqua` (branco no
   escuro) sobre a pílula branca. Estilo `#enx-ic`: ícone marcado = `--papel`; ícones dos outros itens = `--tinta` (eram

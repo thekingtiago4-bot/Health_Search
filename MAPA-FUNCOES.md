@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 07/12/2026 04:53 · versão 11.0.15
+Gerado em 07/12/2026 05:02 · versão 11.0.16
 
 
 ## a1
@@ -386,6 +386,7 @@ Gerado em 07/12/2026 04:53 · versão 11.0.15
 - `dvnTipo` — linha 13353
 - `dvnTot` — linha 13346
 - `dvnValor` — linha 13348
+- `dvpIgnorado` — linha 15045
 - `dvrConta` — linha 12013
 - `dvrDias` — linha 11995
 - `dvrHTML` — linha 12098
@@ -415,11 +416,15 @@ Gerado em 07/12/2026 04:53 · versão 11.0.15
 - `ensinar` — linha 2682
 - `entregar` — linha 2088
 - `enviarNoZap` — linha 11230
-- `enxCt` — linha 14963
+- `enxCt` — linha 14969
 - `enxDvCards` — linha 14919
-- `enxMenu` — linha 14926
-- `enxOpFechar` — linha 14952
-- `enxOpMais` — linha 14950
+- `enxFica` — linha 14928
+- `enxMenu` — linha 14929
+- `enxMenuCard` — linha 15026
+- `enxMenuOpcoes` — linha 15025
+- `enxMenuPos` — linha 15030
+- `enxOpFechar` — linha 14958
+- `enxOpMais` — linha 14956
 
 ## es
 - `escalar` — linha 1708

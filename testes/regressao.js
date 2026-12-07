@@ -1949,6 +1949,19 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
           const l1=lu(getComputedStyle(b).backgroundColor), l2=lu(getComputedStyle(i).color); R.push(!!i&&(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)>=4.5); } return R.join('|'); }
       finally{ if(t0===null) localStorage.removeItem('healthSearch.tema'); else localStorage.setItem('healthSearch.tema',t0); aplicarTema(); } });
     ok(ic==='true|true','11.0.15: ícone do item marcado do menu aparece em cima da pílula nos dois temas ('+ic+')'); }
+  { const m16=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const d0=JSON.stringify(S.divergencias||[]); const k0=localStorage.getItem(ENX_MENU_K), i0=localStorage.getItem(DVP_IGN_K);
+      try{ localStorage.removeItem(ENX_MENU_K); localStorage.removeItem(DVP_IGN_K); muralFechar(); irPara('ajustes'); await w(50); enxMenuPos();
+        const c=document.getElementById('enx-menu-card'); R.push(!!c&&!c.hidden&&[...c.querySelectorAll('[data-enx-menu]')].every(i=>i.checked===ENX_FICA.includes(i.dataset.enxMenu)));
+        const bu=c.querySelector('[data-enx-menu]:not(:checked)'); const tb=bu.dataset.enxMenu; bu.click(); ricMontar(); const vis=()=>[...document.querySelectorAll('.nav button[data-tela]')].filter(b=>b.offsetParent&&!b.classList.contains('ric-fora')).map(b=>b.dataset.tela);
+        R.push(vis().includes(tb)&&JSON.parse(localStorage.getItem(ENX_MENU_K)).includes(tb));
+        document.querySelector('[data-enx-menu-pad]').click(); ricMontar(); R.push(!vis().includes(tb)&&localStorage.getItem(ENX_MENU_K)===null);
+        const velho=new Date(Date.now()-6*864e5).toISOString().slice(0,10); S.divergencias=[{id:'pz1',n:1,d:velho,nf:'901',st:'aberta',tipo:'FALTA DE VOLUME',qtd:1,cli:'X',hist:[]}];
+        irPara('divergencias'); dvnMontar(); const ig=document.querySelector('#dvn-parada [data-dvp-ign]'); R.push(!!ig);
+        ig.click(); R.push(!document.getElementById('dvn-parada')&&!nexAvisos().some(x=>x&&x.acao==='dvparadas'));
+        S.divergencias.push({id:'pz2',n:2,d:velho,nf:'902',st:'aberta',tipo:'AVARIA',qtd:1,cli:'Y',hist:[]}); dvnMontar(); R.push(!!document.getElementById('dvn-parada'));
+        return R.join('|'); }
+      finally{ S.divergencias=JSON.parse(d0); if(k0===null) localStorage.removeItem(ENX_MENU_K); else localStorage.setItem(ENX_MENU_K,k0); if(i0===null) localStorage.removeItem(DVP_IGN_K); else localStorage.setItem(DVP_IGN_K,i0); ricMontar(); irPara('operacao'); } });
+    ok(m16==='true|true|true|true|true|true','11.0.16: escolher a barra lateral em Ajustes (e voltar ao padrão); Ignorar o aviso de divergências paradas, que volta com divergência nova ('+m16+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

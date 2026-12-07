@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.15', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.16', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14923,9 +14923,15 @@ function enxDvCards(){ try{ document.querySelectorAll('#dvn .dvn-tr:not(.dvn-th)
 try{ enxDvCards(); }catch(e){}
 /* ---------- Menu enxuto: à vista só o dia a dia; o resto no "Mais" (computador e tablet) ---------- */
 const ENX_FICA=['operacao','conftotal','reentregas','divergencias'];
+/* v11.0.16: cada aparelho escolhe o que fica à vista (Ajustes → Barra lateral); sem escolha, vale o padrão acima */
+const ENX_MENU_K='healthSearch.menuFica';
+function enxFica(){ try{ const v=JSON.parse(localStorage.getItem(ENX_MENU_K)||'null'); if(Array.isArray(v)) return v; }catch(e){} return ENX_FICA; }
 function enxMenu(){ const html=document.documentElement; if(!html.classList.contains('rail-ic')) return; const mais=document.getElementById('ric-mais'); if(!mais) return;
   const vis=ricBotoes().filter(ricVisivel);
-  for(const b of vis) b.classList.toggle('ric-fora',!ENX_FICA.includes(b.dataset.tela));
+  const fica=enxFica(); for(const b of vis) b.classList.toggle('ric-fora',!fica.includes(b.dataset.tela));
+  /* escolheu mais do que cabe na altura: o excesso vai para o Mais */
+  { const nav=document.querySelector('.nav'); const k=vis.filter(b=>!b.classList.contains('ric-fora')); const cada=Math.max(54,(k[0]&&k[0].getBoundingClientRect().height)||58)+2;
+    const cabem=Math.max(3,Math.floor((window.innerHeight-(nav?nav.getBoundingClientRect().top:0)-8)/cada)-1); for(const b of k.slice(cabem)) b.classList.add('ric-fora'); }
   const fora=vis.filter(b=>b.classList.contains('ric-fora'));
   mais.classList.toggle('on',fora.some(b=>b.getAttribute('aria-current')==='page')||RIC.aberto);
   const soma=fora.reduce((a,b)=>{ const q=b.querySelector('.qt'); const n=q&&!q.hidden?parseInt(q.textContent,10):0; return a+(isFinite(n)?n:0); },0);
@@ -15012,6 +15018,40 @@ try{ const s=MAN.find(x=>x.id==='reentregas'); const p=s&&s.passos.find(x=>x[0]=
 html .nav button[aria-current="page"] .ico,html .nav button[aria-current="page"] svg{color:var(--papel)!important}
 html .nav button:not([aria-current="page"]) .ico{color:var(--tinta)!important;opacity:.78}
 html .nav button:not([aria-current="page"]):hover .ico,html #ric-mais:hover b{color:var(--tinta)!important;opacity:1}`; document.head.appendChild(st); })();
+
+/* ---------- v11.0.16 · Barra lateral escolhida por aparelho + "Ignorar" no aviso de divergências paradas ----------
+   Tiago, 07/12: "a barra lateral ficou enxuta demais, deixar eu escolher quais eu quero enxutar" e "deixar uma opção para
+   ignorar esse aviso" (o rosa "N divergência(s) aberta(s) há mais de 3 dias"). Os dois valem só para o aparelho. */
+function enxMenuOpcoes(){ return ricBotoes().filter(b=>!b.hidden&&!b.closest('[hidden]')&&(b.offsetParent||b.classList.contains('ric-fora'))); }
+function enxMenuCard(){ const f=enxFica(); const L=enxMenuOpcoes();
+  return `<div class="aj-card" id="enx-menu-card"><h2>☰ Barra lateral</h2><p class="sub" style="margin:0 0 10px">Marque o que fica à vista na barra da esquerda (computador e tablet). O resto vai para o ⋯ Mais. Vale só para este aparelho.</p>
+  <div class="enx-mn">${L.map(b=>{ const l=b.querySelector('.lbl'); const n=(b.title||(l&&l.textContent)||b.dataset.tela).trim(); return `<label><input type="checkbox" data-enx-menu="${esc(b.dataset.tela)}" ${f.includes(b.dataset.tela)?'checked':''}> ${esc(n)}</label>`; }).join('')}</div>
+  <button type="button" class="btn mini" data-enx-menu-pad style="margin-top:10px">Voltar ao padrão (NexBip, Conferência, Reentregas e Divergências)</button></div>`; }
+function enxMenuPos(){ try{ const aj=document.getElementById('t-ajustes'); if(!aj) return; let c=document.getElementById('enx-menu-card'); const t=document.createElement('div'); t.innerHTML=enxMenuCard(); const n=t.firstElementChild;
+    if(c) c.replaceWith(n); c=n; const ref=document.getElementById('pb-tema-card')||document.getElementById('aj-manual')||aj.querySelector(':scope > h1'); if(ref&&ref.nextElementSibling!==c) ref.insertAdjacentElement('afterend',c); c.hidden=!document.documentElement.classList.contains('rail-ic'); }catch(e){ console.error(e); } }
+{ const _aj=ajTela; ajTela=function(){ const r=_aj.apply(this,arguments); setTimeout(enxMenuPos,0); return r; }; }
+try{ RIC.mq.addEventListener('change',()=>setTimeout(enxMenuPos,200)); }catch(e){}
+document.addEventListener('change',e=>{ const i=e.target.closest&&e.target.closest('[data-enx-menu]'); if(!i) return;
+  const f=new Set(enxFica()); if(i.checked) f.add(i.dataset.enxMenu); else f.delete(i.dataset.enxMenu);
+  const ord=enxMenuOpcoes().map(b=>b.dataset.tela).filter(t=>f.has(t)); try{ localStorage.setItem(ENX_MENU_K,JSON.stringify(ord)); }catch(x){} ricMontar(); });
+document.addEventListener('click',e=>{ if(!(e.target.closest&&e.target.closest('[data-enx-menu-pad]'))) return; try{ localStorage.removeItem(ENX_MENU_K); }catch(x){} ricMontar(); enxMenuPos(); toast('Barra lateral de volta ao padrão.'); });
+(function(){ const st=document.createElement('style'); st.id='enx-mn'; st.textContent=`
+.enx-mn{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;max-width:720px}
+.enx-mn label{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border:1px solid var(--linha);border-radius:12px;cursor:pointer;font-weight:600}
+.enx-mn input{width:18px;height:18px;accent-color:var(--tinta)}
+#dvn-parada [data-dvp-ign]{background:transparent;border:1px solid var(--linha);color:inherit}`; document.head.appendChild(st); })();
+/* aviso das divergências paradas: Ignorar (volta sozinho quando outra divergência passa dos 3 dias) */
+const DVP_IGN_K='healthSearch.dvpIgnorar';
+function dvpIgnorado(){ try{ const L=dvParadas(); if(!L.length) return false; const s=new Set(JSON.parse(localStorage.getItem(DVP_IGN_K)||'[]')); return L.every(d=>s.has(String(d.id))); }catch(e){ return false; } }
+{ const _dm=dvnMontar; dvnMontar=function(){ const r=_dm.apply(this,arguments); try{ const av=document.getElementById('dvn-parada'); if(av){ if(dvpIgnorado()) av.remove(); else { const d=av.querySelector('.dvp'); if(d&&!d.querySelector('[data-dvp-ign]')) d.insertAdjacentHTML('beforeend','<button type="button" class="btn mini" data-dvp-ign title="Esconde este aviso neste aparelho. Volta sozinho se outra divergência passar dos 3 dias.">✕ Ignorar</button>'); } } }catch(e){} return r; }; }
+{ const _na=nexAvisos; nexAvisos=function(){ const a=_na.apply(this,arguments); try{ if(Array.isArray(a)&&dvpIgnorado()) return a.filter(x=>!(x&&x.acao==='dvparadas')); }catch(e){} return a; }; }
+{ const _mp=muPainelHtml; muPainelHtml=function(){ let h=_mp.apply(this,arguments); try{ if(dvpIgnorado()) h=h.replace(/ ?<small style="color:#EC4899">⏰[^<]*<\/small>/,''); }catch(e){} return h; }; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-dvp-ign]'); if(!b) return; e.stopPropagation();
+  try{ const s=new Set(JSON.parse(localStorage.getItem(DVP_IGN_K)||'[]')); for(const d of dvParadas()) s.add(String(d.id)); localStorage.setItem(DVP_IGN_K,JSON.stringify([...s].slice(-2000))); }catch(x){}
+  dvnMontar(); try{ notifVarrer(); }catch(x){} toast('Aviso ignorado neste aparelho. Ele volta sozinho se outra divergência passar dos 3 dias.'); },true);
+try{ const s=MAN.find(x=>x.id==='divergencias'); const p=s&&s.passos.find(x=>x[0]==='Paradas há mais de 3 dias'); if(p&&!/Ignorar/.test(p[1])) p[1]+=' “✕ Ignorar” esconde o aviso (e o lembrete do sino e do Mural) neste aparelho; ele volta sozinho quando outra divergência passar dos 3 dias.';
+  const a=MAN.find(x=>x.id==='ajustes'); if(a&&!a.passos.some(x=>x[0]==='☰ Barra lateral')) a.passos.push(['☰ Barra lateral','Marque o que fica à vista na barra da esquerda do computador e do tablet; o que ficar desmarcado vai para o ⋯ Mais. “Voltar ao padrão” deixa só NexBip, Conferência, Reentregas e Divergências. Se marcar mais do que cabe na altura da tela, o excesso vai para o Mais. Vale só para este aparelho.']);
+  const i=MAN.find(x=>x.id==='inicio'); const m=i&&i.passos.find(x=>x[0]==='Menu'); if(m&&!/Barra lateral/.test(m[1])) m[1]+=' Para escolher o que fica à vista, vá em Ajustes → ☰ Barra lateral.'; }catch(e){}
 /* fim v11.0.12 */
 </script>
 
