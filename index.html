@@ -4047,7 +4047,7 @@ function nexAbrirNotif(){ const n=nexS(); const a=nexAvisos(); const f=document.
 /* ---- ligações com o programa ---- */
 { const _rr=renderRomaneios; renderRomaneios=function(){ _rr(); try{ nexEnfeitarRomaneios(); }catch(e){ console.error(e); } };
   const _rt=renderTudo; renderTudo=function(){ let novas=0; try{ novas=nexVarrer(); }catch(e){ console.error(e); } _rt(); try{ renderNexRegras(); nexBadges(); if(!$('#t-retiradas').hidden) renderRetiradas(); }catch(e){ console.error(e); }
-    if(novas){ toast(`${novas} nota(s) já tinham sido roteirizadas antes: entraram como reentrega. Digite o motivo.`); setTimeout(nexAbrirSuspeitas,400); } };
+    if(novas){ toast(`${novas} nota(s) já tinham sido roteirizadas antes: entraram como reentrega. O motivo se digita em Reentregas ou na Correção.`); /* v11.0.13: não abre mais a janela sozinha */ } };
   const _ir=irPara; irPara=function(t){ if(t==='retiradas'){ $$('.nav button').forEach(b=>{ if(b.dataset.tela===t) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); $$('.tela').forEach(s=>s.hidden=s.id!=='t-retiradas'); fecharSug(); renderRetiradas(); return; } _ir(t); };
 }
 
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.12', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.13', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14980,6 +14980,14 @@ try{ const sec=id=>MAN.find(x=>x.id===id); const troca=(id,tit,txt)=>{ const s=s
   poe('conftotal','Faltando e valor','Problemas nos bipes','Quando algum bipe deu problema (sem nota, fora do romaneio ou duplicado), aparece um botão vermelho “⚠ N problemas nos bipes · ver”. Toque para ver só eles; “✕ ver tudo” volta à lista inteira.');
   poe('divergencias','Registrar','Cartões','Cada divergência é um cartão: o tipo (FALTA, SOBRA, AVARIA…) e o número no topo, o cliente e a cidade, quantos volumes faltam ou sobram em vermelho, e NF, pedido e valor. O botão grande “✔ Dar baixa” resolve; o ⋯ do lado traz o resto (editar, resolver com observação, histórico e, para o administrador, apagar). Divergência resolvida fica mais apagada, com “↺ Reabrir”. No computador os cartões ficam lado a lado; no celular, um embaixo do outro.');
 }catch(e){ console.error('manual v11.0.12',e); }
+/* ---------- v11.0.13 · Sem janelas que abrem sozinhas (pedido do Tiago, 07/12/2026) ----------
+   "Os pop up de feriados do dia e de reentregas, retirar: feriados fica no mural e as reentregas fica na correção".
+   O aviso diário de feriados e a janela automática de Reentregas detectadas não abrem mais. A janela continua abrindo
+   quando a pessoa pede: quadro "Reentregas detectadas sem motivo" da Correção, linha de aviso da tela Reentregas e o sino. */
+avisoDiario=function(){};
+reAvisarPopup=function(){ try{ reFeitoDeNex(); }catch(e){} try{ nexVarrer(); }catch(e){} };
+try{ const s=MAN.find(x=>x.id==='reentregas'); const p=s&&s.passos.find(x=>x[0]==='Reentregas detectadas'); if(p&&!/não abre sozinha/.test(p[1])) p[1]+=' A janela não abre sozinha: abra pela linha de aviso desta tela ou, no administrador, pelo quadro “Reentregas detectadas sem motivo” da Correção.';
+  const f=MAN.find(x=>x.id==='feriados'); if(f&&!f.passos.some(x=>x[0]==='Onde ver')) f.passos.unshift(['Onde ver','Os feriados dos próximos dias ficam no Mural (Início), no quadro 🎉 Feriados. Não abre mais janela de aviso.']); }catch(e){}
 /* fim v11.0.12 */
 </script>
 

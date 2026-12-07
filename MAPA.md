@@ -971,6 +971,13 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.13 (07/12/2026) — Sem janelas automáticas de feriados e de reentregas
+- Pedido do Tiago: "os pop up de feriados do dia e de reentregas, retirar — feriados fica no mural e as reentregas fica na
+  correção". No fim do bloco v11.0.12: `avisoDiario` vazio e `reAvisarPopup` só varre (`reFeitoDeNex`+`nexVarrer`), sem abrir
+  janela. O `renderTudo` (linha ~4050) não chama mais `nexAbrirSuspeitas` sozinho, só avisa no toast. A janela abre quando a
+  pessoa pede: quadro "Reentregas detectadas sem motivo" da Correção (`#cor-sus`), `#re-abrir-det` da tela Reentregas e o sino.
+- Teste antigo "aviso de reentrega" passou a esperar 0 janelas; teste novo "11.0.13" na regressão. Manual: Reentregas e Feriados.
+
 ### v11.0.12 (07/12/2026) — App enxuto + Divergências em cartões
 - Pedido do Tiago: "enxuto, as abas todas simples e diretas" e "divergências estilo cards e bem intuitivas". Bloco
   "v11.0.12 · App enxuto" (último bloco, termina em `/* fim v11.0.12 */`). Nada de código de dados foi apagado: o que saiu da

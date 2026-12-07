@@ -1630,7 +1630,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         nexSuspeitas=()=>[['n:1',{d:'2026-11-25'}],['n:2',{d:'2026-11-25'}]]; reAvisarPopup(); RE_POP_ABERTO=false;
         return q+'|'+pop; }
       finally{ nexAvisos=n0; notifMostrar=nm; nexAbrirSuspeitas=ab; nexSuspeitas=ns; } });
-    ok(nt==='1|2','aviso de reentrega: não pode repetir sem nota nova ('+nt+')'); }
+    ok(nt==='1|0','aviso de reentrega: não pode repetir sem nota nova; desde a 11.0.13 a janela não abre sozinha ('+nt+')'); }
   { const ls=await p.evaluate(async()=>{ const c0=JSON.stringify(S.clientesReq||[]), t0=JSON.stringify(S.listaTirados||{}), cli=NV.cli, us=NV.user, h0=NUV.h['s:clientesReq'];
       try{ S.listaTirados={clientesReq:{c9:'2026-11-25T00:00:00Z'}};
         S.clientesReq=[{id:'c1',nome:'HDL',em:'2026-11-16'}];
@@ -1932,6 +1932,11 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ OP.bipes=JSON.parse(b0); OP.filtro=f0; S.divergencias=JSON.parse(d0); try{ ricFechar(); muralFechar(); }catch(e){} document.querySelectorAll('.fundo,#enx-op-pop').forEach(f=>f.remove()); irPara('operacao'); opRender(); } });
     ok(ex==='true|true|true|true|true|true|true|true|true|true','11.0.12: menu enxuto (resto no Mais), ⋯ do NexBip, Problemas na Conferência, Divergências em cartões, Início simples ('+ex+')'); }
+  { const sp=await p.evaluate(()=>{ const R=[]; const fa=S.ferAvisado; try{ document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.ferAvisado=''; RE_POP_VISTOS.clear();
+        avisoDiario(); reAvisarPopup(); R.push(document.querySelectorAll('.fundo').length===0);
+        R.push([...document.scripts].some(sc=>/Reentregas detectadas sem motivo/.test(sc.textContent))&&/não abre sozinha/.test(JSON.stringify(MAN))); return R.join('|'); }
+      finally{ S.ferAvisado=fa; } });
+    ok(sp==='true|true','11.0.13: feriados e reentregas detectadas não abrem janela sozinhos; ficam no Mural e na Correção ('+sp+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
