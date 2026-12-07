@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 07/12/2026 03:07 · versão 11.0.10
+Gerado em 07/12/2026 03:26 · versão 11.0.11
 
 
 ## a1
@@ -1008,14 +1008,15 @@ Gerado em 07/12/2026 03:07 · versão 11.0.10
 - `pascoa` — linha 3153
 
 ## pb
-- `pbBarras` — linha 14850
-- `pbBnMontar` — linha 14855
+- `pbBarras` — linha 14856
+- `pbBnMontar` — linha 14861
 - `pbEscuro` — linha 14715
-- `pbLogado` — linha 14854
-- `pbSvg` — linha 14853
-- `pbTemaCard` — linha 14841
+- `pbLogado` — linha 14860
+- `pbRoxoSvg` — linha 14838
+- `pbSvg` — linha 14859
+- `pbTemaCard` — linha 14847
 - `pbTemaPor` — linha 14718
-- `pbTemaPos` — linha 14843
+- `pbTemaPos` — linha 14849
 - `pbTemaPref` — linha 14714
 
 ## pc

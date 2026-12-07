@@ -971,6 +971,15 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.11 (07/12/2026) — Ícones e logo em roxo; bússola roxa na abertura e no login
+- Pedido do Tiago: "trocar as miniaturas" e "deixar o roxo presente na tela de login (animação)". `icon-192/512.png` e as 4 PNG
+  embutidas (favicon, `.marca img`, `topo-i` da introdução, capa do Manual) tiveram o verde-água trocado por roxo (script de
+  matiz: 135°–220° → 243°, saturação × 0,62). `manifest.webmanifest`: `background/theme_color` #000000. `.marca img` sem o cinza.
+- `PB_ROXO` + `pbRoxoSvg`: `HS_LOGO_ANIM` é const, então um MutationObserver troca as cores de todo `svg.hsl` que entra na tela
+  (login `nvTela`, carregamento, relatórios). `hsCineHtml` troca para roxo; barra, partículas, rota e "Gestão Logística" roxos.
+- `pbLogado` usa `getComputedStyle` (o `#nv-tela` é fixo, `offsetParent` é sempre nulo): a barra de baixo não aparece no login.
+- Fotos do Manual refeitas (`VERS manual.js` 7).
+
 ### v11.0.10 (07/12/2026) — Preto e branco, tema claro/escuro, barras roxas, barra de baixo no celular
 - Escolha do Tiago (amostras `kid2`): claro = fundo branco, letras e botões pretos; escuro = o mesmo invertido. Bloco
   "v11.0.10 · Preto e branco" (último bloco, `<style id="hs-pb">`) redefine as variáveis (`--papel`, `--sup`, `--tinta`,

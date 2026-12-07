@@ -1907,6 +1907,11 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ acTela=at; try{ muralFechar(); }catch(e){} if(t0===null) localStorage.removeItem('healthSearch.tema'); else localStorage.setItem('healthSearch.tema',t0); aplicarTema(); pbBnMontar(); irPara('operacao'); } });
     ok(pb==='escuro/escuro|claro|true|3|escuro/true|true|true|5|true/true/false|true|true|true','11.0.10: tema claro/escuro por aparelho, barras roxas com divergência branca, abertura P&B, barra de baixo segue os acessos ('+pb+')'); }
+  { const rx=await p.evaluate(()=>{ const R=[]; try{ R.push(/#8B8DF7/.test(hsCineHtml())&&!/#5EEAD4/i.test(hsCineHtml()));
+        const d=document.createElement('div'); d.innerHTML=HS_LOGO_ANIM; document.body.appendChild(d); pbRoxoSvg(d); const h=d.innerHTML; d.remove(); R.push(/#8B8DF7/i.test(h)&&!/#5EEAD4/i.test(h));
+        muralFechar(); nvTela('<p>x</p>'); pbBnMontar(); R.push(document.documentElement.classList.contains('pb-bn-on')); nvFechar(); pbBnMontar(); R.push(document.documentElement.classList.contains('pb-bn-on'));
+        return R.join('|'); } finally{ try{ nvFechar(); }catch(e){} } });
+    ok(rx==='true|true|false|true','11.0.11: bússola roxa na abertura e no login; barra de baixo não aparece na tela de entrar ('+rx+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
