@@ -1,10 +1,13 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 07/12/2026 07:15 · versão 11.0.19
+Gerado em 07/12/2026 07:44 · versão 11.0.20
 
 
 ## a1
+- `a1AnelModo` — linha 15416
+- `a1AnelPintar` — linha 15417
+- `a1AnelTrocar` — linha 15425
 - `a1Barra` — linha 13192
 - `a1Base` — linha 13191
 - `a1Montar` — linha 13194
@@ -370,9 +373,9 @@ Gerado em 07/12/2026 07:15 · versão 11.0.19
 - `dvavDaNota` — linha 10216
 - `dvavFoto` — linha 10250
 - `dvavVoltar` — linha 10251
-- `dvn2Barra` — linha 15348
-- `dvn2Guardar` — linha 15334
-- `dvn2Passa` — linha 15337
+- `dvn2Barra` — linha 15349
+- `dvn2Guardar` — linha 15335
+- `dvn2Passa` — linha 15338
 - `dvnAcao` — linha 13404
 - `dvnBaixa` — linha 13405
 - `dvnDia` — linha 13346
@@ -388,7 +391,7 @@ Gerado em 07/12/2026 07:15 · versão 11.0.19
 - `dvnQtdTxt` — linha 13354
 - `dvnTipo` — linha 13356
 - `dvnTot` — linha 13349
-- `dvnUF` — linha 15335
+- `dvnUF` — linha 15336
 - `dvnValor` — linha 13351
 - `dvpIgnorado` — linha 15054
 - `dvrConta` — linha 12016
@@ -440,7 +443,7 @@ Gerado em 07/12/2026 07:15 · versão 11.0.19
 - `enxRailAplicar` — linha 15077
 - `enxRailOff` — linha 15075
 - `enxRailPor` — linha 15076
-- `enxRomAberto` — linha 15310
+- `enxRomAberto` — linha 15311
 
 ## eq
 - `eqNotificar` — linha 15261
@@ -648,7 +651,7 @@ Gerado em 07/12/2026 07:15 · versão 11.0.19
 - `hpCadHash` — linha 15168
 - `hpCadLocal` — linha 15167
 - `hpCadSinc` — linha 15170
-- `hpCores` — linha 15317
+- `hpCores` — linha 15318
 - `hpFechar` — linha 14489
 - `hpFoco` — linha 14481
 - `hpJanArrastar` — linha 15206
@@ -1324,14 +1327,14 @@ Gerado em 07/12/2026 07:15 · versão 11.0.19
 - `simCalc` — linha 4838
 - `simCidLista` — linha 4846
 - `simCidSel` — linha 4834
-- `simCliSel` — linha 15383
+- `simCliSel` — linha 15384
 - `simEhMesa` — linha 4836
 - `simFora` — linha 4833
 - `simGrava` — linha 11081
-- `simItFora` — linha 15385
-- `simItLista` — linha 15386
+- `simItFora` — linha 15386
+- `simItLista` — linha 15387
 - `simNao` — linha 12274
-- `simNfSel` — linha 15384
+- `simNfSel` — linha 15385
 - `simRegistrar` — linha 4906
 - `simRender` — linha 4842
 - `simTexto` — linha 4918

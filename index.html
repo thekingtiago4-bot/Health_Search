@@ -1324,7 +1324,7 @@ root.hsFetchComPrazo=function(url,op){ op=op||{}; if(op.signal) return fetch(url
 (function(root){
 const V='1', P={};
 /* versão por arquivo: mudou só um arquivo de a/? suba só a dele aqui (o resto continua guardado no aparelho) */
-const VERS={'manual.js':'12'}; /* v11.0.00: fotos novas do manual */
+const VERS={'manual.js':'13'}; /* v11.0.00: fotos novas do manual */
 const url=n=>'a/'+n+'?v='+(VERS[n]||V);
 function js(n){ return new Promise((ok,er)=>{ const s=document.createElement('script'); s.src=url(n); s.async=false;
   s.onload=()=>ok(); s.onerror=()=>{ s.remove(); er(new Error('não carregou '+n+' (sem internet na primeira vez?)')); }; document.head.appendChild(s); }); }
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.19', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.20', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15288,21 +15288,22 @@ try{ const s=MAN.find(x=>x.id==='operacao'); if(s&&!s.passos.some(x=>x[0]==='Avi
    Vale na Conferência total (lista por romaneio) e na tabela de Romaneios. Marca a linha com data-or pela etiqueta da base
    (e pelo número: romaneio "EXTRA" é azul como a MESA). Outras origens (MG/Via Minas, AQA…) ficam como estavam. */
 function enxOrigem(base,num){ const b=String(base||'').trim().toUpperCase(), n=String(num||'').trim().toUpperCase();
-  if(b==='CAJ') return 'caj'; if(b==='MESA'||/\bEXTRA\b/.test(n)||/\bMESA\b/.test(b)) return 'mesa'; if(b==='DF') return 'df'; return ''; }
+  if(b==='CAJ') return 'caj'; if(b==='MESA'||/\bEXTRA\b/.test(n)||/\bMESA\b/.test(b)) return 'mesa'; if(b==='DF') return 'df'; if(b==='MG') return 'mg'; return ''; }
 function enxOrMarcar(){ try{ document.querySelectorAll('#ct-a1 .a1-tr[data-op-rom], #rom-b2 .b2-tr:not(.b2-th):not(.b2-tot)').forEach(tr=>{
     const ch=tr.querySelector('.a1-base'); const num=(ch&&ch.nextElementSibling&&ch.nextElementSibling.textContent)||''; const o=enxOrigem(ch&&ch.textContent,num);
     if(o) tr.dataset.or=o; else delete tr.dataset.or; }); }catch(e){} }
 { const _am=a1Montar; a1Montar=function(){ const r=_am.apply(this,arguments); enxOrMarcar(); return r; }; }
 { const _bm=b2Montar; b2Montar=function(){ const r=_bm.apply(this,arguments); enxOrMarcar(); try{ enxRomAberto(); }catch(e){} return r; }; }
 (function(){ const st=document.createElement('style'); st.id='enx-or'; st.textContent=`
-:root{--orCaj:#5B5BD6;--orMesa:#2F7BEA;--orDf:#D9A100}
-:root[data-tema="escuro"]{--orCaj:#8B8DF7;--orMesa:#5AA0FF;--orDf:#F4C94A}
-html [data-or="caj"] .a1-bar i:first-child{background:var(--orCaj)!important}
-html [data-or="mesa"] .a1-bar i:first-child{background:var(--orMesa)!important}
-html [data-or="df"] .a1-bar i:first-child{background:var(--orDf)!important}
-html [data-or="caj"] .a1-base{background:color-mix(in srgb,var(--orCaj) 22%,transparent)!important}
-html [data-or="mesa"] .a1-base{background:color-mix(in srgb,var(--orMesa) 22%,transparent)!important}
-html [data-or="df"] .a1-base{background:color-mix(in srgb,var(--orDf) 30%,transparent)!important}`; document.head.appendChild(st); })();
+/* v11.0.20: cor bem visível (Tiago: "tá bem singela") — faixa na esquerda, fundo tingido, chip cheio e barra forte */
+:root{--orCaj:#7C3AED;--orMesa:#2563EB;--orDf:#EAB308;--orMg:#94A3B8}
+html [data-or]{--orc:var(--orMg)}
+html [data-or="caj"]{--orc:var(--orCaj)} html [data-or="mesa"]{--orc:var(--orMesa)} html [data-or="df"]{--orc:var(--orDf)}
+html #ct-a1 .a1-tr[data-or],html #rom-b2 .b2-tr[data-or]{box-shadow:inset 5px 0 0 var(--orc)!important;background:color-mix(in srgb,var(--orc) 9%,transparent)!important}
+html #ct-a1 button.a1-tr[data-or]:hover{background:color-mix(in srgb,var(--orc) 16%,transparent)!important}
+html [data-or] .a1-bar i:first-child{background:var(--orc)!important}
+html [data-or] .a1-base{background:var(--orc)!important;color:#fff!important}
+html [data-or="df"] .a1-base{color:#1a1400!important}`; document.head.appendChild(st); })();
 
 /* ---- 5) Romaneio aberto (ex.: EXTRA) logo abaixo da tabela, antes do "Carregados" ("ta ficando longe") ----
    No computador as notas de um romaneio abrem num cartão de #lista-rom, que ficava no fim da página (depois da simulação,
@@ -15409,6 +15410,30 @@ try{ const sec=id=>MAN.find(x=>x.id===id); const troca=(id,tit,txt)=>{ const s=s
 }catch(e){}
 /* v11.0.19: com a janela do Health Path aberta, o "Salvar" flutuante não fica por cima dela (Ctrl+S continua salvando) */
 (function(){ const st=document.createElement('style'); st.id='hp-salvar-st'; st.textContent='html.hp-aberto #hs-salvar{display:none!important}'; document.head.appendChild(st); })();
+/* ---------- v11.0.20 · Anel da Conferência total: clicar troca a porcentagem (Tiago: "quero poder clicar e ele troca a
+   porcentagem pela divergência"). Conferido ⇄ Em divergência; a escolha fica guardada neste aparelho. ---------- */
+const A1_ANEL_K='healthSearch.a1Anel';
+function a1AnelModo(){ try{ return localStorage.getItem(A1_ANEL_K)==='div'?'div':'conf'; }catch(e){ return 'conf'; } }
+function a1AnelPintar(){ try{ const ring=document.querySelector('#ct-a1 .a1-ring'); if(!ring) return; const b=ring.querySelector('b'); if(!b) return;
+    if(!ring.dataset.conf) ring.dataset.conf=b.textContent; let L=[]; try{ L=opPorRom(); }catch(e){}
+    const tn=L.reduce((s,x)=>s+x.tn,0), fn=L.reduce((s,x)=>s+x.fn,0), dn=L.reduce((s,x)=>s+(x.dn||0),0), ok=tn-fn;
+    const dv=(tn?pctConf(100*Math.min(dn,ok)/tn):'0')+'%', m=a1AnelModo();
+    b.textContent=m==='div'?dv:ring.dataset.conf; b.classList.toggle('a1-dv',m==='div');
+    let s=ring.querySelector('.a1-lb'); if(!s){ s=document.createElement('small'); s.className='a1-lb'; ring.appendChild(s); } s.textContent=m==='div'?'em divergência':'conferido';
+    ring.setAttribute('role','button'); ring.tabIndex=0; ring.title='Clique para ver '+(m==='div'?'a porcentagem conferida':'a porcentagem em divergência');
+  }catch(e){} }
+function a1AnelTrocar(){ try{ localStorage.setItem(A1_ANEL_K,a1AnelModo()==='div'?'conf':'div'); }catch(e){} a1AnelPintar(); }
+{ const _am=a1Montar; a1Montar=function(){ const r=_am.apply(this,arguments); a1AnelPintar(); return r; }; }
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#ct-a1 .a1-ring')) a1AnelTrocar(); });
+document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('#ct-a1 .a1-ring')){ e.preventDefault(); a1AnelTrocar(); } });
+(function(){ const st=document.createElement('style'); st.id='a1-anel-st'; st.textContent=`
+#ct-a1 .a1-ring{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ct-a1 .a1-ring:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
+#ct-a1 .a1-ring b.a1-dv{color:var(--no)}
+#ct-a1 .a1-ring .a1-lb{position:absolute;left:0;right:0;top:calc(50% + 14px);text-align:center;font-size:10px;color:var(--mudo);font-weight:600;line-height:1}
+html.rail-ic #ct-a1 .a1-ring .a1-lb{top:calc(50% + 21px);font-size:12px}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='conftotal'); if(s){ const t='Clique no círculo da porcentagem para trocar entre o quanto já foi conferido e o quanto está em divergência (em vermelho). Clique de novo para voltar. O app lembra a escolha neste aparelho.'; const p=s.passos.find(x=>x[0]==='Trocar a porcentagem'); if(p) p[1]=t; else s.passos.push(['Trocar a porcentagem',t]); }
+  const c=s&&s.passos.find(x=>x[0]==='Cores por origem'); if(c) c[1]='Cada romaneio tem a cor da origem, bem marcada: faixa na esquerda da linha, fundo tingido, etiqueta cheia e a barra de conferência — roxo = CAJ, azul = MESA e EXTRA, amarelo = DF, cinza = MG. A mesma cor aparece na tabela de Romaneios.'; }catch(e){}
 /* fim v11.0.12 */
 </script>
 

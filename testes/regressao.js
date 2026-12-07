@@ -1990,7 +1990,8 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       const mo=Store.modo, us=NV.user, pe=NV.perfil, cli=NV.cli, ac=JSON.stringify(S.acessos||{}), cad=localStorage.getItem('hp:cad'), si=localStorage.getItem(HP_SINC_K), cl=ENX_CARGA.liberado;
       try{ ENX_CARGA.liberado=true; const B={linha:null,ler:true,ups:0};
         const tab={select(){ return {eq(){ return {maybeSingle:async()=>({data:B.ler?B.linha:null,error:null})}; }}; }, upsert:async v=>{ B.ups++; B.linha={dados:v.dados,hash:v.hash}; return {error:null}; }};
-        NV.cli={from:t=>t==='hs_hp_planilha'?tab:({select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}),channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){}};
+        const ch=()=>new Proxy(function(){},{get:(t,k)=>k==='then'?(r=>r({data:null,error:null})):ch(),apply:()=>ch()}); /* v11.0.20: qualquer consulta de fundo responde vazio (antes faltava .gte e acusava erro às vezes) */
+        NV.cli={from:t=>t==='hs_hp_planilha'?tab:ch(),channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){}};
         Store.modo='nuvem'; NV.user={id:'t1'}; NV.perfil={id:'t1',nome:'Adm',papel:'admin',ativo:true}; try{ nvFechar(); }catch(e){} localStorage.removeItem('hp:cad'); localStorage.removeItem(HP_SINC_K);
         /* acesso: existe a opção na janela de Acessos e ninguém ganha sozinho */
         R.push(AC_ACOES.some(x=>x[0]==='healthpath')&&!Object.values(AC_PADRAO).some(x=>x.a.includes('healthpath')));
@@ -2028,7 +2029,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
   { const m19=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const lix=[]; const html=document.documentElement;
       const dv0=JSON.stringify(DVN2), dvv=dvnValor, dvc=dvCidade, cli0=[...simCliSel()], nf0=[...simNfSel()], ric=html.classList.contains('rail-ic');
       try{ /* 1) cor por origem: roxo CAJ, azul MESA/EXTRA, amarelo DF, o resto na cor padrão */
-        R.push([enxOrigem('CAJ','10'),enxOrigem('MESA',''),enxOrigem('MG','EXTRA 2'),enxOrigem('DF','7'),enxOrigem('MG','5')].join(',')==='caj,mesa,mesa,df,');
+        R.push([enxOrigem('CAJ','10'),enxOrigem('MESA',''),enxOrigem('MG','EXTRA 2'),enxOrigem('DF','7'),enxOrigem('MG','5')].join(',')==='caj,mesa,mesa,df,mg'); /* v11.0.20: MG cinza */
         let b2=document.getElementById('rom-b2'); if(!b2){ b2=document.createElement('div'); b2.id='rom-b2'; document.body.appendChild(b2); lix.push(b2); }
         const tr=document.createElement('div'); tr.className='b2-tr'; tr.innerHTML='<span class="a1-base">DF</span><span>123</span><span class="a1-bar"><i></i></span>'; b2.appendChild(tr); lix.push(tr);
         enxOrMarcar(); R.push(tr.dataset.or==='df'&&getComputedStyle(tr.querySelector('.a1-bar i')).backgroundColor.replace(/\s/g,'')!=='rgba(0,0,0,0)');
@@ -2052,6 +2053,18 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ lix.reverse().forEach(e=>e.remove()); dvnValor=dvv; dvCidade=dvc; Object.assign(DVN2,JSON.parse(dv0)); simCliSel().clear(); cli0.forEach(x=>simCliSel().add(x)); simNfSel().clear(); nf0.forEach(x=>simNfSel().add(x)); if(!ric) html.classList.remove('rail-ic'); } });
     ok(m19==='true|true|true|true|true|true|true|true','11.0.19: cor por origem (CAJ/MESA-EXTRA/DF), romaneio aberto acima do Carregados, filtros das divergências, tirar cliente/NF na simulação, Health Path nas cores do app ('+m19+')'); }
+  { const m20=await p.evaluate(()=>{ const R=[]; const lix=[]; let k0; try{ k0=localStorage.getItem(A1_ANEL_K); }catch(e){}
+      try{ R.push(enxOrigem('MG','1')==='mg');
+        let c=document.getElementById('ct-a1'); if(!c){ c=document.createElement('div'); c.id='ct-a1'; document.body.appendChild(c); lix.push(c); }
+        const tr=document.createElement('button'); tr.className='a1-tr'; tr.dataset.opRom='x'; tr.innerHTML='<span><span class="a1-base">CAJ</span><b>1</b></span><span class="a1-bar"><i></i></span>'; c.appendChild(tr); lix.push(tr);
+        enxOrMarcar(); const cs=getComputedStyle(tr); R.push(tr.dataset.or==='caj'&&/inset/.test(cs.boxShadow)&&getComputedStyle(tr.querySelector('.a1-base')).color==='rgb(255, 255, 255)');
+        let ring=c.querySelector('.a1-ring'); if(!ring){ ring=document.createElement('div'); ring.className='a1-ring'; ring.innerHTML='<b>50%</b>'; c.appendChild(ring); lix.push(ring); }
+        localStorage.setItem(A1_ANEL_K,'conf'); delete ring.dataset.conf; a1AnelPintar(); const t1=ring.querySelector('b').textContent;
+        ring.click(); const b=ring.querySelector('b'); R.push(a1AnelModo()==='div'&&b.classList.contains('a1-dv')&&/divergência/.test(ring.querySelector('.a1-lb').textContent));
+        ring.click(); R.push(a1AnelModo()==='conf'&&ring.querySelector('b').textContent===t1&&/conferido/.test(ring.querySelector('.a1-lb').textContent));
+        return R.join('|'); }
+      finally{ lix.reverse().forEach(e=>e.remove()); try{ if(k0==null) localStorage.removeItem(A1_ANEL_K); else localStorage.setItem(A1_ANEL_K,k0); }catch(e){} } });
+    ok(m20==='true|true|true|true','11.0.20: cor da origem bem visível (faixa, fundo, etiqueta cheia; MG cinza) e o anel troca conferido ⇄ divergência no clique ('+m20+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

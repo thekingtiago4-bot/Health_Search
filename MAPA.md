@@ -971,6 +971,17 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.20 (07/12/2026) — cor da origem bem visível + anel da Conferência total troca para divergência
+- Tiago: as cores por origem estavam "bem singelas". CSS `#enx-or` refeito: cada linha com `data-or` ganha faixa de 5 px na
+  esquerda (`box-shadow inset`), fundo tingido (9 %), etiqueta da base cheia (texto branco; DF texto escuro) e a barra na cor.
+  `--orCaj #7C3AED`, `--orMesa #2563EB`, `--orDf #EAB308`, `--orMg #94A3B8` (MG agora tem `data-or="mg"`, cinza, para não
+  confundir com o roxo do CAJ). Mesmas cores no claro e no escuro.
+- Anel da Conferência total (Tiago: "quero poder clicar e ele troca a porcentagem pela divergência"): `a1AnelPintar()`
+  (wrapper de `a1Montar`) mostra "NN% conferido" ou "N% em divergência" (vermelho, `--no`), com legenda `.a1-lb`;
+  clique/Enter/Espaço chama `a1AnelTrocar()`; escolha em `healthSearch.a1Anel`. Divergência = min(dn, ok)/tn, igual à dica.
+- Manual: Conferência total (Trocar a porcentagem; Cores por origem com MG cinza); fotos refeitas (`VERS manual.js 13`).
+  Teste "11.0.20"; o teste 11.0.19 agora espera MG = 'mg'.
+
 ### v11.0.19 (07/12/2026) — cor por origem, romaneio aberto acima do Carregados, filtros das divergências, simulação por cliente/NF, Health Path nas cores do app
 - Cor por origem (Tiago: "roxo - CAJ, azul - MESA e EXTRA, amarelo - DF"): `enxOrigem(base,num)` → `caj`/`mesa`/`df`/''
   (EXTRA no número conta como MESA); `enxOrMarcar()` põe `data-or` nas linhas de `#ct-a1 .a1-tr[data-op-rom]` e `#rom-b2 .b2-tr`
