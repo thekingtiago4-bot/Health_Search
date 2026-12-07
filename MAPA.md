@@ -971,6 +971,25 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.19 (07/12/2026) — cor por origem, romaneio aberto acima do Carregados, filtros das divergências, simulação por cliente/NF, Health Path nas cores do app
+- Cor por origem (Tiago: "roxo - CAJ, azul - MESA e EXTRA, amarelo - DF"): `enxOrigem(base,num)` → `caj`/`mesa`/`df`/''
+  (EXTRA no número conta como MESA); `enxOrMarcar()` põe `data-or` nas linhas de `#ct-a1 .a1-tr[data-op-rom]` e `#rom-b2 .b2-tr`
+  (wrappers de `a1Montar`/`b2Montar`); CSS `#enx-or` com `--orCaj/--orMesa/--orDf` (claro e escuro) pinta a barra e o chip da
+  base. MG e outras origens ficam na cor padrão (Tiago não definiu cor para elas).
+- Romaneio aberto ("EXTRA tá ficando longe"): `enxRomAberto()` move `#lista-rom` para logo depois de `#rom-b2` (só computador,
+  `rail-ic`), chamado no wrapper de `b2Montar`.
+- Divergências ("resumo de valor, filtragem por UF, por valor, por A-Z"): `DVN2` {uf,val,ord} guardado em
+  `healthSearch.dvnFiltros`; `dvnUF`, `dvn2Passa`, `DVN2_VAL`; wrapper de `dvnLista` filtra/ordena e guarda `dvnLista.ultima`;
+  `dvn2Barra()` cria `#dvn2` depois de `.dvn-bar` (Valor na tela, Em faltas, Em sobras, Por UF clicável + selects UF/valor/ordem
+  e ✕ Limpar).
+- Simulação em Carregados ("opção de tirar clientes e NF"): `SIM.cliSel`/`SIM.nfSel` (`simCliSel`, `simNfSel`, `simItFora`),
+  `simItLista()` com busca `#sim-it-q`; `simCalc` tira também `simItFora(row)`. Nada é apagado, só muda a conta.
+- Health Path nas cores do app: `hpCores()` põe as variáveis do Health Search no `documentElement.style` do iframe (o Health
+  Path tem CSP `style-src 'self'`: `<style>` injetado é BLOQUEADO; variável pelo CSSOM passa). Roda no load do iframe, ao
+  trocar o tema e a cada 1,5 s com a janela aberta. Com `html.hp-aberto` o "Salvar" flutuante some (Ctrl+S continua).
+- Manual: Conferência total (Cores por origem), Romaneios (Notas do romaneio, Simular: tirar clientes ou NF), Divergências
+  (Resumo de valor e filtros), Acessos (Health Path); fotos refeitas (`VERS manual.js 12`). Teste "11.0.19".
+
 ### v11.0.18 (07/12/2026) — Health Path dentro do app (por acesso, planilha fixa no banco) + aviso de bipe da equipe em cartão
 - Tiago: "incluir o health path nele via aba lateral com janela flutuante que não fecha e via celular como um botão (permitir
   apenas para usuários que eu quiser), deixar a planilha fixa pra não ter que carregar nos próximos usuários". Deu o "pode"

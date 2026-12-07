@@ -1324,7 +1324,7 @@ root.hsFetchComPrazo=function(url,op){ op=op||{}; if(op.signal) return fetch(url
 (function(root){
 const V='1', P={};
 /* versão por arquivo: mudou só um arquivo de a/? suba só a dele aqui (o resto continua guardado no aparelho) */
-const VERS={'manual.js':'11'}; /* v11.0.00: fotos novas do manual */
+const VERS={'manual.js':'12'}; /* v11.0.00: fotos novas do manual */
 const url=n=>'a/'+n+'?v='+(VERS[n]||V);
 function js(n){ return new Promise((ok,er)=>{ const s=document.createElement('script'); s.src=url(n); s.async=false;
   s.onload=()=>ok(); s.onerror=()=>{ s.remove(); er(new Error('não carregou '+n+' (sem internet na primeira vez?)')); }; document.head.appendChild(s); }); }
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.18', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.19', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -4837,11 +4837,11 @@ function simEhMesa(rom){ return /\bMESA\b/i.test(String((rom&&(rom.base||''))+' 
 function simCadastrado(row){ try{ return !!(agDaLinha(row)||cliAcha(row.dest,row.cid)); }catch(e){ return false; } }
 function simCalc(){ const nfs=new Set(), cids=[]; /* v9.18.4: campos de NFs e cidades digitadas removidos; cidades só pela lista */
   const reNf=new Set(); if(SIM.re) for(const l of Object.values(RE.ler().dias||{}).flat()) reNf.add(z(l.nf)); const fora=(S.nex&&S.nex.fora)||{};
-  const tudo=todasLinhas(), fica=SIM._fica=tudo.filter(({row,rom})=>!( ((SIM.cf||SIM.ag)&&simCadastrado(row)&&!simEhMesa(rom)) || (SIM.re&&reNf.has(z(row.nf))) || (SIM.ret&&fora[nexK(row)]) || SIM.bases.has(rom.base||'?') || nfs.has(z(row.nf)) || cids.some(c=>N(row.cid||'').includes(c)) || simCidSel().has(N(row.cid||'')) ));
+  const tudo=todasLinhas(), fica=SIM._fica=tudo.filter(({row,rom})=>!( ((SIM.cf||SIM.ag)&&simCadastrado(row)&&!simEhMesa(rom)) || (SIM.re&&reNf.has(z(row.nf))) || (SIM.ret&&fora[nexK(row)]) || SIM.bases.has(rom.base||'?') || nfs.has(z(row.nf)) || cids.some(c=>N(row.cid||'').includes(c)) || simCidSel().has(N(row.cid||'')) || simItFora(row) /* v11.0.19: clientes e NF tirados */ ));
   const res=l=>{ const c=contar(l.map(x=>x.row)); return {rom:new Set(l.filter(x=>volNum(x.row.vol)!==0).map(x=>x.rom.id)).size,notas:c.notas,vol:c.vol}; }; return {a:res(tudo),d:res(fica)}; }
 function simRender(){ const p=$('#sim-pn'); if(!p) return; try{ renderTotais(); }catch(e){} p.hidden=!SIM.on; if(!SIM.on) return; const bases=[...new Set(S.romaneios.map(r=>r.base||'?'))].sort(); const {a,d}=simCalc(), lin=(t,k)=>`<tr><td>${t}</td><td class="num">${fmtN(a[k])}</td><td class="num"><b>${fmtN(d[k])}</b></td><td class="num">${a[k]-d[k]?'−'+fmtN(a[k]-d[k]):'0'}</td></tr>`;
   p.innerHTML=`<p class="sub">Nada é apagado. Enquanto estiver ligada, as notas tiradas não são cobradas na conferência de toda a equipe (só hoje).</p><div class="sim-op"><label title="Tira todas as notas de clientes cadastrados em Agendamentos (clientes fixos e agendamentos) que estão nos romaneios de hoje"><input type="checkbox" data-sim="cf"${(SIM.cf||SIM.ag)?' checked':''}> Agendamentos</label><label><input type="checkbox" data-sim="re"${SIM.re?' checked':''}> já lançadas em reentregas</label><label><input type="checkbox" data-sim="ret"${SIM.ret?' checked':''}> retiradas da rota</label>${bases.map(b=>`<label><input type="checkbox" data-sim-b="${esc(b)}"${SIM.bases.has(b)?' checked':''}> romaneios ${esc(b)}</label>`).join('')}</div>
-    ${simCidLista()}
+    ${simCidLista()}${simItLista()}
     <table class="sim-tab"><thead><tr><th></th><th>Hoje</th><th>Sem essas notas</th><th>Diferença</th></tr></thead><tbody>${lin('Romaneios','rom')}${lin('Notas','notas')}${lin('Volumes','vol')}</tbody></table>${simCadResumo()}`; }
 function simCidLista(){ const m=new Map(); for(const {row} of todasLinhas()){ if(volNum(row.vol)===0) continue; const k=N(row.cid||''); if(!k) continue; const o=m.get(k)||{nome:String(row.cid||'').toUpperCase(),uf:String(row.uf||'').toUpperCase(),n:0,v:0}; o.n++; o.v+=volNum(row.vol)||0; m.set(k,o); }
   const sel=simCidSel(), q=N(SIM.cidQ||''); const L=[...m.entries()].sort((a,b)=>b[1].v-a[1].v); const vis=L.filter(([k,o])=>sel.has(k)||(q&&k.includes(q))); /* v10.6.77: sem pesquisa, mostra só as cidades já tiradas */
@@ -15283,6 +15283,132 @@ function eqTirar(c){ if(!c||c.classList.contains('sai')) return; c.classList.add
 @keyframes eqEntra{from{opacity:0;transform:translateY(-8px)}}
 @media (max-width:699px){ #eq-nots{left:12px;right:12px;width:auto;top:calc(62px + env(safe-area-inset-top,0px))} }`; document.head.appendChild(st); })();
 try{ const s=MAN.find(x=>x.id==='operacao'); if(s&&!s.passos.some(x=>x[0]==='Aviso de bipe da equipe')) s.passos.push(['Aviso de bipe da equipe','Quem tem a Conferência completa recebe um cartão no canto da tela (no celular, no topo) quando alguém da equipe bipa uma nota fora do romaneio (vermelho) ou bipa de novo a mesma caixa (roxo): mostra quem foi, a hora, o pedido e a NF. Some sozinho em alguns segundos; ✕ fecha na hora.']); }catch(e){}
+/* ================= v11.0.19 (Tiago, 07/12/2026) ================= */
+/* ---- 1) Cor da barra de conferência por origem: "ROXO - CAJ / AZUL - MESA E EXTRA / AMARELO - DF" ----
+   Vale na Conferência total (lista por romaneio) e na tabela de Romaneios. Marca a linha com data-or pela etiqueta da base
+   (e pelo número: romaneio "EXTRA" é azul como a MESA). Outras origens (MG/Via Minas, AQA…) ficam como estavam. */
+function enxOrigem(base,num){ const b=String(base||'').trim().toUpperCase(), n=String(num||'').trim().toUpperCase();
+  if(b==='CAJ') return 'caj'; if(b==='MESA'||/\bEXTRA\b/.test(n)||/\bMESA\b/.test(b)) return 'mesa'; if(b==='DF') return 'df'; return ''; }
+function enxOrMarcar(){ try{ document.querySelectorAll('#ct-a1 .a1-tr[data-op-rom], #rom-b2 .b2-tr:not(.b2-th):not(.b2-tot)').forEach(tr=>{
+    const ch=tr.querySelector('.a1-base'); const num=(ch&&ch.nextElementSibling&&ch.nextElementSibling.textContent)||''; const o=enxOrigem(ch&&ch.textContent,num);
+    if(o) tr.dataset.or=o; else delete tr.dataset.or; }); }catch(e){} }
+{ const _am=a1Montar; a1Montar=function(){ const r=_am.apply(this,arguments); enxOrMarcar(); return r; }; }
+{ const _bm=b2Montar; b2Montar=function(){ const r=_bm.apply(this,arguments); enxOrMarcar(); try{ enxRomAberto(); }catch(e){} return r; }; }
+(function(){ const st=document.createElement('style'); st.id='enx-or'; st.textContent=`
+:root{--orCaj:#5B5BD6;--orMesa:#2F7BEA;--orDf:#D9A100}
+:root[data-tema="escuro"]{--orCaj:#8B8DF7;--orMesa:#5AA0FF;--orDf:#F4C94A}
+html [data-or="caj"] .a1-bar i:first-child{background:var(--orCaj)!important}
+html [data-or="mesa"] .a1-bar i:first-child{background:var(--orMesa)!important}
+html [data-or="df"] .a1-bar i:first-child{background:var(--orDf)!important}
+html [data-or="caj"] .a1-base{background:color-mix(in srgb,var(--orCaj) 22%,transparent)!important}
+html [data-or="mesa"] .a1-base{background:color-mix(in srgb,var(--orMesa) 22%,transparent)!important}
+html [data-or="df"] .a1-base{background:color-mix(in srgb,var(--orDf) 30%,transparent)!important}`; document.head.appendChild(st); })();
+
+/* ---- 5) Romaneio aberto (ex.: EXTRA) logo abaixo da tabela, antes do "Carregados" ("ta ficando longe") ----
+   No computador as notas de um romaneio abrem num cartão de #lista-rom, que ficava no fim da página (depois da simulação,
+   duplicadas e motoristas fora do cadastro). Agora #lista-rom vai para logo depois da tabela (#rom-b2). */
+function enxRomAberto(){ if(!document.documentElement.classList.contains('rail-ic')) return; const b2=document.getElementById('rom-b2'), l=document.getElementById('lista-rom');
+  if(b2&&l&&b2.parentNode===l.parentNode&&b2.nextElementSibling!==l) b2.insertAdjacentElement('afterend',l); }
+try{ enxRomAberto(); }catch(e){}
+
+/* ---- 2) Janela do Health Path nas cores do Health Search ("ajustar cores para o app certo") ----
+   O Health Path é outro app (cores verde-água). Como abre no mesmo site, o Health Search põe dentro dele as cores do app:
+   fundo, cartões, linhas e letras iguais; botão principal preto/branco como o resto; destaque roxo. Segue o tema escolhido. */
+function hpCores(){ const f=document.querySelector('#hp-jan iframe'); let d; try{ d=f&&f.contentDocument; }catch(e){ return; } if(!d||!d.documentElement) return;
+  const cs=getComputedStyle(document.documentElement), v=k=>cs.getPropertyValue(k).trim();
+  const esc2=document.documentElement.dataset.tema==='escuro';
+  d.documentElement.setAttribute('data-tema',esc2?'escuro':'claro');
+  /* o Health Path tem CSP "style-src 'self'" (bloqueia <style> injetado); variável posta pelo CSSOM é permitida */
+  const M={'--papel':v('--papel'),'--sup':v('--sup'),'--sup2':v('--sup2'),'--tinta':v('--tinta'),'--tinta2':v('--tinta2')||v('--tinta'),'--mudo':v('--mudo'),'--linha':v('--linha'),'--no':v('--no'),'--noBg':v('--noBg'),
+    '--teal':v('--pbBarra'),'--tealBg':v('--pbBarraBg'),'--aqua':v('--pbBarra'),'--acento':v('--tinta'),'--priTxt':v('--papel'),'--sombra':'0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08)'};
+  const ds=d.documentElement.style; for(const [k,val] of Object.entries(M)) if(val&&ds.getPropertyValue(k)!==val) ds.setProperty(k,val);
+  if(d.body&&d.body.style.background!==M['--papel']) d.body.style.background=M['--papel']; }
+document.addEventListener('load',e=>{ if(e.target&&e.target.matches&&e.target.matches('#hp-jan iframe')) hpCores(); },true);
+{ const _at=aplicarTema; aplicarTema=function(){ const r=_at.apply(this,arguments); try{ hpCores(); }catch(e){} return r; }; }
+setInterval(()=>{ try{ if(hpJanAberta()) hpCores(); }catch(e){} },1500);
+
+/* ---- 3) Divergências: resumo de valor + filtro por UF, por valor e ordem A–Z / valor ("deixar resumo de valor, filtragem por
+   UF, por valor, por A-Z"). Os filtros novos valem junto com os de antes (Abertas/…, período, texto) e ficam neste aparelho. ---- */
+const DVN2_K='healthSearch.dvnFiltros';
+const DVN2=(()=>{ try{ return Object.assign({uf:'',val:'',ord:''},JSON.parse(localStorage.getItem(DVN2_K)||'{}')); }catch(e){ return {uf:'',val:'',ord:''}; } })();
+function dvn2Guardar(){ try{ localStorage.setItem(DVN2_K,JSON.stringify(DVN2)); }catch(e){} }
+function dvnUF(d){ try{ const c=dvCidade(d)||''; const m=c.match(/\/([A-Z]{2})\s*$/i); return m?m[1].toUpperCase():(d.uf?String(d.uf).toUpperCase():''); }catch(e){ return ''; } }
+const DVN2_VAL=[['','Qualquer valor'],['com','Com valor'],['ate500','Até R$ 500'],['500a2k','R$ 500 a R$ 2 mil'],['2k','Acima de R$ 2 mil'],['sem','Sem valor']];
+function dvn2Passa(d){ if(DVN2.uf&&dvnUF(d)!==DVN2.uf) return false; if(!DVN2.val) return true; const v=dvnValor(d)||0;
+  return DVN2.val==='com'?v>0:DVN2.val==='sem'?!v:DVN2.val==='ate500'?v>0&&v<=500:DVN2.val==='500a2k'?v>500&&v<=2000:DVN2.val==='2k'?v>2000:true; }
+{ const _dl=dvnLista; dvnLista=function(){ const r=_dl.apply(this,arguments); try{ r.ufs=[...new Set(r.base.map(dvnUF).filter(Boolean))].sort();
+      if(DVN2.uf||DVN2.val){ r.base=r.base.filter(dvn2Passa); r.L=r.L.filter(dvn2Passa);
+        r.c={abertas:r.base.filter(d=>d.st!=='resolvida').length,apareceu:r.base.filter(d=>d.st==='apareceu').length,resolvida:r.base.filter(d=>d.st==='resolvida').length,todas:r.base.length}; }
+      const cli=d=>String(d.cli||'').trim().toUpperCase();
+      if(DVN2.ord==='az') r.L.sort((a,b)=>cli(a).localeCompare(cli(b),'pt-BR')||(b.n||0)-(a.n||0));
+      else if(DVN2.ord==='za') r.L.sort((a,b)=>cli(b).localeCompare(cli(a),'pt-BR')||(b.n||0)-(a.n||0));
+      else if(DVN2.ord==='vmais') r.L.sort((a,b)=>(dvnValor(b)||0)-(dvnValor(a)||0));
+      else if(DVN2.ord==='vmenos') r.L.sort((a,b)=>(dvnValor(a)||Infinity)-(dvnValor(b)||Infinity));
+      dvnLista.ultima=r; }catch(e){} return r; }; }
+function dvn2Barra(){ const box=document.getElementById('dvn'); if(!box) return; const bar=box.querySelector('.dvn-bar'); if(!bar) return; const r=dvnLista.ultima; if(!r) return;
+  let b=document.getElementById('dvn2'); if(!b){ b=document.createElement('div'); b.id='dvn2'; } if(b.previousElementSibling!==bar) bar.insertAdjacentElement('afterend',b);
+  const L=r.L; let tot=0,sem=0,fal=0,sob=0; const porUF=new Map();
+  for(const d of L){ const v=dvnValor(d)||0; if(!v) sem++; tot+=v; if(/falta/i.test(d.tipo||'')) fal+=v; else if(/sobra/i.test(d.tipo||'')) sob+=v; const u=dvnUF(d)||'?'; porUF.set(u,(porUF.get(u)||0)+v); }
+  const ufTop=[...porUF].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const ufs=r.ufs||[]; if(DVN2.uf&&!ufs.includes(DVN2.uf)) ufs.push(DVN2.uf);
+  const sel=(id,ops,val,tit)=>`<select id="${id}" class="dvn-sel" title="${tit}" aria-label="${tit}">${ops.map(([k,t])=>`<option value="${k}" ${val===k?'selected':''}>${t}</option>`).join('')}</select>`;
+  const filtros=!!(DVN2.uf||DVN2.val||DVN2.ord);
+  const h=`<div class="dvn2-res"><div><span>Valor na tela</span><b>${fmtR(tot)}</b><small>${fmtN(L.length)} divergência(s)${sem?` · ${fmtN(sem)} sem valor`:''}</small></div>
+      <div><span>Em faltas</span><b style="color:var(--no)">${fmtR(fal)}</b></div><div><span>Em sobras</span><b>${fmtR(sob)}</b></div>
+      ${ufTop.length?`<div class="dvn2-uf"><span>Por UF</span><p>${ufTop.map(([u,v])=>`<button type="button" class="dvn2-ufb${DVN2.uf===u?' on':''}" data-dvn2-uf="${esc(u==='?'?'':u)}">${esc(u)} <b>${fmtR(v)}</b></button>`).join('')}</p></div>`:''}</div>
+    <div class="dvn2-f">${sel('dvn2-uf',[['','Todas as UFs'],...ufs.map(u=>[u,u])],DVN2.uf,'Filtrar por UF')}${sel('dvn2-val',DVN2_VAL,DVN2.val,'Filtrar por valor')}${sel('dvn2-ord',[['','Mais novas primeiro'],['az','Cliente A–Z'],['za','Cliente Z–A'],['vmais','Maior valor primeiro'],['vmenos','Menor valor primeiro']],DVN2.ord,'Ordem')}${filtros?'<button type="button" class="btn mini" id="dvn2-limpa">✕ Limpar filtros</button>':''}</div>`;
+  if(b.dataset.h!==h){ b.dataset.h=h; b.innerHTML=h; } }
+{ const _dm2=dvnMontar; dvnMontar=function(){ const r=_dm2.apply(this,arguments); try{ dvn2Barra(); }catch(e){} return r; }; }
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.id||!/^dvn2-/.test(t.id)) return; DVN2[t.id.slice(5)]=t.value; dvn2Guardar(); dvnMontar(); });
+document.addEventListener('click',e=>{ const u=e.target.closest&&e.target.closest('[data-dvn2-uf]'); if(u){ DVN2.uf=DVN2.uf===u.dataset.dvn2Uf?'':u.dataset.dvn2Uf; dvn2Guardar(); dvnMontar(); return; }
+  if(e.target.id==='dvn2-limpa'){ DVN2.uf=''; DVN2.val=''; DVN2.ord=''; dvn2Guardar(); dvnMontar(); } });
+(function(){ const st=document.createElement('style'); st.id='dvn2-st'; st.textContent=`
+#dvn2{display:flex;flex-direction:column;gap:10px;margin:10px 0 12px}
+#dvn2 .dvn2-res{display:flex;flex-wrap:wrap;gap:8px}
+#dvn2 .dvn2-res>div{flex:1 1 150px;background:var(--sup);border:1px solid var(--linha);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#dvn2 .dvn2-res span{font-size:12px;font-weight:700;color:var(--mudo);text-transform:uppercase;letter-spacing:.4px}
+#dvn2 .dvn2-res b{font-size:20px;font-variant-numeric:tabular-nums}
+#dvn2 .dvn2-res small{color:var(--mudo);font-size:12px}
+#dvn2 .dvn2-uf{flex:2 1 280px!important}
+#dvn2 .dvn2-uf p{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}
+#dvn2 .dvn2-ufb{border:1px solid var(--linha);background:var(--sup2);color:var(--tinta);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#dvn2 .dvn2-ufb b{font-size:13px;font-weight:600;margin-left:4px}
+#dvn2 .dvn2-ufb.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+#dvn2 .dvn2-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:699px){ #dvn2 .dvn2-res>div{flex:1 1 calc(50% - 8px)} #dvn2 .dvn2-f select{flex:1 1 calc(50% - 8px)} }`; document.head.appendChild(st); })();
+
+/* ---- 4) Simulação: tirar CLIENTES e NF (antes só cidades) ("deixar opção de tirar clientes e NF") ----
+   Mesmo jeito das cidades: digita no filtro, clica para tirar, clica de novo para voltar. Só muda a conta da simulação
+   (nada é apagado); as notas tiradas também não são cobradas na conferência enquanto a simulação estiver ligada. */
+function simCliSel(){ if(!(SIM.cliSel instanceof Set)) SIM.cliSel=new Set(SIM.cliSel||[]); return SIM.cliSel; }
+function simNfSel(){ if(!(SIM.nfSel instanceof Set)) SIM.nfSel=new Set(SIM.nfSel||[]); return SIM.nfSel; }
+function simItFora(row){ return simCliSel().has(N(row.dest||''))||simNfSel().has(z(row.nf)); }
+function simItLista(){ const cl=new Map(), nf=new Map();
+  for(const {row,rom} of todasLinhas()){ if(volNum(row.vol)===0) continue; const k=N(row.dest||''); if(k){ const o=cl.get(k)||{nome:String(row.dest||'').toUpperCase(),n:0,v:0}; o.n++; o.v+=volNum(row.vol)||0; cl.set(k,o); }
+    const kn=z(row.nf); if(kn&&!nf.has(kn)) nf.set(kn,{nf:row.nf,ped:row.ped,dest:String(row.dest||'').toUpperCase(),cid:String(row.cid||'').toUpperCase(),v:volNum(row.vol)||0,rom:rom.numero||''}); }
+  const sc=simCliSel(), sn=simNfSel(), q=N(SIM.itQ||''), qd=String(SIM.itQ||'').replace(/\D/g,'');
+  const vc=[...cl].filter(([k])=>sc.has(k)||(q.length>=2&&k.includes(q))).sort((a,b)=>sc.has(b[0])-sc.has(a[0])||b[1].v-a[1].v).slice(0,40);
+  const vn=[...nf].filter(([k,o])=>sn.has(k)||(qd.length>=3&&(k.includes(qd)||z(o.ped).includes(qd)))).sort((a,b)=>sn.has(b[0])-sn.has(a[0])).slice(0,40);
+  const tir=sc.size+sn.size;
+  return `<div class="sim-cid sim-it"><div class="sim-cid-top"><h3>Tirar clientes ou NF</h3><input type="search" id="sim-it-q" placeholder="🔎 Cliente, NF ou pedido" aria-label="Filtrar cliente, NF ou pedido" value="${esc(SIM.itQ||'')}" autocomplete="off"><small>Clique num cliente (todas as notas dele) ou numa NF para tirar da conta; clique de novo para voltar.${tir?` <b>${fmtN(sc.size)}</b> cliente(s) e <b>${fmtN(sn.size)}</b> NF tirada(s) · <button type="button" class="btn mini" id="sim-it-limpa">Voltar todos</button>`:''}</small></div>
+    ${vc.length?`<p class="sim-it-t">Clientes</p><div class="sim-cid-l">${vc.map(([k,o])=>`<button type="button" class="sim-cid-b${sc.has(k)?' on':''}" data-sim-cli="${esc(k)}" aria-pressed="${sc.has(k)}">${sc.has(k)?'✕ ':''}${esc(o.nome)} <small>${fmtN(o.n)} NF · ${fmtN(o.v)} vol.</small></button>`).join('')}</div>`:''}
+    ${vn.length?`<p class="sim-it-t">Notas</p><div class="sim-cid-l">${vn.map(([k,o])=>`<button type="button" class="sim-cid-b${sn.has(k)?' on':''}" data-sim-nf="${esc(k)}" aria-pressed="${sn.has(k)}">${sn.has(k)?'✕ ':''}NF ${esc(o.nf)} <small>${esc(o.dest.slice(0,26))} · ${fmtN(o.v)} vol.</small></button>`).join('')}</div>`:''}
+    ${!vc.length&&!vn.length?`<small class="sub">${q?'Nada com esse nome ou número nos romaneios de hoje.':'Nenhum cliente nem NF tirada. Digite no filtro para achar e tirar.'}</small>`:''}</div>`; }
+document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('[data-sim-cli],[data-sim-nf]'); if(c){ const s=c.dataset.simCli!=null?simCliSel():simNfSel(), k=c.dataset.simCli!=null?c.dataset.simCli:c.dataset.simNf; s.has(k)?s.delete(k):s.add(k); SIM._fc=null; simRender(); return; }
+  if(e.target.id==='sim-it-limpa'){ simCliSel().clear(); simNfSel().clear(); SIM._fc=null; simRender(); } });
+document.addEventListener('input',e=>{ if(e.target.id!=='sim-it-q') return; SIM.itQ=e.target.value; clearTimeout(SIM.tit); SIM.tit=setTimeout(()=>{ const pos=e.target.selectionStart; simRender(); const n=document.getElementById('sim-it-q'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(x){} } },250); });
+(function(){ const st=document.createElement('style'); st.textContent='.sim-it .sim-it-t{margin:8px 0 4px;font-size:12px;font-weight:700;color:var(--mudo);text-transform:uppercase;letter-spacing:.4px;text-align:center}'; document.head.appendChild(st); })();
+
+/* ---- Manual ---- */
+try{ const sec=id=>MAN.find(x=>x.id===id); const troca=(id,tit,txt)=>{ const s=sec(id); if(!s) return; const p=s.passos.find(x=>x[0]===tit); if(p) p[1]=txt; else s.passos.push([tit,txt]); };
+  troca('conftotal','Cores por origem','Na lista por romaneio, a barra de conferência tem a cor da origem: roxo = CAJ, azul = MESA e EXTRA, amarelo = DF. As outras origens ficam na cor padrão. A mesma cor aparece na tabela de Romaneios.');
+  troca('romaneios','Notas do romaneio','No computador, “Ver notas” abre o romaneio logo abaixo da tabela, antes do “Carregados” — não precisa descer a página.');
+  troca('romaneios','Simular: tirar clientes ou NF','Com “Simular sem algumas notas” ligado, além das cidades dá para tirar clientes (todas as notas dele) ou NF avulsas: digite no filtro “Cliente, NF ou pedido”, clique para tirar e clique de novo para voltar. Nada é apagado; só muda a conta.');
+  troca('divergencias','Resumo de valor e filtros','Abaixo dos botões Abertas/Apareceram/Resolvidas/Todas: o valor das divergências na tela (total, em faltas, em sobras e por UF) e os filtros por UF, por valor (com valor, até R$ 500, R$ 500 a 2 mil, acima de R$ 2 mil, sem valor) e a ordem (mais novas, cliente A–Z ou Z–A, maior ou menor valor). Clicar numa UF do resumo filtra por ela. Os filtros ficam guardados neste aparelho; “✕ Limpar filtros” volta tudo.');
+  troca('cargos','Health Path','Em Acessos, “Health Path (KM e frete)” libera para a pessoa o botão do Health Path: na barra lateral (computador e tablet) ou o botão redondo (celular). Abre numa janela que fica por cima, com as cores do Health Search, e não fecha sozinha — o “–” só minimiza, e a conta continua lá. A planilha de motoristas já vem do banco, sem precisar carregar.');
+}catch(e){}
+/* v11.0.19: com a janela do Health Path aberta, o "Salvar" flutuante não fica por cima dela (Ctrl+S continua salvando) */
+(function(){ const st=document.createElement('style'); st.id='hp-salvar-st'; st.textContent='html.hp-aberto #hs-salvar{display:none!important}'; document.head.appendChild(st); })();
 /* fim v11.0.12 */
 </script>
 

@@ -2025,6 +2025,33 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         R.push(![...document.scripts].some(sc=>/toast\(`⚠ \$\{b\.usuario\}/.test(sc.textContent))); return R.join('|'); }
       finally{ document.querySelectorAll('.eq-not').forEach(c=>c.remove()); } });
     ok(eq==='true|true|true|true|true','11.0.18: aviso de bipe da equipe em cartão (quem, o que, pedido/NF, hora), cor do app, no máximo 3, ✕ fecha ('+eq+')'); }
+  { const m19=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const lix=[]; const html=document.documentElement;
+      const dv0=JSON.stringify(DVN2), dvv=dvnValor, dvc=dvCidade, cli0=[...simCliSel()], nf0=[...simNfSel()], ric=html.classList.contains('rail-ic');
+      try{ /* 1) cor por origem: roxo CAJ, azul MESA/EXTRA, amarelo DF, o resto na cor padrão */
+        R.push([enxOrigem('CAJ','10'),enxOrigem('MESA',''),enxOrigem('MG','EXTRA 2'),enxOrigem('DF','7'),enxOrigem('MG','5')].join(',')==='caj,mesa,mesa,df,');
+        let b2=document.getElementById('rom-b2'); if(!b2){ b2=document.createElement('div'); b2.id='rom-b2'; document.body.appendChild(b2); lix.push(b2); }
+        const tr=document.createElement('div'); tr.className='b2-tr'; tr.innerHTML='<span class="a1-base">DF</span><span>123</span><span class="a1-bar"><i></i></span>'; b2.appendChild(tr); lix.push(tr);
+        enxOrMarcar(); R.push(tr.dataset.or==='df'&&getComputedStyle(tr.querySelector('.a1-bar i')).backgroundColor.replace(/\s/g,'')!=='rgba(0,0,0,0)');
+        /* 5) romaneio aberto logo abaixo da tabela (antes do Carregados) */
+        let l=document.getElementById('lista-rom'); if(!l){ l=document.createElement('div'); l.id='lista-rom'; lix.push(l); }
+        if(l.parentNode!==b2.parentNode) { if(lix.includes(l)) b2.parentNode.appendChild(l); }
+        const pai=b2.parentNode; pai.appendChild(document.createElement('hr')); lix.push(pai.lastElementChild); pai.appendChild(l); html.classList.add('rail-ic'); enxRomAberto(); R.push(b2.nextElementSibling===l);
+        /* 3) divergências: filtro por UF e por valor */
+        dvnValor=d=>d.v; dvCidade=d=>d.c; Object.assign(DVN2,{uf:'MG',val:'2k',ord:''});
+        R.push(dvn2Passa({v:2500,c:'Uberaba/MG'})&&!dvn2Passa({v:2500,c:'Franca/SP'})&&!dvn2Passa({v:300,c:'Uberaba/MG'}));
+        Object.assign(DVN2,{uf:'',val:'sem'}); R.push(dvn2Passa({v:0,c:'X/SP'})&&!dvn2Passa({v:10,c:'X/SP'})&&typeof dvn2Barra==='function');
+        /* 4) simulação: tirar cliente inteiro ou NF avulsa */
+        simCliSel().clear(); simNfSel().clear(); simCliSel().add(N('Cliente Inventado')); simNfSel().add(z('555'));
+        R.push(simItFora({dest:'cliente inventado',nf:'1'})&&simItFora({dest:'Outro',nf:'555'})&&!simItFora({dest:'Outro',nf:'1'}));
+        /* 2) Health Path nas cores do app; o Salvar não fica por cima da janela */
+        const j=document.createElement('div'); j.id='hp-jan'; const f=document.createElement('iframe'); f.srcdoc='<html><body>x</body></html>'; j.appendChild(f); document.body.appendChild(j); lix.push(j);
+        await new Promise(r=>{ f.onload=r; setTimeout(r,1500); }); hpCores();
+        const dd=f.contentDocument, tin=getComputedStyle(html).getPropertyValue('--tinta').trim();
+        R.push(!!dd&&!!tin&&dd.documentElement.style.getPropertyValue('--acento').trim()===tin&&dd.documentElement.style.getPropertyValue('--papel').trim()===getComputedStyle(html).getPropertyValue('--papel').trim());
+        const sv=document.getElementById('hs-salvar'); html.classList.add('hp-aberto'); R.push(!sv||getComputedStyle(sv).display==='none'); html.classList.remove('hp-aberto');
+        return R.join('|'); }
+      finally{ lix.reverse().forEach(e=>e.remove()); dvnValor=dvv; dvCidade=dvc; Object.assign(DVN2,JSON.parse(dv0)); simCliSel().clear(); cli0.forEach(x=>simCliSel().add(x)); simNfSel().clear(); nf0.forEach(x=>simNfSel().add(x)); if(!ric) html.classList.remove('rail-ic'); } });
+    ok(m19==='true|true|true|true|true|true|true|true','11.0.19: cor por origem (CAJ/MESA-EXTRA/DF), romaneio aberto acima do Carregados, filtros das divergências, tirar cliente/NF na simulação, Health Path nas cores do app ('+m19+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 07/12/2026 05:47 · versão 11.0.18
+Gerado em 07/12/2026 07:15 · versão 11.0.19
 
 
 ## a1
@@ -370,6 +370,9 @@ Gerado em 07/12/2026 05:47 · versão 11.0.18
 - `dvavDaNota` — linha 10216
 - `dvavFoto` — linha 10250
 - `dvavVoltar` — linha 10251
+- `dvn2Barra` — linha 15348
+- `dvn2Guardar` — linha 15334
+- `dvn2Passa` — linha 15337
 - `dvnAcao` — linha 13404
 - `dvnBaixa` — linha 13405
 - `dvnDia` — linha 13346
@@ -385,6 +388,7 @@ Gerado em 07/12/2026 05:47 · versão 11.0.18
 - `dvnQtdTxt` — linha 13354
 - `dvnTipo` — linha 13356
 - `dvnTot` — linha 13349
+- `dvnUF` — linha 15335
 - `dvnValor` — linha 13351
 - `dvpIgnorado` — linha 15054
 - `dvrConta` — linha 12016
@@ -431,9 +435,12 @@ Gerado em 07/12/2026 05:47 · versão 11.0.18
 - `enxMuMarca` — linha 15067
 - `enxOpFechar` — linha 14966
 - `enxOpMais` — linha 14964
+- `enxOrMarcar` — linha 15292
+- `enxOrigem` — linha 15290
 - `enxRailAplicar` — linha 15077
 - `enxRailOff` — linha 15075
 - `enxRailPor` — linha 15076
+- `enxRomAberto` — linha 15310
 
 ## eq
 - `eqNotificar` — linha 15261
@@ -641,6 +648,7 @@ Gerado em 07/12/2026 05:47 · versão 11.0.18
 - `hpCadHash` — linha 15168
 - `hpCadLocal` — linha 15167
 - `hpCadSinc` — linha 15170
+- `hpCores` — linha 15317
 - `hpFechar` — linha 14489
 - `hpFoco` — linha 14481
 - `hpJanArrastar` — linha 15206
@@ -1316,10 +1324,14 @@ Gerado em 07/12/2026 05:47 · versão 11.0.18
 - `simCalc` — linha 4838
 - `simCidLista` — linha 4846
 - `simCidSel` — linha 4834
+- `simCliSel` — linha 15383
 - `simEhMesa` — linha 4836
 - `simFora` — linha 4833
 - `simGrava` — linha 11081
+- `simItFora` — linha 15385
+- `simItLista` — linha 15386
 - `simNao` — linha 12274
+- `simNfSel` — linha 15384
 - `simRegistrar` — linha 4906
 - `simRender` — linha 4842
 - `simTexto` — linha 4918
