@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 07/12/2026 03:26 · versão 11.0.11
+Gerado em 07/12/2026 03:54 · versão 11.0.12
 
 
 ## a1
@@ -415,6 +415,11 @@ Gerado em 07/12/2026 03:26 · versão 11.0.11
 - `ensinar` — linha 2682
 - `entregar` — linha 2088
 - `enviarNoZap` — linha 11230
+- `enxCt` — linha 14963
+- `enxDvCards` — linha 14919
+- `enxMenu` — linha 14926
+- `enxOpFechar` — linha 14952
+- `enxOpMais` — linha 14950
 
 ## es
 - `escalar` — linha 1708

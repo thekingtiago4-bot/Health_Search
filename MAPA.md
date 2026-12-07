@@ -971,6 +971,25 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.12 (07/12/2026) — App enxuto + Divergências em cartões
+- Pedido do Tiago: "enxuto, as abas todas simples e diretas" e "divergências estilo cards e bem intuitivas". Bloco
+  "v11.0.12 · App enxuto" (último bloco, termina em `/* fim v11.0.12 */`). Nada de código de dados foi apagado: o que saiu da
+  frente foi para o "⋯ Mais" ou para um botão ⋯.
+- Menu (computador/tablet, `html.rail-ic`): `enxMenu()` roda depois de `ricMontar` e manda para o Mais tudo fora de
+  `ENX_FICA` (operacao, conftotal, reentregas, divergencias). Os `setTimeout/setInterval(ricMontar)` antigos passaram a
+  chamar pelo nome (`()=>ricMontar()`), senão o embrulho não valia. Feriados continuam só no Mural (pedido antigo).
+- Celular: barra de baixo = Início, Divergências, Bipar, Reentregas, Mais (Buscar saiu para o Mais/☰).
+- Mural: some `.mu-kpis` e o quadro de Reentregas; ficam conferência, romaneios, divergências, feriados e agendados.
+- NexBip: `#op-bt-chave` e `#op-turno` escondidos; botão `#enx-op-mais` (⋯) abre `#enx-op-pop` que clica nos originais
+  (`op-bt-chave`, `op-desf2`, `op-fechar`). Some o texto de explicação do topo.
+- Conferência: `#op-cards` escondido (os quadros do `#ct-a1` ainda clicam neles). `#enx-ct` mostra "⚠ N problemas" e
+  "Mostrando: … · ✕ ver tudo" quando há filtro.
+- Divergências: `#enx-dv` transforma `.dvn-tr` em cartões (grade, uma coluna até 640 px); `enxDvCards` troca os textos
+  ("✔ Dar baixa", "↺ Reabrir") e marca `.enx-res`. A edição em lista (`.dvn-ed`) continua igual.
+- Celular: `table.tb-cartao` sem `thead` e sem `min-width` (antes os valores dos bipes ficavam fora da tela).
+- Manual: Primeiros passos (Mural, Menu, Barra de baixo), NexBip (⋯), Conferência (Problemas), Divergências (Cartões).
+  Fotos refeitas (`VERS manual.js` 8). Teste "11.0.12" na regressão.
+
 ### v11.0.11 (07/12/2026) — Ícones e logo em roxo; bússola roxa na abertura e no login
 - Pedido do Tiago: "trocar as miniaturas" e "deixar o roxo presente na tela de login (animação)". `icon-192/512.png` e as 4 PNG
   embutidas (favicon, `.marca img`, `topo-i` da introdução, capa do Manual) tiveram o verde-água trocado por roxo (script de

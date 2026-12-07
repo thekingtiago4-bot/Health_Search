@@ -1668,7 +1668,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         S.cargos['u-cf']='lider'; cargoAplicar(); irPara('ajustes'); R.push(getComputedStyle(document.querySelector('#aj-som')).display!=='none'); }
       finally{ Store.modo=mo; NV.user=us; NV.perfil=pf; S.cargos=JSON.parse(cg); try{ cargoAplicar(); }catch(e){} try{ muralFechar(); }catch(e){} irPara('operacao'); }
       return R.join('|'); });
-    ok(cf==='acesso|reentregas|reentregas|reentregas|reentregas|divergencias|geo|checklist|ajustes+checklist+divergencias+geo+reentregas|Trocar+Ordem+Teclas|false/false/true/true|F||true','11.0.02: Administrativo (ex-Conferente) só vê Mural enxuto, Reentregas, Divergências, Mapa, Checklist e Ajustes de senha/ordem/atalhos ('+cf+')'); }
+    ok(cf==='acesso|reentregas|reentregas|reentregas|reentregas|divergencias|geo|checklist|ajustes+checklist+divergencias+geo+reentregas|Trocar+Ordem+Teclas|false/false/true/false|F||true','11.0.02: Administrativo (ex-Conferente) só vê Mural enxuto, Reentregas, Divergências, Mapa, Checklist e Ajustes de senha/ordem/atalhos ('+cf+')'); }
   { const sel=await p.evaluate(()=>{ const f0=LS.getItem(OP_FILA); try{ LS.setItem(OP_FILA,JSON.stringify([{local_id:'z1'},{local_id:'z2'}])); opFilaSelo(); const a=(document.getElementById('op-fila-selo')||{}).textContent||'';
         LS.setItem(OP_FILA,'[]'); opFilaSelo(); return /2/.test(a)+'|'+!document.getElementById('op-fila-selo'); } finally{ LS.setItem(OP_FILA,f0||'[]'); } });
     ok(sel==='true|true','sem internet: selo mostra bipes guardados e some quando sobem ('+sel+')'); }
@@ -1901,7 +1901,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         R.push(getComputedStyle(is[0]).backgroundColor===rgb(cor('--pbBarra'))&&getComputedStyle(is[1]).backgroundColor===rgb('#FFFFFF')); d.remove(); pbTemaPor('claro');
         R.push(!/5EEAD4|2DD4BF/i.test(hsCineHtml()));
         pbBnMontar(); const bn=document.getElementById('pb-bn'); R.push(bn.querySelectorAll('[data-pb-ir]').length);
-        acTela=t=>t==='buscar'; pbBnMontar(); R.push(['operacao','reentregas','buscar'].map(t=>bn.querySelector(`[data-pb-ir="${t}"]`).hidden).join('/'));
+        acTela=t=>t==='divergencias'; pbBnMontar(); R.push(['operacao','reentregas','divergencias'].map(t=>bn.querySelector(`[data-pb-ir="${t}"]`).hidden).join('/'));
         muralAbrir(); R.push(!document.getElementById('pb-bipar')); muralFechar(); acTela=at; muralAbrir(); R.push(!!document.getElementById('pb-bipar'));
         document.getElementById('pb-bipar').click(); R.push(!document.getElementById('t-operacao').hidden);
         return R.join('|'); }
@@ -1912,6 +1912,25 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         muralFechar(); nvTela('<p>x</p>'); pbBnMontar(); R.push(document.documentElement.classList.contains('pb-bn-on')); nvFechar(); pbBnMontar(); R.push(document.documentElement.classList.contains('pb-bn-on'));
         return R.join('|'); } finally{ try{ nvFechar(); }catch(e){} } });
     ok(rx==='true|true|false|true','11.0.11: bússola roxa na abertura e no login; barra de baixo não aparece na tela de entrar ('+rx+')'); }
+  { const ex=await p.evaluate(async()=>{ const R=[]; const b0=JSON.stringify(OP.bipes||[]), f0=OP.filtro, d0=JSON.stringify(S.divergencias||[]);
+      try{ muralFechar(); irPara('operacao'); ricMontar();
+        const vis=[...document.querySelectorAll('.nav button[data-tela]')].filter(b=>b.offsetParent&&!b.classList.contains('ric-fora')).map(b=>b.dataset.tela);
+        R.push(vis.length>0&&vis.every(t=>ENX_FICA.includes(t)));
+        R.push((RIC.fora||[]).some(b=>b.dataset.tela==='buscar')&&(RIC.fora||[]).some(b=>b.dataset.tela==='romaneios'));
+        ricAbrir(); const fe=document.querySelector('#ric-pop [data-ric="romaneios"]'); if(fe) fe.click(); R.push(!document.getElementById('t-romaneios').hidden&&!RIC.aberto);
+        irPara('operacao'); opRender(); const mb=document.getElementById('enx-op-mais'); let n=0; const ch=document.getElementById('op-bt-chave'); const cf=()=>{ n++; }; ch.addEventListener('click',cf,true);
+        mb.click(); const pop=document.getElementById('enx-op-pop'); R.push(!!pop&&pop.querySelectorAll('[data-enx-op]').length===3&&getComputedStyle(ch).display==='none');
+        pop.querySelector('[data-enx-op="op-bt-chave"]').click(); ch.removeEventListener('click',cf,true); document.querySelectorAll('.fundo').forEach(f=>f.remove());
+        R.push(n===1&&!document.getElementById('enx-op-pop'));
+        const h=hojeISO(); OP.dia=h; OP.filtro='todos'; OP.bipes=[{local_id:'x1',dia:h,nf:'999001',ped:'1',vol:1,tot:1,status:'fora',usuario:'T',tipo:'numero:teclado',criado_em:new Date().toISOString()}];
+        irPara('conftotal'); opRender(); const pr=document.querySelector('#enx-ct .enx-pr'); R.push(!!pr&&getComputedStyle(document.getElementById('op-cards')).display==='none');
+        pr.click(); R.push(OP.filtro==='prob'&&!!document.querySelector('#enx-ct [data-enx-f="todos"]')); document.querySelector('#enx-ct [data-enx-f="todos"]').click(); R.push(OP.filtro==='todos');
+        S.divergencias=[{id:'e1',n:1,d:h,nf:'123',ped:'9',tipo:'FALTA DE VOLUME',qtd:1,st:'aberta',cli:'CLIENTE TESTE',hist:[]}]; irPara('divergencias'); dvnMontar();
+        const tab=document.querySelector('#dvn .dvn-tab'); const bx=document.querySelector('#dvn [data-dvn-baixa]'); R.push(!!tab&&getComputedStyle(tab).display==='grid'&&!!bx&&/Dar baixa/.test(bx.textContent));
+        muralAbrir(); const k=document.querySelector('#mural .mu-kpis'); R.push(!k||getComputedStyle(k).display==='none'); muralFechar();
+        return R.join('|'); }
+      finally{ OP.bipes=JSON.parse(b0); OP.filtro=f0; S.divergencias=JSON.parse(d0); try{ ricFechar(); muralFechar(); }catch(e){} document.querySelectorAll('.fundo,#enx-op-pop').forEach(f=>f.remove()); irPara('operacao'); opRender(); } });
+    ok(ex==='true|true|true|true|true|true|true|true|true|true','11.0.12: menu enxuto (resto no Mais), ⋯ do NexBip, Problemas na Conferência, Divergências em cartões, Início simples ('+ex+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
