@@ -1890,6 +1890,23 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ acPode=cm; document.querySelectorAll('.fundo').forEach(f=>f.remove()); S.romaneios=JSON.parse(r0); Store.modo=mo; irPara('operacao'); } });
     ok(ne==='true|true|5/JUNDIAI/SP/2/CAJAMAR/1|true|true','11.0.08: botão direito na NF da Conferência edita volumes e cidade, guarda o antigo, só Líder pra cima ('+ne+')'); }
+  { const pb=await p.evaluate(()=>{ const R=[]; const at=acTela, t0=localStorage.getItem('healthSearch.tema');
+      try{ pbTemaPor('escuro'); R.push(document.documentElement.dataset.tema+'/'+localStorage.getItem('healthSearch.tema'));
+        pbTemaPor('claro'); R.push(document.documentElement.dataset.tema); pbTemaPor('auto'); R.push(localStorage.getItem('healthSearch.tema')===null);
+        irPara('ajustes'); R.push(document.querySelectorAll('#pb-tema-card [data-pb-tema]').length);
+        document.querySelector('#pb-tema-card [data-pb-tema="escuro"]').click(); R.push(document.documentElement.dataset.tema+'/'+!!document.querySelector('#pb-tema-card [data-pb-tema="escuro"].on'));
+        const cor=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim().toUpperCase();
+        const d=document.createElement('div'); d.id='ct-a1'; d.innerHTML=a1Barra(5,10,2); document.body.appendChild(d); const is=d.querySelectorAll('.a1-bar i');
+        const rgb=h=>{ const c=document.createElement('i'); c.style.color=h; document.body.appendChild(c); const r=getComputedStyle(c).color; c.remove(); return r; };
+        R.push(getComputedStyle(is[0]).backgroundColor===rgb(cor('--pbBarra'))&&getComputedStyle(is[1]).backgroundColor===rgb('#FFFFFF')); d.remove(); pbTemaPor('claro');
+        R.push(!/5EEAD4|2DD4BF/i.test(hsCineHtml()));
+        pbBnMontar(); const bn=document.getElementById('pb-bn'); R.push(bn.querySelectorAll('[data-pb-ir]').length);
+        acTela=t=>t==='buscar'; pbBnMontar(); R.push(['operacao','reentregas','buscar'].map(t=>bn.querySelector(`[data-pb-ir="${t}"]`).hidden).join('/'));
+        muralAbrir(); R.push(!document.getElementById('pb-bipar')); muralFechar(); acTela=at; muralAbrir(); R.push(!!document.getElementById('pb-bipar'));
+        document.getElementById('pb-bipar').click(); R.push(!document.getElementById('t-operacao').hidden);
+        return R.join('|'); }
+      finally{ acTela=at; try{ muralFechar(); }catch(e){} if(t0===null) localStorage.removeItem('healthSearch.tema'); else localStorage.setItem('healthSearch.tema',t0); aplicarTema(); pbBnMontar(); irPara('operacao'); } });
+    ok(pb==='escuro/escuro|claro|true|3|escuro/true|true|true|5|true/true/false|true|true|true','11.0.10: tema claro/escuro por aparelho, barras roxas com divergência branca, abertura P&B, barra de baixo segue os acessos ('+pb+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

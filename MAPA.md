@@ -971,6 +971,27 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.10 (07/12/2026) — Preto e branco, tema claro/escuro, barras roxas, barra de baixo no celular
+- Escolha do Tiago (amostras `kid2`): claro = fundo branco, letras e botões pretos; escuro = o mesmo invertido. Bloco
+  "v11.0.10 · Preto e branco" (último bloco, `<style id="hs-pb">`) redefine as variáveis (`--papel`, `--sup`, `--tinta`,
+  `--teal`/`--acento` = preto ou branco, `--priTxt` invertido) para `:root[data-tema=claro]` e `[data-tema=escuro]`.
+  O bloco Grafite (v10.6.82) continua lá, mas é sobrescrito.
+- Tema por aparelho: `localStorage healthSearch.tema` (`claro`/`escuro`; sem valor = Automático, segue o aparelho).
+  `pbTemaPref`, `pbEscuro`, `pbTemaPor`; `aplicarTema` reescrito (também troca a `meta theme-color`). Cartão `#pb-tema-card`
+  em Ajustes (`pbTemaCard`, `pbTemaPos` o põe logo abaixo do Manual; nunca recebe `adm-off`). O antigo `S.tema`/`#bt-tema` ficou sem uso.
+- Cores: barras e anéis todos roxos (`--pbBarra` #5B5BD6 / #8B8DF7 no escuro), inclusive 100%; o pedaço em divergência
+  fica branco (`--pbDiv`; preto no claro, senão some). Feito por CSS em cima do estilo inline (`.a1-bar i[style*="--acento"]`,
+  `.mu-rb i[style*="--teal"]`, `.a1-ring/.mu-ring/.ct-anel` redefinem `--ok/--ag`). Divergência em número = vermelho (`--no`).
+  Etiqueta "em andamento" preta, "não começou" contorno, "completo" cinza. Etiquetas de base neutras (`.a1-base`, `.base`).
+- Abertura: wrapper de `hsCineHtml` troca os verde-água por branco/cinza (o quadro da bússola vira ícone preto); fundo, nome,
+  pinos, rota e partículas seguem `--papel`/`--tinta`. Logo da barra: `grayscale` (+`invert` no escuro).
+- Celular (≤ 860 px): barra de baixo `#pb-bn` (`pbBnMontar`, `html.pb-bn-on`): Início (Mural; `cfinicio` no modo simples),
+  Buscar, Bipar (redondo, NexBip), Reentregas, Mais (clica no `#mb-menu`). Tela não liberada (`acTela`) fica invisível.
+  Some com câmera, janela (`.fundo`) ou menu aberto. `#hs-salvar` sobe acima dela.
+- Mural/Início: botão "📷 Bipar agora" (`#pb-bipar`, `data-mural-ir="operacao"`) ao lado do "Entrar no programa", só com NexBip liberado.
+- Manual: Primeiros passos (Início, Menu, Barra de baixo, Cores) e Ajustes (🎨 Tema); fotos refeitas no tema claro.
+- Teste novo na regressão (11.0.10): tema, cartão de tema, cor das barras, abertura sem verde-água, barra de baixo com acessos, Bipar agora.
+
 ### v11.0.09 (07/12/2026) — Só "Usuário" e "Administrador"; acessos liberados por pessoa; Manual com fotos das 3 máquinas
 - Tiago: "teremos apenas Usuário e Admin, cada cadastro eu libero as funcionalidades individualmente".
 - Bloco no fim do script. `S.acessos[userId]={t:[telas],a:[ações],em,por,antes}` em `s:acessos` (NUV_CAMPOS; `NUV_SO_ADMIN`;
