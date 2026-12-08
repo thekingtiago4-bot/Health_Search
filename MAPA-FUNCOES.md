@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 07/12/2026 07:44 · versão 11.0.20
+Gerado em 08/12/2026 05:51 · versão 11.0.21
 
 
 ## a1
@@ -438,6 +438,7 @@ Gerado em 07/12/2026 07:44 · versão 11.0.20
 - `enxMuMarca` — linha 15067
 - `enxOpFechar` — linha 14966
 - `enxOpMais` — linha 14964
+- `enxOrAgrupar` — linha 15441
 - `enxOrMarcar` — linha 15292
 - `enxOrigem` — linha 15290
 - `enxRailAplicar` — linha 15077

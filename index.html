@@ -1324,7 +1324,7 @@ root.hsFetchComPrazo=function(url,op){ op=op||{}; if(op.signal) return fetch(url
 (function(root){
 const V='1', P={};
 /* versão por arquivo: mudou só um arquivo de a/? suba só a dele aqui (o resto continua guardado no aparelho) */
-const VERS={'manual.js':'13'}; /* v11.0.00: fotos novas do manual */
+const VERS={'manual.js':'14'}; /* v11.0.00: fotos novas do manual */
 const url=n=>'a/'+n+'?v='+(VERS[n]||V);
 function js(n){ return new Promise((ok,er)=>{ const s=document.createElement('script'); s.src=url(n); s.async=false;
   s.onload=()=>ok(); s.onerror=()=>{ s.remove(); er(new Error('não carregou '+n+' (sem internet na primeira vez?)')); }; document.head.appendChild(s); }); }
@@ -3975,14 +3975,14 @@ async function nexAbrirSuspeitas(){ const n=nexS(); const l=nexSuspeitas(); if(!
     <datalist id="nx-mots">${NEX_MOTIVOS.map(m=>`<option value="${esc(m)}">`).join('')}</datalist><datalist id="nx-motoristas">${[...new Set([...(S.reMotoristas||[]),...(S.romaneios||[]).map(r=>String(r.motorista||'').trim().toUpperCase()).filter(Boolean)])].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
     <div class="rolagem" style="max-height:55vh;overflow:auto"><table class="nx-tab"><thead><tr><th>NF</th><th>Destinatário</th><th>Cidade</th><th class="nx-num">Vol.</th><th class="nx-num">Valor</th><th>Antes</th><th>Agora</th><th>Motivo</th><th>Motorista</th><th></th></tr></thead><tbody>${
     l.map(([k,r])=>{ const row=linha(k,r); const dj=(typeof dvAcha==='function')?dvAcha(row.ped,row.nf):null; return `<tr data-k="${esc(k)}"${dj?` data-dvid="${esc(dj.id)}" class="nx-dv"`:''}><td class="forte">${esc(z(row.nf)||'—')}${row.ped?`<small class="sec"> ped. ${esc(z(row.ped))}</small>`:''}</td><td>${esc(row.dest||'')}</td><td>${esc(row.cid||'')}${row.uf?'/'+esc(row.uf):''}</td><td class="nx-num">${(()=>{ try{ const v=volNum(row.vol); return v?fmtN(v):'—'; }catch(e){ return '—'; } })()}</td><td class="nx-num">${(()=>{ try{ const v=reValorDe(row); return v?fmtR(v):'—'; }catch(e){ return '—'; } })()}</td><td>${esc(fmtData(r.anterior))}<small class="sec"> ${esc(r.romAnt)}</small></td><td>${esc(fmtData(r.d))}<small class="sec"> ${esc(r.num)}</small></td>
-      ${dj?`<td colspan="2" class="nx-dvtxt">📦 <b>Volume que faltou chegou</b> · divergência ${dvNum(dj)}${dj.qtd?` (faltavam ${dj.qtd} vol.)`:''} — não é reentrega, vou dar baixa nela.</td><td><label class="nx-ign"><input type="checkbox" data-baixa> Dar baixa</label>${(+dj.qtd||0)>1?`<label class="nx-chq">chegaram <input type="number" data-chq min="1" max="${+dj.qtd}" value="${+dj.qtd}" inputmode="numeric"> de ${+dj.qtd}</label>`:''}</td>`:`<td><input list="nx-mots" data-mot placeholder="Motivo" autocomplete="off"></td><td><input list="nx-motoristas" data-mot2 placeholder="Motorista" autocomplete="off" style="max-width:150px"></td><td><label class="nx-ign"><input type="checkbox" data-ign> Não é reentrega</label></td>`}</tr>`; }).join('')}</tbody></table></div>
+      ${dj?`<td colspan="2" class="nx-dvtxt">📦 <b>Volume que faltou chegou</b> · divergência ${dvNum(dj)}${dj.qtd?` (faltavam ${dj.qtd} vol.)`:''} — não é reentrega. A divergência continua aberta e só sai quando o volume for bipado.</td><td><span class="nx-ign" style="color:var(--mudo)">Baixa só no bipe</span></td>`:`<td><input list="nx-mots" data-mot placeholder="Motivo" autocomplete="off"></td><td><input list="nx-motoristas" data-mot2 placeholder="Motorista" autocomplete="off" style="max-width:150px"></td><td><label class="nx-ign"><input type="checkbox" data-ign> Não é reentrega</label></td>`}</tr>`; }).join('')}</tbody></table></div>
     <div class="botoes"><button class="btn" data-a="x">Depois</button><button class="btn pri" data-a="ok">Confirmar</button></div></div>`;
   document.body.appendChild(f);
   f.addEventListener('click',e=>{ const a=e.target.closest('[data-a]'); if(!a) return; if(a.dataset.a!=='ok'){ f.remove(); return; }
     let c=0,i=0,sem=0,bx=0; for(const tr of f.querySelectorAll('tr[data-k]')){ const k=tr.dataset.k, r=n.reent[k];
       if(tr.dataset.dvid){ /* nota que estava em divergência: o volume que faltou chegou */
         const dj=dvS().find(x=>x.id===tr.dataset.dvid);
-        const cb=tr.querySelector('[data-baixa]'); const dar=!cb||cb.checked;
+        const cb=tr.querySelector('[data-baixa]'); const dar=false; /* v11.0.21 (Tiago, 08/12): carregar romaneio NUNCA dá baixa na divergência — ela só sai ao ser bipada */
         if(!dar) continue; /* v10.6.85: sem marcar "Dar baixa" a divergência continua esperando (antes sumia como ignorada) */
         r.status='ignorada'; (S.reFeito=S.reFeito||{})[k]=r.d;
         /* v10.6.26: chegou só parte (ex.: 10 dos 12) — a divergência continua aberta com o que falta, e fica no histórico */
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.20', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.21', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -11574,7 +11574,7 @@ document.addEventListener('change',e=>{ const el=e.target; if(!el.matches||!el.m
   const dv=sec('divergencias'); if(dv) dv.intro='Registre faltas e sobras de volume e seja avisado quando a nota voltar. Divergência NÃO é reentrega: ela nunca entra nas Reentregas nem nos gráficos de reentrega.';
   passo('divergencias',/Pela Busca/,'Pesquise a NF ou o pedido. Acima do resultado aparece o quadrado “Divergência”: marque, diga quantos volumes faltam, o tipo e a observação. Ao salvar, ela entra em Dados → Divergências e o quadrado fica com o número (ex.: #004 · 5 vol.).');
   passo('divergencias',/Tipos e cores/,'🟠 Falta de volume, 🟤 Sobra de volume, cinza = Outro. A mesma cor aparece na Busca, nas listas e no aviso de reentregas.');
-  passo('divergencias',/Reentrega colorida/,'Se a nota com divergência voltar num romaneio, no aviso “Reentregas detectadas” a linha vem na cor da divergência, só para avisar — ela não é lançada como reentrega. Dá para dar baixa na divergência ali mesmo.');
+  passo('divergencias',/Reentrega colorida/,'Se a nota com divergência voltar num romaneio, no aviso “Reentregas detectadas” a linha vem na cor da divergência, só para avisar — ela não é lançada como reentrega. Carregar o romaneio NÃO dá baixa: a divergência só sai quando o volume for bipado.');
   passo('divergencias',/^Registrar$/,'Bipe a nota ou preencha à mão: tipo (falta, sobra ou outro), volumes envolvidos, cliente e observação.');
   passo('atalhos',/Ações na nota/,'Na Busca, cada nota encontrada mostra: Divergência, 🔁 Reentrega (lança nas Reentregas de hoje com o motivo) e 🕘 Linha do tempo (romaneios em que a nota esteve, bipes, divergências e reentregas, em ordem de data).');
   passo('atalhos',/Desfazer/,'Depois de salvar uma divergência ou lançar uma reentrega pela Busca, aparece embaixo “↶ Desfazer” por 10 segundos. Clicou sem querer? Desfaça.');
@@ -14340,7 +14340,7 @@ try{ MAN.splice(0,MAN.length,
  {id:'reentregas',t:'Reentregas',img:'v11-reentregas',intro:'Notas que voltam a sair. Tela enxuta: o dia, a busca, os números e a tabela.',
   passos:[['Escolher o dia','Use ‹ › para ir ao dia anterior ou ao próximo. Tocando na data, escolha qualquer dia; se ainda não existir, o app pergunta se cria.'],
    ['Lançar','Bipe a chave da NF-e (44 dígitos) ou digite o número da NF e Enter. O app preenche a linha. O motorista entra como BASE; troque na linha se for outro.'],
-   ['Reentregas detectadas','A linha de aviso mostra as notas que voltaram nos romaneios de hoje. A janela mostra NF, cliente, cidade, volumes e valor de cada nota e tem duas abas: Reentregas (digite o motivo) e Divergências que chegaram (marque “Dar baixa” — ele vem desmarcado de propósito). Abre uma janela só por vez; depois de Confirmar ela não volta, a não ser que tenha ficado nota sem motivo. A janela automática aparece só para quem tem a permissão “Receber os avisos” nos Acessos (e o Administrador), depois do login.'],
+   ['Reentregas detectadas','A linha de aviso mostra as notas que voltaram nos romaneios de hoje. A janela mostra NF, cliente, cidade, volumes e valor de cada nota e tem duas abas: Reentregas (digite o motivo) e Divergências que chegaram (só aviso: carregar o romaneio não dá baixa — a divergência só sai quando o volume for bipado). Abre uma janela só por vez; depois de Confirmar ela não volta, a não ser que tenha ficado nota sem motivo. A janela automática aparece só para quem tem a permissão “Receber os avisos” nos Acessos (e o Administrador), depois do login.'],
    ['Menu ⋯','Imprimir, Exportar planilha (perguntam se é só o dia ou o mês inteiro), Novo dia, Fazer backup, Api-Key do Meu Danfe e Apagar dia (administrador).'],
    ['Painel','A aba Painel traz os gráficos: clientes, valores, meses, regiões, tipos e estados.']]},
  {id:'divergencias',t:'Divergências',img:'v11-divergencias',intro:'Falta, sobra ou outro problema de volume registrado na conferência.',
@@ -15434,6 +15434,36 @@ document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.ta
 html.rail-ic #ct-a1 .a1-ring .a1-lb{top:calc(50% + 21px);font-size:12px}`; document.head.appendChild(st); })();
 try{ const s=MAN.find(x=>x.id==='conftotal'); if(s){ const t='Clique no círculo da porcentagem para trocar entre o quanto já foi conferido e o quanto está em divergência (em vermelho). Clique de novo para voltar. O app lembra a escolha neste aparelho.'; const p=s.passos.find(x=>x[0]==='Trocar a porcentagem'); if(p) p[1]=t; else s.passos.push(['Trocar a porcentagem',t]); }
   const c=s&&s.passos.find(x=>x[0]==='Cores por origem'); if(c) c[1]='Cada romaneio tem a cor da origem, bem marcada: faixa na esquerda da linha, fundo tingido, etiqueta cheia e a barra de conferência — roxo = CAJ, azul = MESA e EXTRA, amarelo = DF, cinza = MG. A mesma cor aparece na tabela de Romaneios.'; }catch(e){}
+/* ---------- v11.0.21 · Romaneios agrupados por origem (Tiago: "tem um MG no meio do CAJ, quero separado, bonitinho").
+   Na Conferência total e na tabela de Romaneios as linhas ficam juntas por origem, sempre na mesma ordem
+   (CAJ, MESA e EXTRA, DF, MG, outras), cada grupo com um título na cor dele. Dentro do grupo a ordem de antes não muda. */
+const OR_GRUPOS=[['caj','CAJ'],['mesa','MESA e EXTRA'],['df','DF'],['mg','MG'],['','Outras origens']];
+function enxOrAgrupar(tab,ehLinha){ try{ if(!tab) return; tab.querySelectorAll(':scope > .or-gr').forEach(e=>e.remove());
+    const filhos=[...tab.children], lin=filhos.filter(ehLinha); if(lin.length<2) return;
+    const fixos=filhos.filter(e=>!lin.includes(e)); const topo=fixos.filter(e=>filhos.indexOf(e)<filhos.indexOf(lin[0])), fim=fixos.filter(e=>!topo.includes(e));
+    if(fim.some(e=>filhos.indexOf(e)<filhos.indexOf(lin[lin.length-1]))) return; /* algo no meio das linhas: não mexe */
+    const G=OR_GRUPOS.map(([k,t])=>({k,t,l:lin.filter(r=>(r.dataset.or||'')===k)})).filter(g=>g.l.length); if(G.length<2) return;
+    const ref=fim[0]||null;
+    for(const g of G){ const h=document.createElement('div'); h.className='or-gr'; if(g.k) h.dataset.orGr=g.k; h.setAttribute('role','presentation');
+      h.innerHTML=`<i aria-hidden="true"></i><b>${g.t}</b><small>${g.l.length} romaneio${g.l.length>1?'s':''}</small>`;
+      tab.insertBefore(h,ref); g.l.forEach(r=>tab.insertBefore(r,ref)); } }catch(e){} }
+{ const _om=enxOrMarcar; enxOrMarcar=function(){ const r=_om.apply(this,arguments);
+    document.querySelectorAll('#ct-a1 .a1-tab').forEach(t=>enxOrAgrupar(t,e=>e.matches('.a1-tr[data-op-rom]')));
+    document.querySelectorAll('#rom-b2 .b2-tab').forEach(t=>enxOrAgrupar(t,e=>e.matches('.b2-tr:not(.b2-th):not(.b2-tot)')));
+    return r; }; }
+(function(){ const st=document.createElement('style'); st.id='or-gr-st'; st.textContent=`
+.or-gr{--orc:var(--orMg);display:flex;align-items:center;gap:10px;padding:14px 22px 8px;border-bottom:1px solid var(--linha);background:var(--sup)}
+.or-gr[data-or-gr="caj"]{--orc:var(--orCaj)}.or-gr[data-or-gr="mesa"]{--orc:var(--orMesa)}.or-gr[data-or-gr="df"]{--orc:var(--orDf)}.or-gr[data-or-gr="mg"]{--orc:var(--orMg)}
+.or-gr i{width:10px;height:10px;border-radius:50%;background:var(--orc);flex:none}
+.or-gr b{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--orc)}
+.or-gr small{font-size:12px;color:var(--mudo)}
+.a1-tab > .or-gr:not(:first-child),.b2-tab > .or-gr:not(:first-child){margin-top:0}
+#rom-b2 .or-gr{padding:14px 18px 8px}
+html.rail-ic #ct-a1 .or-gr{padding:12px 16px 6px} html.rail-ic #rom-b2 .or-gr{padding:12px 14px 6px}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='conftotal'), c=s&&s.passos.find(x=>x[0]==='Cores por origem'); if(c) c[1]='Os romaneios ficam agrupados por origem, sempre na mesma ordem — CAJ (roxo), MESA e EXTRA (azul), DF (amarelo), MG (cinza) — cada grupo com um título na cor dele e quantos romaneios tem. Cada linha leva a cor da origem: faixa na esquerda, fundo tingido, etiqueta cheia e a barra de conferência. O mesmo vale para a tabela de Romaneios.'; }catch(e){}
+try{ const sec=id=>MAN.find(x=>x.id===id); const troca=(id,tit,txt)=>{ const s=sec(id); if(!s) return; const p=s.passos.find(x=>x[0]===tit); if(p) p[1]=txt; else s.passos.push([tit,txt]); };
+  troca('divergencias','Baixa só no bipe','Carregar um romaneio que traz a nota de uma divergência NÃO dá baixa nela: o app só avisa (a divergência aparece como “apareceu no romaneio”). Ela só sai quando o volume for bipado — no NexBip ou no “📦 Dar baixa agora” que aparece na hora do bipe.');
+  troca('romaneios','Agrupados por origem','Na tabela, os romaneios ficam juntos por origem, sempre na mesma ordem: CAJ (roxo), MESA e EXTRA (azul), DF (amarelo) e MG (cinza). Cada grupo tem um título na cor dele com quantos romaneios tem.'); }catch(e){}
 /* fim v11.0.12 */
 </script>
 

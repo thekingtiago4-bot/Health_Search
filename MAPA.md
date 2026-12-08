@@ -971,6 +971,21 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.21 (08/12/2026) — romaneios agrupados por origem + carregar romaneio não dá baixa em divergência
+- Tiago: "tem um MG no meio do CAJ, quero separado, bonitinho". `enxOrAgrupar(tab,ehLinha)` (chamada num wrapper de
+  `enxOrMarcar`) reordena as linhas de `#ct-a1 .a1-tab` e `#rom-b2 .b2-tab` por origem, ordem fixa `OR_GRUPOS`
+  (CAJ, MESA e EXTRA, DF, MG, outras), mantendo a ordem de antes dentro do grupo, e põe um título `.or-gr[data-or-gr]`
+  (bolinha + nome na cor + "N romaneios"). Só agrupa com 2+ grupos; se houver algo no meio das linhas, não mexe.
+  Cabeçalho (`.a1-th`/`.b2-th`) e total (`.b2-tot`) ficam no lugar.
+- REGRA (Tiago, 08/12): "ao carregar os romaneios NÃO dar baixa nas divergências, elas só saem ao serem bipadas".
+  Na janela "Reentregas detectadas" a linha da divergência virou só aviso ("Baixa só no bipe"): sem a caixa "Dar baixa"
+  nem "chegaram N de M"; no Confirmar `const dar=false`. `dvVarrer` continua só marcando `apareceu` (não é baixa;
+  continua contando como aberta). Baixa só por: bipe (`dvBaixaPeloBipe`, `opDvChegaram`, `dvChegou`), "Dar baixa" manual
+  na aba Divergências e a edição do admin.
+- Manual: Divergências (Baixa só no bipe), Romaneios (Agrupados por origem), Conferência total (Cores por origem);
+  "Reentregas detectadas" e "Reentrega colorida" reescritos. Fotos refeitas (`VERS manual.js 14`). Testes "11.0.21";
+  o teste antigo da janela de reentregas agora exige que a divergência NÃO seja baixada.
+
 ### v11.0.20 (07/12/2026) — cor da origem bem visível + anel da Conferência total troca para divergência
 - Tiago: as cores por origem estavam "bem singelas". CSS `#enx-or` refeito: cada linha com `data-or` ganha faixa de 5 px na
   esquerda (`box-shadow inset`), fundo tingido (9 %), etiqueta da base cheia (texto branco; DF texto escuro) e a barra na cor.

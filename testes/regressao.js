@@ -897,21 +897,21 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       const trs=[...document.querySelectorAll('.modal.largo tr[data-k]')];
       const comDv=trs.filter(t=>t.dataset.dvid).map(t=>t.dataset.k);
       const txtDv=trs.find(t=>t.dataset.dvid), txt=txtDv?txtDv.innerText.replace(/\s+/g,' '):'';
-      const temMotivo=txtDv?!!txtDv.querySelector('[data-mot]'):true;
-      /* confirma: a divergência tem que receber baixa e NÃO virar reentrega */
+      const temMotivo=txtDv?!!txtDv.querySelector('[data-mot]'):true, temBaixa=!!document.querySelector('.modal.largo [data-baixa]');
+      /* confirma: v11.0.21 — carregar romaneio NÃO dá baixa (só o bipe), e a nota NÃO vira reentrega */
       const outra=trs.find(t=>!t.dataset.dvid); if(outra) outra.querySelector('[data-ign]').checked=true;
       document.querySelectorAll('.modal.largo [data-baixa]').forEach(c=>{ c.checked=true; }); /* v10.6.85: "Dar baixa" vem desmarcado */ document.querySelector('.modal.largo [data-a="ok"]').click(); await w(500);
       const d=(S.divergencias||[])[0];
       const reDoDia=((RE.ler().dias||{})[hoje]||[]).filter(x=>String(x.nf||'')==='742414').length;
-      const r={comDv,txt,temMotivo,st:d&&d.st,res:d&&d.res&&d.res.obs||'',hist:(d&&d.hist||[]).length,reDoDia};
+      const r={comDv,txt,temMotivo,temBaixa,st:d&&d.st,res:d&&d.res&&d.res.obs||'',hist:(d&&d.hist||[]).length,reDoDia};
       S.romaneios=JSON.parse(guardaRom); S.divergencias=JSON.parse(guardaDv); S.reFeito=JSON.parse(guardaFeito);
       try{ const nn=nexS(); const g=JSON.parse(guardaNex); nn.reent=g.reent||{}; }catch(e){}
       document.querySelectorAll('.fundo').forEach(x=>x.remove()); return r; });
     ok(dvr.comDv.length===1&&dvr.comDv[0]==='742414','divergência: só a nota que estava em divergência pode ser marcada ('+dvr.comDv.join(',')+')');
     ok(/faltou chegou/i.test(dvr.txt)&&/#007/.test(dvr.txt),'divergência: a linha tem que dizer que é o volume que faltou e o número da divergência ('+dvr.txt+')');
     ok(!dvr.temMotivo,'divergência: essa linha não pode pedir motivo nem motorista de reentrega');
-    ok(dvr.st==='resolvida','divergência: ao confirmar, a divergência tinha que receber baixa ('+dvr.st+')');
-    ok(/chegou no romaneio/i.test(dvr.res)&&dvr.hist>=1,'divergência: a baixa tem que registrar o romaneio que trouxe o volume ('+dvr.res+')');
+    ok(dvr.st!=='resolvida'&&!dvr.res,'11.0.21: carregar o romaneio NÃO dá baixa na divergência — só o bipe ('+dvr.st+')');
+    ok(/só sai quando o volume for bipado/i.test(dvr.txt)&&!dvr.temBaixa,'11.0.21: a linha avisa que a baixa é só no bipe e não tem mais "Dar baixa" ('+dvr.txt+')');
     ok(dvr.reDoDia===0,'divergência: a nota não pode entrar como reentrega do dia'); }
   /* v10.1.4: conta fiel — marcação à mão conta, divergência conta como conferida e sai em laranja */
   { const fi=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms));
@@ -2065,6 +2065,17 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ lix.reverse().forEach(e=>e.remove()); try{ if(k0==null) localStorage.removeItem(A1_ANEL_K); else localStorage.setItem(A1_ANEL_K,k0); }catch(e){} } });
     ok(m20==='true|true|true|true','11.0.20: cor da origem bem visível (faixa, fundo, etiqueta cheia; MG cinza) e o anel troca conferido ⇄ divergência no clique ('+m20+')'); }
+  { const m21=await p.evaluate(()=>{ const R=[]; const lix=[]; try{
+        let c=document.getElementById('rom-b2'); if(!c){ c=document.createElement('div'); c.id='rom-b2'; document.body.appendChild(c); lix.push(c); }
+        const tab=document.createElement('div'); tab.className='b2-tab'; c.appendChild(tab); lix.push(tab);
+        const L=[['CAJ','1'],['MG','2'],['CAJ','3'],['DF','4'],['MESA','EXTRA']];
+        tab.innerHTML='<div class="b2-tr b2-th"><span>Romaneio</span></div>'+L.map(([b,n])=>`<div class="b2-tr"><span><span class="a1-base">${b}</span><b>${n}</b></span><span class="a1-bar"><i></i></span></div>`).join('')+'<div class="b2-tr b2-tot"><span>tot</span></div>';
+        enxOrMarcar(); const seq=()=>[...tab.children].map(e=>e.classList.contains('or-gr')?'#'+(e.dataset.orGr||''):e.classList.contains('b2-th')?'TH':e.classList.contains('b2-tot')?'TOT':e.querySelector('b').textContent).join(',');
+        R.push(seq()==='TH,#caj,1,3,#mesa,EXTRA,#df,4,#mg,2,TOT');
+        enxOrMarcar(); R.push(seq()==='TH,#caj,1,3,#mesa,EXTRA,#df,4,#mg,2,TOT'); /* de novo não duplica títulos */
+        R.push(/2 romaneios/.test((tab.querySelector('.or-gr')||{}).textContent||''));
+        return R.join('|'); } finally{ lix.reverse().forEach(e=>e.remove()); } });
+    ok(m21==='true|true|true','11.0.21: romaneios agrupados por origem (CAJ, MESA/EXTRA, DF, MG), com título por grupo, sem duplicar ('+m21+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
