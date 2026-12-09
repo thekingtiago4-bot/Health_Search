@@ -971,6 +971,12 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.25 (09/12/2026) — botão "Total" também nas grades de caixas
+- Tiago: "não apareceu o botão Total" (grade "Quais caixas faltaram?", NF de 53 volumes). `opQuantosMao` (janela ⚠/✔ do
+  romaneio) ganhou `data-a="tot"`: em divergência "Total: faltaram as N" (laranja, devolve todas as caixas faltando), senão
+  "Total: chegaram as N". `volGradeTotal` (MutationObserver, enx) põe um botão `.vol-tot` "Total: todas as N" depois de
+  toda `.vol-grade` que não é a `mcx` (essa já tem o botão próprio); clica as caixas para marcar/desmarcar todas.
+
 ### v11.0.24 (09/12/2026) — botão "📦 Alta volumetria" na busca da Conferência
 - Tiago: "e o botão para alta volumetria?". Wrapper de `ctBuscaRender` cria `#ct-qa` depois do "Nº": um toque põe
   `CTB.q='alta volumetria'` (lista 10+ volumes), outro limpa; `ctQaMarca()` deixa o botão laranja cheio (`.on`) enquanto

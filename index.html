@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.24', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.25', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -9230,11 +9230,12 @@ function opQuantosMao(x,tot,dv){ return new Promise(res=>{ const f=document.crea
    ${volGradeHtml(tot,[],'mcx')}
    <div class="ve-mao" style="justify-content:center;margin-top:8px"><button type="button" class="btn mini" data-a="mao">✍ Escrever as que faltaram</button></div>
    <p class="sub" style="margin:8px 0 14px">${dv?'Toque nas caixas que faltaram. Sem tocar em nada, conta como se faltasse só 1.':'Se faltou alguma caixa, toque nela. Sem tocar em nada = chegaram todas.'}</p>
-   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" data-a="c">Cancelar</button><button class="btn pri" type="button" data-a="ok">Confirmar</button></div></div>`;
+   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" data-a="c">Cancelar</button><button class="btn" type="button" data-a="tot" style="background:${dv?'#f97316':'#16a34a'};border-color:${dv?'#f97316':'#16a34a'};color:#fff;font-weight:800">${dv?'Total: faltaram as '+fmtN(tot):'Total: chegaram as '+fmtN(tot)}</button><button class="btn pri" type="button" data-a="ok">Confirmar</button></div></div>`; /* v11.0.25: botão Total */
   f.addEventListener('click',e=>{ const c=e.target.closest('[data-mcx]');
     if(c){ const i=+c.dataset.mcx; if(falt.has(i)){ falt.delete(i); c.classList.remove('on'); } else { falt.add(i); c.classList.add('on'); } return; }
     const b=e.target.closest('[data-a]'); if(e.target===f||(b&&b.dataset.a==='c')){ f.remove(); res(null); return; }
     if(b&&b.dataset.a==='mao'){ volEscrever(tot,[]).then(L=>{ if(!L||!L.length) return; f.remove(); res({chegou:Math.max(0,tot-L.length),faltaram:L}); }); return; }
+    if(b&&b.dataset.a==='tot'){ f.remove(); res(dv?{chegou:0,faltaram:Array.from({length:tot},(_,i)=>i+1)}:{chegou:tot,faltaram:[]}); return; }
     if(b&&b.dataset.a==='ok'){ const fa=[...falt].sort((p,q)=>p-q); f.remove(); res({chegou:Math.max(0,tot-fa.length),faltaram:fa}); } });
   document.body.appendChild(f); }); }
 async function opMarcarMao(x,modo,semDialogo){ const dv=modo==='dv'; const tot=Math.max(1,volNum(x.vol)||1); let chegou=tot, faltaram=[];
@@ -15580,6 +15581,21 @@ document.addEventListener('click',e=>{ if(e.target&&e.target.id==='ct-qx') setTi
 #ct-qa.on{background:#E8590C;color:#fff}
 @media (max-width:699px){ #ct-busca .ct-busca{flex-wrap:wrap} #ct-busca .ct-busca input{flex:1 1 100%} #ct-busca .ct-busca .btn{flex:1} }`; document.head.appendChild(st); })();
 try{ const s=MAN.find(x=>x.id==='conftotal'), p=s&&s.passos.find(x=>x[0]==='Buscar a nota'); if(p&&!/📦 Alta volumetria/.test(p[1])) p[1]=p[1].replace('Digite “alta volumetria”','Toque no botão “📦 Alta volumetria” (ou digite “alta volumetria”)'); }catch(e){}
+/* ---------- v11.0.25 · "Total" em toda grade de caixas (Tiago: "não apareceu o botão Total" — na grade "Quais caixas
+   faltaram?"). Toda .vol-grade (bipe: quais chegaram; divergência: quais faltaram) ganha embaixo o botão
+   "Total: todas as N" que marca todas as caixas de uma vez (toque de novo desmarca). A janela do romaneio
+   (opQuantosMao, data-mcx) já tem o seu Total ao lado do Confirmar. ---------- */
+function volGradeTotal(g){ try{ if(!g||g.dataset.tot||g.querySelector('[data-mcx]')) return; const cx=[...g.querySelectorAll('.vol-cx')]; if(cx.length<2) return; g.dataset.tot='1';
+    const b=document.createElement('button'); b.type='button'; b.className='btn vol-tot'; b.textContent='Total: todas as '+cx.length; b.title='Marcar todas as caixas de uma vez';
+    b.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); const todas=cx.every(c=>c.classList.contains('on')); for(const c of cx){ if(todas===c.classList.contains('on')) c.click(); } volTotTxt(b,cx); });
+    g.insertAdjacentElement('afterend',b); }catch(e){} }
+function volTotTxt(b,cx){ const todas=cx.every(c=>c.classList.contains('on')); b.textContent=todas?'Desmarcar todas':'Total: todas as '+cx.length; b.classList.toggle('on',todas); }
+new MutationObserver(()=>{ document.querySelectorAll('.vol-grade:not([data-tot])').forEach(volGradeTotal); }).observe(document.body,{childList:true,subtree:true});
+(function(){ const st=document.createElement('style'); st.id='vol-tot-st'; st.textContent=`
+.vol-tot{display:block;margin:8px auto 4px;padding:9px 18px;border-radius:999px;font-weight:800;background:#16a34a!important;border-color:#16a34a!important;color:#fff!important}
+.vol-tot.on{background:var(--sup2)!important;color:var(--tinta)!important;border-color:var(--linha)!important}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='divergencias'); if(s){ const t='Em toda grade de caixas (1/53, 2/53…) tem o botão “Total”: marca todas de uma vez — na janela do romaneio, “Total: faltaram as N” registra que faltaram todas; no bipe, “Total” marca que chegaram todas. Ao dar baixa (“Quantos chegaram?”), o “Total” diz que chegaram todos, sem digitar.';
+  const p=s.passos.find(x=>x[0]==='Botão Total'); if(p) p[1]=t; else s.passos.push(['Botão Total',t]); } }catch(e){}
 /* fim v11.0.12 */
 </script>
 

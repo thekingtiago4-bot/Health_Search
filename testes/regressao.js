@@ -2129,6 +2129,20 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ S.romaneios=JSON.parse(g.R); OP.bipes=JSON.parse(g.B); OP.dia=g.D; CTB.q=g.q||''; const q=document.getElementById('ct-q'); if(q) q.value=CTB.q; document.querySelectorAll('#ct-nota,#ct-num').forEach(e=>e.remove()); try{ renderTudo(); }catch(e){} } });
     ok(m23c==='true|true|true|true|true|true|true|true|true','11.0.23: Conferência — "alta volumetria", origem na busca, janela da nota com Dar baixa/Divergência, botão Nº com teclado numérico, Conferência na barra do celular ('+m23c+')'); }
+  { const m25=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
+      try{ document.querySelectorAll('.fundo').forEach(f=>f.remove());
+        const pr=opQuantosMao({nf:'770313',dest:'CLIENTE',cid:'BEBEDOURO',vol:'53'},53,true); await w(60);
+        const bt=document.querySelector('.fundo [data-a="tot"]'); R.push(!!bt&&/53/.test(bt.textContent)); if(bt) bt.click();
+        const r=bt?await Promise.race([pr,w(1500).then(()=>({chegou:-1,faltaram:[]}))]):{chegou:-1,faltaram:[]}; R.push(r.chegou===0&&r.faltaram.length===53);
+        const pr2=opQuantosMao({nf:'770314',dest:'X',cid:'Y',vol:'40'},40,false); await w(60);
+        const b2=document.querySelector('.fundo [data-a="tot"]'); if(b2) b2.click(); const r2=b2?await Promise.race([pr2,w(1500).then(()=>({chegou:-1}))]):{chegou:-1}; R.push(r2.chegou===40&&r2.faltaram.length===0);
+        const f=document.createElement('div'); f.className='fundo t25'; f.innerHTML='<div class="modal">'+volGradeHtml(6,[],'dcx')+'</div>'; document.body.appendChild(f);
+        f.addEventListener('click',e=>{ const c=e.target.closest('[data-dcx]'); if(c) c.classList.toggle('on'); }); await w(60);
+        const vt=f.querySelector('.vol-tot'); if(vt) vt.click(); R.push(f.querySelectorAll('.vol-cx.on').length===6);
+        if(vt) vt.click(); R.push(!!vt&&f.querySelectorAll('.vol-cx.on').length===0);
+        return R.join('|'); }
+      finally{ document.querySelectorAll('.fundo').forEach(f=>{ if(f.querySelector('[data-a="tot"]')||f.classList.contains('t25')) f.remove(); }); } });
+    ok(m25==='true|true|true|true|true','11.0.25: botão "Total" nas grades de caixas (janela do romaneio e cadastro de divergência) ('+m25+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
