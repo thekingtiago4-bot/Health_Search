@@ -971,6 +971,18 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.26 (09/12/2026) — barra de atalhos editável (estilo iPhone), celular e PC
+- Tiago: "editar no Ajustes, no celular e PC, os botões de ação rápida na parte inferior e na ordem que quer, com uma
+  janela móvel dos botões, estilo aba de ações do iPhone". Escolha por aparelho em LS `healthSearch.pbBarra`
+  = `{itens:[telas], pc:bool}` (`pbCfg`/`pbCfgSalvar`; padrão `PB_PADRAO` = Início·Divergências·Bipar·Conferência·Mais).
+- Wrapper de `pbBnMontar` remonta `#pb-bn` quando a escolha muda (`dataset.cfg`), colunas por `--pbn`; o Bipar
+  (`operacao`) fica sempre redondo (`.pb-meio`), onde estiver. Catálogo `pbCatalogo()` = Início + toda tela da `.nav`
+  liberada (`acTela`) + Mais.
+- Ajustes: cartão `#aj-pb` (depois do Tema) com prévia e "✎ Editar barra" → `pbEdAbrir()` (`#pbe`): botões tremendo,
+  arrastar para ordenar (pointer events, toque e mouse), ⊖ tira / ⊕ põe (2 a 5), janela arrastável pela alça,
+  "Voltar ao padrão", ✕ não salva, "Pronto" salva. Opção "Mostrar a barra também no computador" → `html.pb-pc` vira
+  dock flutuante embaixo (só ≥861px; desligada por padrão).
+
 ### v11.0.25 (09/12/2026) — botão "Total" também nas grades de caixas
 - Tiago: "não apareceu o botão Total" (grade "Quais caixas faltaram?", NF de 53 volumes). `opQuantosMao` (janela ⚠/✔ do
   romaneio) ganhou `data-a="tot"`: em divergência "Total: faltaram as N" (laranja, devolve todas as caixas faltando), senão

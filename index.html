@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.25', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.26', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15596,6 +15596,118 @@ new MutationObserver(()=>{ document.querySelectorAll('.vol-grade:not([data-tot])
 .vol-tot.on{background:var(--sup2)!important;color:var(--tinta)!important;border-color:var(--linha)!important}`; document.head.appendChild(st); })();
 try{ const s=MAN.find(x=>x.id==='divergencias'); if(s){ const t='Em toda grade de caixas (1/53, 2/53…) tem o botão “Total”: marca todas de uma vez — na janela do romaneio, “Total: faltaram as N” registra que faltaram todas; no bipe, “Total” marca que chegaram todas. Ao dar baixa (“Quantos chegaram?”), o “Total” diz que chegaram todos, sem digitar.';
   const p=s.passos.find(x=>x[0]==='Botão Total'); if(p) p[1]=t; else s.passos.push(['Botão Total',t]); } }catch(e){}
+/* ---------- v11.0.26 · Barra de atalhos editável (Tiago: "editar no Ajustes, no celular e no PC, os botões de ação
+   rápida da parte de baixo e na ordem que quer, com uma janela móvel dos botões, estilo aba de ações do iPhone").
+   Escolha por aparelho em LS 'healthSearch.pbBarra' = {itens:[telas], pc:bool}. Entre 2 e 5 botões; o Bipar fica sempre redondo.
+   No computador a barra só aparece se marcar "Mostrar também no computador" (vira um dock flutuante embaixo). ---------- */
+const PB_PADRAO=['inicio','divergencias','operacao','conftotal','mais'], PB_K='healthSearch.pbBarra', PB_MAX=5, PB_MIN=2;
+const PB_ICT={inicio:'ini',divergencias:'dv',operacao:'bip',conftotal:'cf',reentregas:'re',buscar:'bus',mais:'mais'};
+const PB_NOME={inicio:'Início',operacao:'Bipar',conftotal:'Conferência',mais:'Mais'};
+function pbCfg(){ let c=null; try{ c=JSON.parse(LS.getItem(PB_K)||'null'); }catch(e){}
+  const ok=c&&Array.isArray(c.itens)?c.itens.filter((t,i,a)=>typeof t==='string'&&a.indexOf(t)===i).slice(0,PB_MAX):null;
+  return {itens:ok&&ok.length>=PB_MIN?ok:PB_PADRAO.slice(), pc:!!(c&&c.pc)}; }
+function pbCfgSalvar(c){ try{ LS.setItem(PB_K,JSON.stringify({itens:c.itens.slice(0,PB_MAX),pc:!!c.pc})); }catch(e){} }
+function pbCatalogo(){ const L=[{t:'inicio',n:'Início'}]; const vis=new Set();
+  document.querySelectorAll('.nav button[data-tela]').forEach(b=>{ const t=b.dataset.tela; if(!t||vis.has(t)||t==='inicio') return; vis.add(t);
+    const n=PB_NOME[t]||((b.querySelector('.lbl')||b).textContent||t).replace(/\d+$/,'').trim(); L.push({t,n}); });
+  for(const t of ['operacao','conftotal','divergencias']) if(!vis.has(t)){ vis.add(t); L.push({t,n:PB_NOME[t]||t}); }
+  L.push({t:'mais',n:'Mais'});
+  const pode=t=>{ if(t==='inicio'||t==='mais') return true; try{ return typeof acTela!=='function'||acTela(t); }catch(e){ return true; } };
+  return L.filter(x=>pode(x.t)); }
+function pbIco(t){ if(PB_ICT[t]) return pbSvg(PB_ICT[t]); const s=document.querySelector(`.nav button[data-tela="${t}"] svg`); return s?s.outerHTML.replace(/class="[^"]*"/,''):pbSvg('mais'); }
+function pbNome(t){ const c=pbCatalogo().find(x=>x.t===t); if(c) return c.n; const b=document.querySelector(`.nav button[data-tela="${t}"] .lbl`); return PB_NOME[t]||(b?b.textContent.trim():t); }
+function pbBotoesHtml(itens){
+  return itens.map(t=>t==='operacao'?`<button type="button" class="pb-meio" data-pb-ir="${esc(t)}"><span class="pb-m">${pbIco(t)}</span><span>${esc(pbNome(t))}</span></button>`
+    :`<button type="button" data-pb-ir="${esc(t)}">${pbIco(t)}<span>${esc(pbNome(t))}</span></button>`).join(''); }
+{ const _pbm=pbBnMontar; pbBnMontar=function(){ try{ const c=pbCfg(), sig=c.itens.join(',');
+      let n=document.getElementById('pb-bn'); if(!n){ _pbm.apply(this,arguments); n=document.getElementById('pb-bn'); }
+      if(n&&n.dataset.cfg!==sig&&document.querySelector('.nav button[data-tela]')){ n.innerHTML=pbBotoesHtml(c.itens); n.dataset.cfg=sig; n.style.setProperty('--pbn',c.itens.length); }
+      document.documentElement.classList.toggle('pb-pc',c.pc); }catch(e){}
+    return _pbm.apply(this,arguments); }; }
+/* janela de edição */
+let PBE=null;
+function pbEdAbrir(){ document.getElementById('pbe')&&document.getElementById('pbe').remove(); const c=pbCfg(); PBE={itens:c.itens.slice(),pc:c.pc};
+  const f=document.createElement('div'); f.className='fundo'; f.id='pbe';
+  f.innerHTML=`<div class="modal pbe-m" role="dialog" aria-label="Barra de atalhos"><div class="pbe-top" title="Arraste por aqui para mover a janela"><span class="pbe-pega"></span><b>Barra de atalhos</b><button type="button" class="btn mini" data-pbe="x" aria-label="Fechar">✕</button></div>
+    <p class="sec pbe-dica">Segure e arraste um botão para mudar a ordem. ⊖ tira da barra, ⊕ põe. De ${PB_MIN} a ${PB_MAX} botões; o Bipar fica sempre redondo, onde estiver.</p>
+    <div class="pbe-sub">Na barra <small id="pbe-qt"></small></div><div class="pbe-grade pbe-na" id="pbe-na"></div>
+    <div class="pbe-sub">Mais atalhos</div><div class="pbe-grade pbe-fora" id="pbe-fora"></div>
+    <label class="pbe-pc"><input type="checkbox" id="pbe-pc"> Mostrar a barra também no computador</label>
+    <div class="barra" style="gap:8px;margin-top:12px;justify-content:flex-end"><button type="button" class="btn" data-pbe="pad">Voltar ao padrão</button><button type="button" class="btn pri" data-pbe="ok">Pronto</button></div></div>`;
+  document.body.appendChild(f); f.querySelector('#pbe-pc').checked=PBE.pc; pbEdDesenhar(); pbEdArrastoJanela(f.querySelector('.pbe-top'),f.querySelector('.pbe-m')); pbEdArrastoBotoes(f.querySelector('#pbe-na')); }
+function pbEdTile(t,dentro){ return `<div class="pbe-it${t==='operacao'?' meio':''}" data-pbe-t="${esc(t)}"><button type="button" class="pbe-sinal ${dentro?'menos':'mais'}" data-pbe-${dentro?'tira':'poe'}="${esc(t)}" aria-label="${dentro?'Tirar':'Pôr'} ${esc(pbNome(t))}">${dentro?'−':'+'}</button><span class="pbe-ic">${pbIco(t)}</span><span class="pbe-nm">${esc(pbNome(t))}</span></div>`; }
+function pbEdDesenhar(){ const na=document.getElementById('pbe-na'), fo=document.getElementById('pbe-fora'); if(!na||!PBE) return;
+  na.innerHTML=PBE.itens.map(t=>pbEdTile(t,true)).join(''); const resto=pbCatalogo().filter(x=>!PBE.itens.includes(x.t));
+  fo.innerHTML=resto.length?resto.map(x=>pbEdTile(x.t,false)).join(''):'<p class="sec" style="grid-column:1/-1">Todos os atalhos liberados já estão na barra.</p>';
+  na.querySelectorAll('[data-pbe-tira]').forEach(b=>b.disabled=PBE.itens.length<=PB_MIN); fo.querySelectorAll('[data-pbe-poe]').forEach(b=>b.disabled=PBE.itens.length>=PB_MAX);
+  document.getElementById('pbe-qt').textContent=`(${PBE.itens.length} de ${PB_MAX})`; }
+function pbEdMover(de,para){ if(!PBE||de===para||de<0||para<0||de>=PBE.itens.length||para>=PBE.itens.length) return; const [x]=PBE.itens.splice(de,1); PBE.itens.splice(para,0,x); }
+function pbEdArrastoBotoes(na){ let arr=null, x0=0, y0=0, ativo=false;
+  na.addEventListener('pointerdown',e=>{ if(e.target.closest('.pbe-sinal')) return; const it=e.target.closest('.pbe-it'); if(!it) return; arr=it; x0=e.clientX; y0=e.clientY; ativo=false; try{ it.setPointerCapture(e.pointerId); }catch(x){} });
+  na.addEventListener('pointermove',e=>{ if(!arr) return; if(!ativo){ if(Math.hypot(e.clientX-x0,e.clientY-y0)<6) return; ativo=true; arr.classList.add('arr'); na.classList.add('arrastando'); }
+    e.preventDefault(); const alvo=[...na.querySelectorAll('.pbe-it')].find(o=>{ if(o===arr) return false; const r=o.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; });
+    if(alvo){ const L=[...na.querySelectorAll('.pbe-it')], i=L.indexOf(arr), j=L.indexOf(alvo); na.insertBefore(arr, j>i?alvo.nextSibling:alvo); } });
+  const fim=()=>{ if(!arr) return; const foi=ativo; arr.classList.remove('arr'); na.classList.remove('arrastando'); arr=null; ativo=false;
+    if(foi&&PBE){ PBE.itens=[...na.querySelectorAll('.pbe-it')].map(o=>o.dataset.pbeT); pbEdDesenhar(); } };
+  na.addEventListener('pointerup',fim); na.addEventListener('pointercancel',fim); }
+function pbEdArrastoJanela(alca,m){ let x0,y0,l0,t0,on=false;
+  alca.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; const r=m.getBoundingClientRect(); x0=e.clientX; y0=e.clientY; l0=r.left; t0=r.top; on=true; try{ alca.setPointerCapture(e.pointerId); }catch(x){} });
+  alca.addEventListener('pointermove',e=>{ if(!on) return; e.preventDefault(); const W=innerWidth, H=innerHeight, r=m.getBoundingClientRect();
+    const l=Math.min(Math.max(0,l0+e.clientX-x0),Math.max(0,W-r.width)), t=Math.min(Math.max(0,t0+e.clientY-y0),Math.max(0,H-60));
+    Object.assign(m.style,{position:'fixed',left:l+'px',top:t+'px',margin:'0'}); });
+  const fim=()=>{ on=false; }; alca.addEventListener('pointerup',fim); alca.addEventListener('pointercancel',fim); }
+document.addEventListener('click',e=>{ const f=e.target.closest&&e.target.closest('#pbe'); if(!f||!PBE) return; let b;
+  if((b=e.target.closest('[data-pbe-tira]'))){ if(PBE.itens.length>PB_MIN){ PBE.itens=PBE.itens.filter(t=>t!==b.dataset.pbeTira); pbEdDesenhar(); } return; }
+  if((b=e.target.closest('[data-pbe-poe]'))){ if(PBE.itens.length<PB_MAX&&!PBE.itens.includes(b.dataset.pbePoe)){ PBE.itens.push(b.dataset.pbePoe); pbEdDesenhar(); } return; }
+  if((b=e.target.closest('[data-pbe]'))){ const a=b.dataset.pbe;
+    if(a==='pad'){ PBE.itens=PB_PADRAO.slice(); pbEdDesenhar(); return; }
+    if(a==='ok'){ PBE.pc=!!(f.querySelector('#pbe-pc')||{}).checked; pbCfgSalvar(PBE); f.remove(); PBE=null; pbBnMontar(); pbAjResumo(); try{ toast('Barra de atalhos salva neste aparelho.'); }catch(x){} return; }
+    if(a==='x'){ f.remove(); PBE=null; return; } }
+  if(e.target===f){ f.remove(); PBE=null; } });
+/* cartão no Ajustes */
+function pbAjResumo(){ const el=document.getElementById('aj-pb-prev'); if(!el) return; const c=pbCfg(); el.innerHTML=pbBotoesHtml(c.itens).replace(/data-pb-ir=/g,'data-pb-prev='); el.style.setProperty('--pbn',c.itens.length);
+  const s=document.getElementById('aj-pb-pc'); if(s) s.textContent=c.pc?'Aparece no celular e no computador.':'Aparece no celular (no computador está desligada).'; }
+{ const _aj2=ajTela; ajTela=function(){ const r=_aj2.apply(this,arguments);
+    try{ const el=document.getElementById('aj-corpo'); if(el&&!document.getElementById('aj-pb')){ const d=document.createElement('div'); d.className='aj-card'; d.id='aj-pb';
+        d.innerHTML=`<h2>📱 Barra de atalhos (parte de baixo)</h2><p class="sec">Escolha os botões de ação rápida e a ordem deles. Vale só para este aparelho.</p><div class="pb-prev" id="aj-pb-prev"></div><small class="sec" id="aj-pb-pc"></small><div class="barra" style="margin-top:10px"><button class="btn pri" type="button" id="aj-pb-ed">✎ Editar barra</button></div>`;
+        const t=[...el.querySelectorAll('.aj-card')].find(c=>/Tema/.test((c.querySelector('h2')||{}).textContent||'')); if(t) t.insertAdjacentElement('afterend',d); else el.appendChild(d); pbAjResumo(); } }catch(e){} return r; }; }
+document.addEventListener('click',e=>{ if(e.target&&e.target.closest&&e.target.closest('#aj-pb-ed')) pbEdAbrir(); });
+(function(){ const st=document.createElement('style'); st.id='pbe-st'; st.textContent=`
+@media (max-width:860px){ html.pb-bn-on #pb-bn{grid-template-columns:repeat(var(--pbn,5),1fr)} }
+@media (min-width:861px){
+ html.pb-pc.pb-bn-on #pb-bn{display:grid;grid-template-columns:repeat(var(--pbn,5),84px);align-items:end;position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:110;background:var(--papel);border:1px solid var(--linha);border-radius:20px;padding:6px 10px 8px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-family:inherit}
+ html.pb-pc.pb-bn-on #pb-bn button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mudo);padding:4px 0}
+ html.pb-pc.pb-bn-on #pb-bn button:hover{color:var(--tinta)}
+ html.pb-pc.pb-bn-on #pb-bn button svg{width:22px;height:22px}
+ html.pb-pc.pb-bn-on #pb-bn button.on{color:var(--tinta)}
+ html.pb-pc.pb-bn-on #pb-bn button[hidden]{display:none!important}
+ html.pb-pc.pb-bn-on #pb-bn .pb-meio span.pb-m{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:var(--papel);margin-top:-22px;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+ html.pb-pc.pb-bn-on body{padding-bottom:84px}
+ body:has(#op-cam) #pb-bn,body:has(.fundo) #pb-bn{display:none!important} }
+.pb-prev{display:grid;grid-template-columns:repeat(var(--pbn,5),1fr);max-width:420px;border:1px solid var(--linha);border-radius:16px;padding:8px 4px;margin:6px 0;background:var(--papel)}
+.pb-prev button{all:unset;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mudo)}
+.pb-prev svg{width:22px;height:22px}.pb-prev .pb-m{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:var(--papel)}
+#pbe .pbe-m{max-width:460px;width:calc(100vw - 24px);padding:12px 16px 16px;border-radius:22px}
+#pbe .pbe-top{display:flex;align-items:center;gap:10px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 0 8px}
+#pbe .pbe-top b{flex:1;font-size:17px}#pbe .pbe-pega{width:36px;height:5px;border-radius:3px;background:var(--linha)}
+#pbe .pbe-sub{font-weight:800;margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mudo)}
+#pbe .pbe-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 8px}
+#pbe .pbe-na{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px;background:var(--sup2,rgba(127,127,127,.08));border-radius:18px;padding:16px 6px 12px;min-height:84px}
+#pbe .pbe-na .pbe-nm{font-size:10.5px}#pbe .pbe-it.meio .pbe-ic{border-radius:50%;background:var(--tinta);color:var(--papel)}
+@media (max-width:420px){ #pbe .pbe-na .pbe-ic{width:46px;height:46px;border-radius:14px} #pbe .pbe-na .pbe-sinal{left:calc(50% - 31px)} }
+#pbe .pbe-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#pbe .pbe-ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--papel);border:1px solid var(--linha);color:var(--tinta);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#pbe .pbe-ic svg{width:26px;height:26px}#pbe .pbe-nm{font-size:11.5px;font-weight:700;text-align:center;line-height:1.15}
+#pbe .pbe-na .pbe-it{animation:pbe-treme .28s ease-in-out infinite alternate}#pbe .pbe-na .pbe-it:nth-child(2n){animation-delay:-.14s}
+@keyframes pbe-treme{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+#pbe .pbe-it.arr{animation:none;transform:scale(1.15);z-index:2;cursor:grabbing}#pbe .pbe-it.arr .pbe-ic{box-shadow:0 10px 24px rgba(0,0,0,.28)}
+#pbe .pbe-sinal{position:absolute;top:-6px;left:calc(50% - 36px);width:22px;height:22px;border-radius:50%;border:0;color:#fff;font-weight:900;font-size:16px;line-height:22px;padding:0;cursor:pointer;z-index:3}
+#pbe .pbe-sinal.menos{background:#dc2626}#pbe .pbe-sinal.mais{background:#16a34a}#pbe .pbe-sinal:disabled{opacity:.3;cursor:not-allowed}
+#pbe .pbe-pc{display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){ #pbe .pbe-na .pbe-it{animation:none} }`; document.head.appendChild(st); })();
+try{ const a=MAN.find(x=>x.id==='ajustes'); const t='Em Ajustes › “📱 Barra de atalhos”, toque em “✎ Editar barra”: abre a janela dos botões (dá para arrastar a janela pela alça de cima). Segure e arraste um botão para mudar a ordem; ⊖ vermelho tira da barra, ⊕ verde põe (de 2 a 5 botões; o Bipar fica sempre redondo, onde estiver). “Voltar ao padrão” volta para Início · Divergências · Bipar · Conferência · Mais. Marque “Mostrar a barra também no computador” para ela aparecer embaixo da tela do PC. Toque em “Pronto” para salvar — vale só para este aparelho.';
+  if(a){ const p=a.passos.find(x=>x[0]==='📱 Barra de atalhos'); if(p) p[1]=t; else a.passos.push(['📱 Barra de atalhos',t]); }
+  const s=MAN.find(x=>x.id==='inicio'), q=s&&s.passos.find(x=>x[0]==='Barra de baixo (celular)'); if(q&&!/Editar barra/.test(q[1])) q[1]+=' Os botões e a ordem podem ser trocados em Ajustes › Barra de atalhos › ✎ Editar barra.'; }catch(e){}
 /* fim v11.0.12 */
 </script>
 

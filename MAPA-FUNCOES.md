@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 09/12/2026 12:19 · versão 11.0.25
+Gerado em 09/12/2026 12:24 · versão 11.0.26
 
 
 ## a1
@@ -1062,10 +1062,23 @@ Gerado em 09/12/2026 12:19 · versão 11.0.25
 - `pascoa` — linha 3153
 
 ## pb
+- `pbAjResumo` — linha 15668
 - `pbBarras` — linha 14878
 - `pbBnMontar` — linha 14883
+- `pbBotoesHtml` — linha 15619
+- `pbCatalogo` — linha 15610
+- `pbCfg` — linha 15606
+- `pbCfgSalvar` — linha 15609
+- `pbEdAbrir` — linha 15629
+- `pbEdArrastoBotoes` — linha 15645
+- `pbEdArrastoJanela` — linha 15653
+- `pbEdDesenhar` — linha 15639
+- `pbEdMover` — linha 15644
+- `pbEdTile` — linha 15638
 - `pbEscuro` — linha 14731
+- `pbIco` — linha 15617
 - `pbLogado` — linha 14882
+- `pbNome` — linha 15618
 - `pbRoxoSvg` — linha 14860
 - `pbSvg` — linha 14881
 - `pbTemaCard` — linha 14869
