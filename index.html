@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.26', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.27', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15603,10 +15603,15 @@ try{ const s=MAN.find(x=>x.id==='divergencias'); if(s){ const t='Em toda grade d
 const PB_PADRAO=['inicio','divergencias','operacao','conftotal','mais'], PB_K='healthSearch.pbBarra', PB_MAX=5, PB_MIN=2;
 const PB_ICT={inicio:'ini',divergencias:'dv',operacao:'bip',conftotal:'cf',reentregas:'re',buscar:'bus',mais:'mais'};
 const PB_NOME={inicio:'Início',operacao:'Bipar',conftotal:'Conferência',mais:'Mais'};
-function pbCfg(){ let c=null; try{ c=JSON.parse(LS.getItem(PB_K)||'null'); }catch(e){}
+/* v11.0.27 (Tiago: "a barra é salva por usuário, cada um pode salvar do seu jeito"): a escolha fica em S.pbBarras
+   [usuário] e sobe para a nuvem (s:pbBarras, mescla por chave) — segue a pessoa em qualquer aparelho; outro usuário no
+   mesmo celular vê a barra dele. O que ficou salvo no aparelho na v11.0.26 serve só de ponto de partida. */
+if(!NUV_CAMPOS.includes('pbBarras')) NUV_CAMPOS.push('pbBarras');
+function pbQuem(){ try{ const id=(NV.user&&NV.user.id)||(NV.perfil&&NV.perfil.id); if(id) return 'u:'+id; }catch(e){} return 'local'; }
+function pbCfg(){ let c=null; try{ const m=S.pbBarras&&typeof S.pbBarras==='object'?S.pbBarras[pbQuem()]:null; c=m||JSON.parse(LS.getItem(PB_K)||'null'); }catch(e){}
   const ok=c&&Array.isArray(c.itens)?c.itens.filter((t,i,a)=>typeof t==='string'&&a.indexOf(t)===i).slice(0,PB_MAX):null;
   return {itens:ok&&ok.length>=PB_MIN?ok:PB_PADRAO.slice(), pc:!!(c&&c.pc)}; }
-function pbCfgSalvar(c){ try{ LS.setItem(PB_K,JSON.stringify({itens:c.itens.slice(0,PB_MAX),pc:!!c.pc})); }catch(e){} }
+function pbCfgSalvar(c){ try{ const m=Object.assign({},S.pbBarras&&typeof S.pbBarras==='object'?S.pbBarras:{}); m[pbQuem()]={itens:c.itens.slice(0,PB_MAX),pc:!!c.pc,em:new Date().toISOString()}; S.pbBarras=m; salvar(); }catch(e){} }
 function pbCatalogo(){ const L=[{t:'inicio',n:'Início'}]; const vis=new Set();
   document.querySelectorAll('.nav button[data-tela]').forEach(b=>{ const t=b.dataset.tela; if(!t||vis.has(t)||t==='inicio') return; vis.add(t);
     const n=PB_NOME[t]||((b.querySelector('.lbl')||b).textContent||t).replace(/\d+$/,'').trim(); L.push({t,n}); });
@@ -15661,7 +15666,7 @@ document.addEventListener('click',e=>{ const f=e.target.closest&&e.target.closes
   if((b=e.target.closest('[data-pbe-poe]'))){ if(PBE.itens.length<PB_MAX&&!PBE.itens.includes(b.dataset.pbePoe)){ PBE.itens.push(b.dataset.pbePoe); pbEdDesenhar(); } return; }
   if((b=e.target.closest('[data-pbe]'))){ const a=b.dataset.pbe;
     if(a==='pad'){ PBE.itens=PB_PADRAO.slice(); pbEdDesenhar(); return; }
-    if(a==='ok'){ PBE.pc=!!(f.querySelector('#pbe-pc')||{}).checked; pbCfgSalvar(PBE); f.remove(); PBE=null; pbBnMontar(); pbAjResumo(); try{ toast('Barra de atalhos salva neste aparelho.'); }catch(x){} return; }
+    if(a==='ok'){ PBE.pc=!!(f.querySelector('#pbe-pc')||{}).checked; pbCfgSalvar(PBE); f.remove(); PBE=null; pbBnMontar(); pbAjResumo(); try{ toast('Barra de atalhos salva no seu usuário.'); }catch(x){} return; }
     if(a==='x'){ f.remove(); PBE=null; return; } }
   if(e.target===f){ f.remove(); PBE=null; } });
 /* cartão no Ajustes */
@@ -15669,7 +15674,7 @@ function pbAjResumo(){ const el=document.getElementById('aj-pb-prev'); if(!el) r
   const s=document.getElementById('aj-pb-pc'); if(s) s.textContent=c.pc?'Aparece no celular e no computador.':'Aparece no celular (no computador está desligada).'; }
 { const _aj2=ajTela; ajTela=function(){ const r=_aj2.apply(this,arguments);
     try{ const el=document.getElementById('aj-corpo'); if(el&&!document.getElementById('aj-pb')){ const d=document.createElement('div'); d.className='aj-card'; d.id='aj-pb';
-        d.innerHTML=`<h2>📱 Barra de atalhos (parte de baixo)</h2><p class="sec">Escolha os botões de ação rápida e a ordem deles. Vale só para este aparelho.</p><div class="pb-prev" id="aj-pb-prev"></div><small class="sec" id="aj-pb-pc"></small><div class="barra" style="margin-top:10px"><button class="btn pri" type="button" id="aj-pb-ed">✎ Editar barra</button></div>`;
+        d.innerHTML=`<h2>📱 Barra de atalhos (parte de baixo)</h2><p class="sec">Escolha os botões de ação rápida e a ordem deles. Fica salva no seu usuário: cada um monta a sua, e ela vai junto para qualquer aparelho em que você entrar.</p><div class="pb-prev" id="aj-pb-prev"></div><small class="sec" id="aj-pb-pc"></small><div class="barra" style="margin-top:10px"><button class="btn pri" type="button" id="aj-pb-ed">✎ Editar barra</button></div>`;
         const t=[...el.querySelectorAll('.aj-card')].find(c=>/Tema/.test((c.querySelector('h2')||{}).textContent||'')); if(t) t.insertAdjacentElement('afterend',d); else el.appendChild(d); pbAjResumo(); } }catch(e){} return r; }; }
 document.addEventListener('click',e=>{ if(e.target&&e.target.closest&&e.target.closest('#aj-pb-ed')) pbEdAbrir(); });
 (function(){ const st=document.createElement('style'); st.id='pbe-st'; st.textContent=`
@@ -15705,7 +15710,7 @@ document.addEventListener('click',e=>{ if(e.target&&e.target.closest&&e.target.c
 #pbe .pbe-sinal.menos{background:#dc2626}#pbe .pbe-sinal.mais{background:#16a34a}#pbe .pbe-sinal:disabled{opacity:.3;cursor:not-allowed}
 #pbe .pbe-pc{display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:600}
 @media (prefers-reduced-motion:reduce){ #pbe .pbe-na .pbe-it{animation:none} }`; document.head.appendChild(st); })();
-try{ const a=MAN.find(x=>x.id==='ajustes'); const t='Em Ajustes › “📱 Barra de atalhos”, toque em “✎ Editar barra”: abre a janela dos botões (dá para arrastar a janela pela alça de cima). Segure e arraste um botão para mudar a ordem; ⊖ vermelho tira da barra, ⊕ verde põe (de 2 a 5 botões; o Bipar fica sempre redondo, onde estiver). “Voltar ao padrão” volta para Início · Divergências · Bipar · Conferência · Mais. Marque “Mostrar a barra também no computador” para ela aparecer embaixo da tela do PC. Toque em “Pronto” para salvar — vale só para este aparelho.';
+try{ const a=MAN.find(x=>x.id==='ajustes'); const t='Em Ajustes › “📱 Barra de atalhos”, toque em “✎ Editar barra”: abre a janela dos botões (dá para arrastar a janela pela alça de cima). Segure e arraste um botão para mudar a ordem; ⊖ vermelho tira da barra, ⊕ verde põe (de 2 a 5 botões; o Bipar fica sempre redondo, onde estiver). “Voltar ao padrão” volta para Início · Divergências · Bipar · Conferência · Mais. Marque “Mostrar a barra também no computador” para ela aparecer embaixo da tela do PC. Toque em “Pronto” para salvar — fica no seu usuário: cada pessoa tem a sua barra, e ela aparece igual em qualquer celular ou computador em que você entrar.';
   if(a){ const p=a.passos.find(x=>x[0]==='📱 Barra de atalhos'); if(p) p[1]=t; else a.passos.push(['📱 Barra de atalhos',t]); }
   const s=MAN.find(x=>x.id==='inicio'), q=s&&s.passos.find(x=>x[0]==='Barra de baixo (celular)'); if(q&&!/Editar barra/.test(q[1])) q[1]+=' Os botões e a ordem podem ser trocados em Ajustes › Barra de atalhos › ✎ Editar barra.'; }catch(e){}
 /* fim v11.0.12 */

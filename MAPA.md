@@ -971,10 +971,17 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.27 (09/12/2026) — barra de atalhos salva por usuário
+- Tiago: "a barra é salva por usuário, cada um pode salvar do seu jeito". `pbCfgSalvar` grava em `S.pbBarras[pbQuem()]`
+  (`'u:'+id` do usuário; `'local'` sem login) com `em`, e `salvar()`; `pbBarras` entrou em `NUV_CAMPOS` → sobe como
+  `s:pbBarras` (objeto, mescla por chave no `nuvMesclar`, então um usuário não apaga a barra do outro). `pbCfg` lê a do
+  usuário; o LS `healthSearch.pbBarra` da v11.0.26 só serve de ponto de partida para quem ainda não salvou.
+  Sem migração SQL (mesmo caminho das outras configurações `s:*`).
+
 ### v11.0.26 (09/12/2026) — barra de atalhos editável (estilo iPhone), celular e PC
 - Tiago: "editar no Ajustes, no celular e PC, os botões de ação rápida na parte inferior e na ordem que quer, com uma
   janela móvel dos botões, estilo aba de ações do iPhone". Escolha por aparelho em LS `healthSearch.pbBarra`
-  = `{itens:[telas], pc:bool}` (`pbCfg`/`pbCfgSalvar`; padrão `PB_PADRAO` = Início·Divergências·Bipar·Conferência·Mais).
+  = `{itens:[telas], pc:bool}` (até a v11.0.27, que passou para por usuário; `pbCfg`/`pbCfgSalvar`; padrão `PB_PADRAO` = Início·Divergências·Bipar·Conferência·Mais).
 - Wrapper de `pbBnMontar` remonta `#pb-bn` quando a escolha muda (`dataset.cfg`), colunas por `--pbn`; o Bipar
   (`operacao`) fica sempre redondo (`.pb-meio`), onde estiver. Catálogo `pbCatalogo()` = Início + toda tela da `.nav`
   liberada (`acTela`) + Mais.

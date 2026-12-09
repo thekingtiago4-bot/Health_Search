@@ -2143,8 +2143,8 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ document.querySelectorAll('.fundo').forEach(f=>{ if(f.querySelector('[data-a="tot"]')||f.classList.contains('t25')) f.remove(); }); } });
     ok(m25==='true|true|true|true|true','11.0.25: botão "Total" nas grades de caixas (janela do romaneio e cadastro de divergência) ('+m25+')'); }
-  { const m26=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const g0=LS.getItem('healthSearch.pbBarra');
-      try{ LS.removeItem('healthSearch.pbBarra'); R.push(pbCfg().itens.join(',')==='inicio,divergencias,operacao,conftotal,mais');
+  { const m26=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const g0=LS.getItem('healthSearch.pbBarra'), b0=JSON.stringify(S.pbBarras||null), u0=NV.user;
+      try{ LS.removeItem('healthSearch.pbBarra'); S.pbBarras=null; NV.user={id:'teste-a'}; R.push(pbCfg().itens.join(',')==='inicio,divergencias,operacao,conftotal,mais');
         irPara('ajustes'); await w(50); const ed=document.getElementById('aj-pb-ed'); R.push(!!ed&&!!document.querySelector('#aj-pb-prev [data-pb-prev="operacao"]'));
         if(ed) ed.click(); await w(50); const f=document.getElementById('pbe'); R.push(!!f&&document.querySelectorAll('#pbe-na .pbe-it').length===5);
         const tira=document.querySelector('[data-pbe-tira="mais"]'); if(tira) tira.click(); const poe=document.querySelector('[data-pbe-poe="buscar"]'); if(poe) poe.click();
@@ -2155,9 +2155,14 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         pbEdAbrir(); await w(30); for(const t of ['inicio','divergencias','operacao','conftotal']){ const b=document.querySelector(`[data-pbe-tira="${t}"]`); if(b&&!b.disabled) b.click(); }
         R.push(document.querySelectorAll('#pbe-na .pbe-it').length===2); /* mínimo de 2 */
         const x=document.querySelector('[data-pbe="x"]'); if(x) x.click(); R.push(!document.getElementById('pbe')&&pbCfg().itens.length===5); /* ✕ não salva */
+        /* v11.0.27: salva por usuário e sobe para a nuvem — outro usuário no mesmo aparelho vê a barra dele */
+        R.push(!!S.pbBarras&&!!S.pbBarras['u:teste-a']&&S.pbBarras['u:teste-a'].itens[4]==='buscar'&&NUV_CAMPOS.includes('pbBarras')&&LS.getItem('healthSearch.pbBarra')==null);
+        NV.user={id:'teste-b'}; pbBnMontar(); await w(20); const LB=[...document.querySelectorAll('#pb-bn [data-pb-ir]')].map(b=>b.dataset.pbIr).join(',');
+        NV.user={id:'teste-a'}; pbBnMontar(); await w(20); const LA=[...document.querySelectorAll('#pb-bn [data-pb-ir]')].map(b=>b.dataset.pbIr).join(',');
+        R.push(LB==='inicio,divergencias,operacao,conftotal,mais'&&LA==='inicio,divergencias,operacao,conftotal,buscar');
         return R.join('|'); }
-      finally{ if(g0==null) LS.removeItem('healthSearch.pbBarra'); else LS.setItem('healthSearch.pbBarra',g0); const e=document.getElementById('pbe'); if(e) e.remove(); try{ pbBnMontar(); }catch(e){} } });
-    ok(m26==='true|true|true|true|true|true|true','11.0.26: barra de atalhos editável no Ajustes — tira/põe, ordem salva, Bipar redondo, mínimo 2, ✕ não salva ('+m26+')'); }
+      finally{ NV.user=u0; S.pbBarras=JSON.parse(b0); if(g0==null) LS.removeItem('healthSearch.pbBarra'); else LS.setItem('healthSearch.pbBarra',g0); const e=document.getElementById('pbe'); if(e) e.remove(); try{ pbBnMontar(); }catch(e){} } });
+    ok(m26==='true|true|true|true|true|true|true|true|true','11.0.26/27: barra de atalhos editável no Ajustes — tira/põe, ordem salva por usuário (nuvem), Bipar redondo, mínimo 2, ✕ não salva, cada usuário a sua ('+m26+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
