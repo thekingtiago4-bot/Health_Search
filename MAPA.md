@@ -971,6 +971,25 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.23 (09/12/2026) — Conferência: alta volumetria, origem, botão Nº, janela da nota; botão Total; barra do celular
+- Botão "Total" (Tiago: "tem nota com mais de 30 volumes"): na janela "Quantos chegaram?" (`dvPerguntarChegou`,
+  `[data-dpc="tot"]` → devolve `falta`) e na câmera (`opDvQuantos`, `[data-total]` com `data-dn=falta`).
+- Clique duplo na NF (lista do romaneio, `opRomLista`): a NF fica em `.rl-nf` e o "0 de 2 · R$" (`.rl-ex`) tem
+  `user-select:none` — antes a seleção pegava o "0" junto. Não existe handler de dblclick (era só seleção de texto).
+- Busca da Conferência total (`ctBuscaLista`): "alta volumetria" (q começa com ALTA VOL) lista TODAS as notas de 10+
+  volumes de todas as origens, maiores primeiro (limite 600). Cada linha tem a origem (`ctOrigemChip`: CAJ, DF,
+  VIA MINAS, MESA na cor da origem) e os volumes em destaque (`.ct-vol`, laranja; 10+ = pílula `.alta`).
+  `CTB.bip` guarda as já conferidas; cada `.ct-r` tem `data-ctr` (índice em CTB.res ou "b"+índice em CTB.bip).
+- Botão "Nº" (`#ct-qn`, wrapper de `ctBuscaRender`): `ctNumAbrir()` abre `#ct-num` no alto da tela (10vh) com
+  `#ct-nq` (`inputmode=numeric`, só dígitos) e MOVE `#ct-res` para dentro; `ctNumFechar()` devolve para `#ct-busca`.
+- Clicar na linha → `ctNotaAbrir(k)`: janela `#ct-nota` com origem, NF, volumes, pedido, cliente, cidade, valor,
+  romaneio, motorista, remetente, situação, divergência e quem bipou; na faltando, dois quadrados grandes
+  `[data-ctnm=ok|dv]` → `opMarcarMao` (o mesmo dos botões pequenos).
+- Barra de baixo do celular (`pbBnMontar`): Reentregas saiu, entrou Conferência (`data-pb-ir="conftotal"`, ícone `cf`).
+  Reentregas continua no Mais.
+- Manual: Conferência total (Buscar a nota), Divergências (Botão Total), Início (Barra de baixo). Testes "11.0.23"
+  (Total, clique duplo, Conferência); o teste 11.0.10 da barra de baixo agora usa conftotal.
+
 ### v11.0.22 (09/12/2026) — baixa automática de divergência SÓ pelo romaneio da MESA
 - Tiago (09/12): "está dando baixa automaticamente nas divergências ao carregar os romaneios, não pode, somente o romaneio
   da mesa pode dar baixa automaticamente". Investigado no backup de 08/12: nenhuma baixa veio de carregar romaneio (todas

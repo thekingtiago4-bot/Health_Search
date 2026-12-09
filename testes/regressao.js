@@ -1901,7 +1901,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         R.push(getComputedStyle(is[0]).backgroundColor===rgb(cor('--pbBarra'))&&getComputedStyle(is[1]).backgroundColor===rgb('#FFFFFF')); d.remove(); pbTemaPor('claro');
         R.push(!/5EEAD4|2DD4BF/i.test(hsCineHtml()));
         pbBnMontar(); const bn=document.getElementById('pb-bn'); R.push(bn.querySelectorAll('[data-pb-ir]').length);
-        acTela=t=>t==='divergencias'; pbBnMontar(); R.push(['operacao','reentregas','divergencias'].map(t=>bn.querySelector(`[data-pb-ir="${t}"]`).hidden).join('/'));
+        acTela=t=>t==='divergencias'; pbBnMontar(); R.push(['operacao','conftotal','divergencias'].map(t=>bn.querySelector(`[data-pb-ir="${t}"]`).hidden).join('/')); /* v11.0.23: Conferência no lugar de Reentregas */
         muralAbrir(); R.push(!document.getElementById('pb-bipar')); muralFechar(); acTela=at; muralAbrir(); R.push(!document.getElementById('pb-bipar')&&document.getElementById('mural-x').classList.contains('pri'));
         document.getElementById('mural-x').click(); R.push(document.getElementById('mural').hidden===true); /* v11.0.17: sem "Bipar agora"; Entrar é o botão principal */
         return R.join('|'); }
@@ -2093,6 +2093,41 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ S.romaneios=JSON.parse(gR); S.divergencias=JSON.parse(gD); S.dvAvisos=JSON.parse(gA); } });
     ok(m22==='true|true|true|true|true','11.0.22: só o romaneio da MESA dá baixa automática (CAJ só marca "apareceu"; não baixa sobra nem a aberta no próprio romaneio da MESA) ('+m22+')'); }
+  { const m23=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const lix=[];
+      try{ const d={id:'t23',n:923,nf:'9230001',qtd:34,tipo:'Falta de volume'};
+        const pr=dvPerguntarChegou(d); await w(80); const bt=[...document.querySelectorAll('.fundo [data-dpc="tot"]')].pop(); R.push(!!bt&&/Total \(34\)/.test(bt.textContent));
+        const inp=document.querySelector('#dpc-n'); if(inp) inp.value='1'; /* mesmo com outro número digitado, Total = todos */ if(bt) bt.click(); R.push(await pr===34);
+        let cam=document.getElementById('op-cam'); if(!cam){ cam=document.createElement('div'); cam.id='op-cam'; document.body.appendChild(cam); lix.push(cam); }
+        let got=null; const _c=opDvChegaram; opDvChegaram=(b,dd,n)=>{ got=n; };
+        try{ opDvQuantos({ped:'1',nf:'9230001'},d,34); const t=cam.querySelector('.op-qt [data-total]'); R.push(!!t&&/Total \(34\)/.test(t.textContent)); if(t) t.click(); R.push(got===34); }
+        finally{ opDvChegaram=_c; cam.querySelectorAll('.op-qt').forEach(e=>e.remove()); }
+        return R.join('|'); }
+      finally{ lix.forEach(e=>e.remove()); document.querySelectorAll('.fundo').forEach(f=>{ if(f.querySelector('[data-dpc]')) f.remove(); }); } });
+    ok(m23==='true|true|true|true','11.0.23: botão "Total" na baixa (janela do PC e câmera) — nota com muitos volumes não precisa digitar ('+m23+')'); }
+  { const g=await p.evaluate(()=>{ const r={R:JSON.stringify(S.romaneios||[]),B:JSON.stringify(OP.bipes||[]),D:OP.dia}; document.querySelectorAll('.fundo').forEach(f=>f.remove());
+        S.romaneios=[{id:'t23r',numero:'0239999',base:'CAJ',motorista:'X',dia:hojeISO(),rows:[{nf:'448953',dest:'CLIENTE TESTE',cid:'ASSIS',uf:'SP',vol:'2',valor:'919,20'}]}]; OP.dia=hojeISO(); OP.bipes=[]; opRomLista('t23r'); return r; });
+    let sel=''; try{ await p.dblclick('.rl-nf'); sel=await p.evaluate(()=>String(getSelection())); }catch(e){ sel='ERRO '+e.message; }
+    await p.evaluate(g=>{ S.romaneios=JSON.parse(g.R); OP.bipes=JSON.parse(g.B); OP.dia=g.D; getSelection().removeAllRanges(); document.querySelectorAll('.fundo').forEach(f=>f.remove()); },g);
+    ok(sel==='448953','11.0.23: clique duplo na NF seleciona só o número (não pega o "0 de 2") ('+sel+')'); }
+  { const m23c=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const g={R:JSON.stringify(S.romaneios||[]),B:JSON.stringify(OP.bipes||[]),D:OP.dia,q:CTB.q};
+      try{ const h=hojeISO(), arq=b=>'Romaneio '+b+' '+h.split('-').reverse().join('-')+'.pdf';
+        S.romaneios=[{id:'c1',numero:'0239647',base:'CAJ',dia:h,arquivo:arq('CAJ'),rows:[{nf:'770754',ped:'763612',dest:'A',cid:'B',vol:'1'},{nf:'771668',ped:'764754',dest:'C',cid:'D',vol:'12'}]},
+          {id:'c2',numero:'0018314',base:'DF',dia:h,arquivo:arq('DF'),rows:[{nf:'460001',ped:'1',dest:'E',cid:'F',vol:'31'}]},{id:'c3',numero:'0239650',base:'MG',dia:h,arquivo:arq('MG'),rows:[{nf:'880001',ped:'2',dest:'G',cid:'H',vol:'10'},{nf:'880002',ped:'3',dest:'I',cid:'J',vol:'9'}]}];
+        OP.dia=h; OP.bipes=[]; renderTudo(); irPara('conftotal'); await w(50);
+        const q=document.getElementById('ct-q'); q.value='alta volumetria'; q.dispatchEvent(new Event('input',{bubbles:true})); await w(20);
+        const L=[...document.querySelectorAll('#ct-res .ct-r')].map(r=>r.querySelector('.ct-or').textContent+':'+r.querySelector('.ct-vol').textContent);
+        R.push(L.join(',')==='DF:31 vol.,CAJ:12 vol.,VIA MINAS:10 vol.'); /* só 10+, todas as origens, maior primeiro, com origem */
+        R.push(!!document.querySelector('#ct-res .ct-vol.alta'));
+        { const b0=document.querySelector('#ct-res .ct-r[data-ctr="0"] b'); if(b0) b0.click(); } await w(30); const m=document.getElementById('ct-nota');
+        R.push(!!m&&/NF 460001/.test(m.textContent)&&!!m.querySelector('[data-ctnm="ok"]')&&!!m.querySelector('[data-ctnm="dv"]')); if(m) m.remove();
+        const nb=document.getElementById('ct-qn'); R.push(!!nb); if(nb) nb.click(); await w(50); const nq=document.getElementById('ct-nq');
+        R.push(!!nq&&nq.inputMode==='numeric'&&!!document.querySelector('#ct-num #ct-res'));
+        if(nq){ nq.value='754'; nq.dispatchEvent(new Event('input',{bubbles:true})); } await w(20); R.push(document.querySelectorAll('#ct-num .ct-r').length===2);
+        { const x=document.querySelector('[data-ctn="x"]'); if(x) x.click(); } R.push(!document.getElementById('ct-num')&&!!document.querySelector('#ct-busca #ct-res'));
+        R.push(!!document.querySelector('[data-pb-ir="conftotal"]')&&!document.querySelector('[data-pb-ir="reentregas"]'));
+        return R.join('|'); }
+      finally{ S.romaneios=JSON.parse(g.R); OP.bipes=JSON.parse(g.B); OP.dia=g.D; CTB.q=g.q||''; const q=document.getElementById('ct-q'); if(q) q.value=CTB.q; document.querySelectorAll('#ct-nota,#ct-num').forEach(e=>e.remove()); try{ renderTudo(); }catch(e){} } });
+    ok(m23c==='true|true|true|true|true|true|true|true','11.0.23: Conferência — "alta volumetria", origem na busca, janela da nota com Dar baixa/Divergência, botão Nº com teclado numérico, Conferência na barra do celular ('+m23c+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

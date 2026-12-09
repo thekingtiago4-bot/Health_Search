@@ -1324,7 +1324,7 @@ root.hsFetchComPrazo=function(url,op){ op=op||{}; if(op.signal) return fetch(url
 (function(root){
 const V='1', P={};
 /* versão por arquivo: mudou só um arquivo de a/? suba só a dele aqui (o resto continua guardado no aparelho) */
-const VERS={'manual.js':'14'}; /* v11.0.00: fotos novas do manual */
+const VERS={'manual.js':'15'}; /* v11.0.00: fotos novas do manual */
 const url=n=>'a/'+n+'?v='+(VERS[n]||V);
 function js(n){ return new Promise((ok,er)=>{ const s=document.createElement('script'); s.src=url(n); s.async=false;
   s.onload=()=>ok(); s.onerror=()=>{ s.remove(); er(new Error('não carregou '+n+' (sem internet na primeira vez?)')); }; document.head.appendChild(s); }); }
@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.22', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.23', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -5510,7 +5510,7 @@ function opDvQuantos(b,d,falta){ const cam=document.querySelector('#op-cam'); if
   const grade=falta<=12?`<div class="gr">${Array.from({length:falta+1},(_,i)=>`<button type="button" data-dn="${i}" class="${i===falta?'tudo':''}">${i}</button>`).join('')}</div>`:'';
   el.innerHTML=`<h4>Quantos volumes chegaram agora?<br><span style="font-weight:600;opacity:.85;font-size:.86rem">Faltavam ${falta} · pedido ${esc(b.ped||b.nf||'')}</span></h4>${grade}
     <input id="op-dv-n" type="number" min="0" max="${falta}" inputmode="numeric" placeholder="quantos chegaram"${falta<=12?' hidden':''}>
-    <div class="pe"><button type="button" data-da="x" style="background:#f1f3f5;color:#111">Voltar</button><button type="button" data-da="ok" style="background:#C2255C;color:#fff">Confirmar</button></div>`;
+    <div class="pe"><button type="button" data-da="x" style="background:#f1f3f5;color:#111">Voltar</button><button type="button" data-dn="${falta}" data-total="1" style="background:#2b8a3e;color:#fff" title="Chegaram todos os ${falta} volumes">Total (${falta})</button><button type="button" data-da="ok" style="background:#C2255C;color:#fff">Confirmar</button></div>`; /* v11.0.23: botão Total */
   cam.appendChild(el);
   el.addEventListener('click',e=>{ const n=e.target.closest('[data-dn]'), a=e.target.closest('[data-da]');
     if(n){ e.stopPropagation(); opDvChegaram(b,d,+n.dataset.dn); return; }
@@ -8814,7 +8814,7 @@ function opSemRomaneios(){ try{ return OP.dia===hojeISO()&&opRomsDoDia().length=
 const CTB={res:[],q:''};
 function ctBuscaRender(){ const el=$('#ct-busca'); if(!el) return;
   if(!el.dataset.pronto){ el.dataset.pronto='1';
-    el.innerHTML=`<div class="ct-busca"><input type="search" id="ct-q" placeholder="Buscar NF, pedido, cliente ou cidade para marcar" autocomplete="off"><button class="btn" type="button" id="ct-qx">Limpar</button></div><div id="ct-res"></div>`;
+    el.innerHTML=`<div class="ct-busca"><input type="search" id="ct-q" placeholder="Buscar NF, pedido, cliente, cidade — ou “alta volumetria”" autocomplete="off"><button class="btn" type="button" id="ct-qx">Limpar</button></div><div id="ct-res"></div>`;
     $('#ct-q').addEventListener('input',e=>{ CTB.q=e.target.value; ctBuscaLista(); });
     $('#ct-qx').onclick=()=>{ CTB.q=''; $('#ct-q').value=''; ctBuscaLista(); };
     $('#ct-res').addEventListener('click',async e=>{ const b2=e.target.closest('[data-ctb]'); if(!b2) return; const it=CTB.res[+b2.dataset.ctb]; if(!it) return;
@@ -8825,19 +8825,31 @@ function ctBuscaRender(){ const el=$('#ct-busca'); if(!el) return;
 function ctBuscaLista(){ const el=$('#ct-res'); if(!el) return; const q=N(CTB.q||'');
   if(q.length<2){ el.innerHTML=''; CTB.res=[]; return; }
   let pend=[]; OP._semFiltro=true; try{ pend=opPendentes(); }finally{ OP._semFiltro=false; }
-  const casa=x=>[opK(x.nf),opK(x.ped),x.dest,x.cid,x.rem].map(v=>N(v||'')).some(v=>v.includes(q));
-  CTB.res=pend.filter(it=>casa(it.x)).slice(0,40);
+  /* v11.0.23: "alta volumetria" lista todas as notas de 10 volumes ou mais, de todas as origens */
+  const alta=/^ALTA ?VOL/.test(String(q).toUpperCase()); const LIM=alta?600:40, LIMB=alta?600:15;
+  const casa=alta?(x=>volNum(x.vol)>=10):(x=>[opK(x.nf),opK(x.ped),x.dest,x.cid,x.rem].map(v=>N(v||'')).some(v=>v.includes(q)));
+  CTB.res=pend.filter(it=>casa(it.x)); if(alta) CTB.res.sort((a,b)=>volNum(b.x.vol)-volNum(a.x.vol)); CTB.res=CTB.res.slice(0,LIM);
   const bip=[]; const vis=new Set();
   for(const r of (S.romaneios||[])) for(const x of (r.rows||[])){ if(!casa(x)) continue; const k=opNotaK(x); if(!k||vis.has(k)) continue; vis.add(k);
-    if(CTB.res.some(it=>opNotaK(it.x)===k)) continue; if(bip.length<15) bip.push({r,x}); }
+    if(CTB.res.some(it=>opNotaK(it.x)===k)) continue; if(bip.length<LIMB) bip.push({r,x}); }
+  if(alta) bip.sort((a,b)=>volNum(b.x.vol)-volNum(a.x.vol));
   const dvDe=x=>{ try{ const d=dvAcha(opK(x.ped),opK(x.nf)); return d&&d.st!=='resolvida'?d:null; }catch(e){ return null; } };
-  const linha=(it,i)=>{ const x=it.x, d=dvDe(x), tot=volNum(x.vol)||1;
-    return `<div class="ct-r"><div><b>NF ${esc(opK(x.nf)||'—')}</b> <small class="sub">ped. ${esc(opK(x.ped)||'—')} · ${fmtN(tot)} vol.${valCurto(x)?' · <b>'+valCurto(x)+'</b>':''} · ${esc((it.r&&it.r.numero)||'')}</small><br><small class="sub">${esc(x.dest||'')}${x.cid?' · '+esc(x.cid):''}</small></div>`+
+  CTB.bip=bip; /* v11.0.23: guardado para a janela da nota */
+  const linha=(it,i,j)=>{ const x=it.x, d=dvDe(x), tot=volNum(x.vol)||1;
+    return `<div class="ct-r" data-ctr="${i==null?'b'+j:i}" title="Clique para ver a nota"><div>${ctOrigemChip(it.r)}<b>NF ${esc(opK(x.nf)||'—')}</b> <small class="sub">ped. ${esc(opK(x.ped)||'—')} · <b class="ct-vol${tot>=10?' alta':''}">${fmtN(tot)} vol.</b>${valCurto(x)?' · <b>'+valCurto(x)+'</b>':''} · ${esc((it.r&&it.r.numero)||'')}</small><br><small class="sub">${esc(x.dest||'')}${x.cid?' · '+esc(x.cid):''}</small></div>`+
       (i==null?`<span class="${d?'ct-dv':'ct-ok'}">${d?'⚠ divergência '+esc(dvNum(d)):'✔ conferida'}</span>`
              :`<span class="ct-bts"><button class="btn mini" type="button" data-ctb="${i}" data-m="ok" style="background:#16a34a;color:#fff;border-color:#16a34a">✔ Dar baixa</button><button class="btn mini" type="button" data-ctb="${i}" data-m="dv" style="background:#f97316;color:#fff;border-color:#f97316">⚠ Divergência</button></span>`)+`</div>`; };
   el.innerHTML=(CTB.res.length?`<p class="sub" style="margin:8px 0 4px">Faltando (${CTB.res.length})</p>`+CTB.res.map((it,i)=>linha(it,i)).join(''):'')
-    +(bip.length?`<p class="sub" style="margin:10px 0 4px">Já conferidas (${bip.length})</p>`+bip.map(it=>linha(it,null)).join(''):'')
-    +((!CTB.res.length&&!bip.length)?'<p class="sub" style="margin:8px 0">Nada encontrado nos romaneios de hoje.</p>':''); }
+    +(bip.length?`<p class="sub" style="margin:10px 0 4px">Já conferidas (${bip.length})</p>`+bip.map((it,j)=>linha(it,null,j)).join(''):'')
+    +((!CTB.res.length&&!bip.length)?`<p class="sub" style="margin:8px 0">${alta?'Nenhuma nota com 10 volumes ou mais nos romaneios de hoje.':'Nada encontrado nos romaneios de hoje.'}</p>`:''); }
+/* v11.0.23: origem (remetente) da nota na busca da Conferência — CAJ, DF, VIA MINAS, MESA — na cor da origem */
+function ctOrigemChip(r){ try{ if(!r) return ''; const b=String(r.base||'').trim().toUpperCase(); const nome=(b==='MG'||/VIA ?MINAS/.test(b))?'VIA MINAS':(b||'?');
+    const o=(typeof enxOrigem==='function')?enxOrigem(b==='VIA MINAS'?'MG':b,r.numero):''; const cor={caj:'var(--orCaj)',mesa:'var(--orMesa)',df:'var(--orDf)',mg:'var(--orMg)'}[o]||'var(--mudo)';
+    return `<span class="ct-or" style="background:${cor};color:${o==='df'?'#1a1400':'#fff'}">${esc(nome)}</span>`; }catch(e){ return ''; } }
+(function(){ const st=document.createElement('style'); st.id='ct-or-st'; st.textContent=`
+.ct-or{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:6px;margin-right:6px;vertical-align:1px}
+#ct-res .ct-vol{color:#E8590C;font-weight:800}
+#ct-res .ct-vol.alta{color:#fff;background:#E8590C;padding:1px 7px;border-radius:999px}`; document.head.appendChild(st); })();
 /* mantém tudo no lugar a cada atualização da conferência */
 { const _r=opRender; opRender=function(){ const r=_r.apply(this,arguments); try{ ctMontar(); }catch(e){} return r; }; }
 /* BUG#1-FIX v9.11.0: substituído setTimeout(1500ms) frágil por monkey-patch em renderTudo.
@@ -9255,7 +9267,7 @@ function opRomLista(id){ const r=(S.romaneios||[]).find(x=>x.id===id); if(!r) re
   const falta=new Set(pend.map(it=>it.x)); const bs=OP.bipes.filter(b=>b.status!=='fora');
   const temDv=x=>{ try{ const d=dvAcha(opK(x.ped),opK(x.nf)); return d&&d.st!=='resolvida'?d:null; }catch(e){ return null; } };
   const lin=(x,extra,mk,des)=>{ const d=temDv(x); const lar=d&&mk==null; { const vc=valCurto(x); if(vc) extra=(extra?extra+' · ':'')+vc; }
-    return `<div style="padding:6px 0;border-bottom:1px solid var(--linha)${lar?';box-shadow:inset 3px 0 0 #E8590C;padding-left:8px':''}"><div style="display:flex;align-items:flex-start;gap:6px">${mk!=null?`<span style="display:flex;gap:4px;flex-shrink:0;margin-top:1px"><button type="button" class="btn mini rl-mk" data-rl-mk="${mk}" style="background:#16a34a;color:#fff;border-color:#16a34a;padding:2px 6px;font-size:.75em">✔</button><button type="button" class="btn mini rl-dv" data-rl-dv="${mk}" style="background:#f97316;color:#fff;border-color:#f97316;padding:2px 6px;font-size:.75em">⚠</button></span>`:''}${des!=null?`<span style="display:flex;gap:4px;flex-shrink:0;margin-top:1px"><button type="button" class="btn mini rl-des" data-rl-des="${des}" title="Cancelar a conferência desta nota (volta para Faltando)" aria-label="Cancelar a conferência" style="background:#dc2626;color:#fff;border-color:#dc2626;padding:2px 7px;font-size:.75em">✕</button></span>`:''}<div style="flex:1;min-width:0"><b${lar?' style="color:#E8590C"':''}>NF ${esc(opK(x.nf)||'—')}</b>${x.ped?` <small class="sub">ped. ${esc(opK(x.ped))}</small>`:''} <small style="float:right">${extra}</small><br><small class="sub">${esc(x.dest||'')}${x.cid?' · '+esc(x.cid):''}${lar?` · <b style="color:#E8590C">⚠ divergência ${esc(dvNum(d))}${d.qtd?' · faltam '+d.qtd:''}</b>`:''}</small></div></div></div>`; };
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--linha)${lar?';box-shadow:inset 3px 0 0 #E8590C;padding-left:8px':''}"><div style="display:flex;align-items:flex-start;gap:6px">${mk!=null?`<span style="display:flex;gap:4px;flex-shrink:0;margin-top:1px"><button type="button" class="btn mini rl-mk" data-rl-mk="${mk}" style="background:#16a34a;color:#fff;border-color:#16a34a;padding:2px 6px;font-size:.75em">✔</button><button type="button" class="btn mini rl-dv" data-rl-dv="${mk}" style="background:#f97316;color:#fff;border-color:#f97316;padding:2px 6px;font-size:.75em">⚠</button></span>`:''}${des!=null?`<span style="display:flex;gap:4px;flex-shrink:0;margin-top:1px"><button type="button" class="btn mini rl-des" data-rl-des="${des}" title="Cancelar a conferência desta nota (volta para Faltando)" aria-label="Cancelar a conferência" style="background:#dc2626;color:#fff;border-color:#dc2626;padding:2px 7px;font-size:.75em">✕</button></span>`:''}<div style="flex:1;min-width:0"><b${lar?' style="color:#E8590C"':''}>NF <span class="rl-nf">${esc(opK(x.nf)||'—')}</span></b>${x.ped?` <small class="sub">ped. ${esc(opK(x.ped))}</small>`:''} <small class="rl-ex" style="float:right;user-select:none;-webkit-user-select:none">${extra}</small><br><small class="sub">${esc(x.dest||'')}${x.cid?' · '+esc(x.cid):''}${lar?` · <b style="color:#E8590C">⚠ divergência ${esc(dvNum(d))}${d.qtd?' · faltam '+d.qtd:''}</b>`:''}</small></div></div></div>`; };
   const rows=(r.rows||[]).filter(x=>(opK(x.ped)||opK(x.nf))&&volNum(x.vol)!==0);
   /* v10.6.27: nota tirada da conta (Simulação / Retiradas) não foi bipada — tem grupo próprio, sem ✕ */
   const foraX=rows.filter(x=>!falta.has(x)&&(()=>{ try{ return opForaFiltro(x); }catch(e){ return false; } })());
@@ -12330,9 +12342,9 @@ function dvPerguntarChegou(d){ return new Promise(res=>{ const falta=Math.max(1,
     <p>Divergência <b>${esc(dvNum(d))}</b> · NF ${esc(d.nf||'—')} · faltavam <b>${falta}</b> volume(s).</p>
     <label style="display:flex;align-items:center;gap:8px;font-weight:600">Chegaram <input id="dpc-n" type="number" min="1" max="${falta}" value="${falta}" inputmode="numeric" style="width:90px;font-size:1.4rem;font-weight:800;text-align:center;padding:6px;border:2px solid var(--acento);border-radius:10px;background:var(--sup);color:inherit"> de ${falta}</label>
     <p class="sub" style="margin:8px 0 0">Chegou tudo: dá baixa. Chegou só uma parte: ela continua aberta com o que falta.</p>
-    <div class="botoes"><button class="btn" type="button" data-dpc="x">Cancelar</button><button class="btn pri" type="button" data-dpc="ok">Confirmar</button></div></div>`;
+    <div class="botoes"><button class="btn" type="button" data-dpc="x">Cancelar</button><button class="btn" type="button" data-dpc="tot" style="background:var(--ok);color:#fff;border-color:var(--ok)" title="Chegaram todos os ${falta} volumes">Total (${falta})</button><button class="btn pri" type="button" data-dpc="ok">Confirmar</button></div></div>`; /* v11.0.23: botão Total */
   const inp=f.querySelector('#dpc-n'); const fim=v=>{ f.remove(); res(v); };
-  f.addEventListener('click',e=>{ const b=e.target.closest('[data-dpc]'); if(!b) return; if(b.dataset.dpc==='x') return fim(null); const v=Math.round(+inp.value||0); if(v<1||v>falta){ toast('Entre 1 e '+falta+'.'); return; } fim(v); });
+  f.addEventListener('click',e=>{ const b=e.target.closest('[data-dpc]'); if(!b) return; if(b.dataset.dpc==='x') return fim(null); if(b.dataset.dpc==='tot') return fim(falta); const v=Math.round(+inp.value||0); if(v<1||v>falta){ toast('Entre 1 e '+falta+'.'); return; } fim(v); });
   f.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'){ e.preventDefault(); f.querySelector('[data-dpc="ok"]').click(); } if(e.key==='Escape') fim(null); });
   document.body.appendChild(f); setTimeout(()=>{ inp.focus(); inp.select(); },40); }); }
 { const _bp=dvBaixaPeloBipe; dvBaixaPeloBipe=function(d,onde){ if(!d) return false; const falta=+d.qtd||0;
@@ -14864,12 +14876,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 /* barras de andamento: cor pela situação (marca as barras conhecidas depois de cada desenho) */
 function pbBarras(){ try{ document.querySelectorAll('.a1-ring,.mu-ring,.ct-anel').forEach(r=>{ const m=String(r.getAttribute('style')||'').match(/var\(--ok\)\s*0\s*([\d.]+)%/)||String(r.getAttribute('style')||'').match(/--p:\s*([\d.]+)/); r.classList.toggle('pb-cheio',!!m&&parseFloat(m[1])>=99.95); }); }catch(e){} }
 /* barra de baixo do celular */
-const PB_IC={ini:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',bus:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',bip:'<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M16.5 8v8"/>',re:'<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',dv:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/>',mais:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+const PB_IC={ini:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',bus:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',bip:'<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M16.5 8v8"/>',re:'<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',dv:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/>',cf:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>',mais:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 function pbSvg(n){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PB_IC[n]}</svg>`; }
 function pbLogado(){ try{ if(document.getElementById('hs-cine')) return false; const nv=document.getElementById('nv-tela'); if(nv&&!nv.hidden&&getComputedStyle(nv).display!=='none'&&getComputedStyle(nv).visibility!=='hidden') return false; }catch(e){} return true; }
 function pbBnMontar(){ let n=document.getElementById('pb-bn');
   if(!n){ n=document.createElement('nav'); n.id='pb-bn'; n.setAttribute('aria-label','Atalhos');
-    n.innerHTML=`<button type="button" data-pb-ir="inicio">${pbSvg('ini')}<span>Início</span></button><button type="button" data-pb-ir="divergencias">${pbSvg('dv')}<span>Divergências</span></button><button type="button" class="pb-meio" data-pb-ir="operacao"><span class="pb-m">${pbSvg('bip')}</span><span>Bipar</span></button><button type="button" data-pb-ir="reentregas">${pbSvg('re')}<span>Reentregas</span></button><button type="button" data-pb-ir="mais">${pbSvg('mais')}<span>Mais</span></button>`;
+    n.innerHTML=`<button type="button" data-pb-ir="inicio">${pbSvg('ini')}<span>Início</span></button><button type="button" data-pb-ir="divergencias">${pbSvg('dv')}<span>Divergências</span></button><button type="button" class="pb-meio" data-pb-ir="operacao"><span class="pb-m">${pbSvg('bip')}</span><span>Bipar</span></button><button type="button" data-pb-ir="conftotal">${pbSvg('cf')}<span>Conferência</span></button><button type="button" data-pb-ir="mais">${pbSvg('mais')}<span>Mais</span></button>`;
     document.body.appendChild(n); }
   const pode=t=>{ try{ return typeof acTela!=='function'||acTela(t); }catch(e){ return true; } };
   n.querySelectorAll('[data-pb-ir]').forEach(b=>{ const t=b.dataset.pbIr; if(t!=='inicio'&&t!=='mais') b.hidden=!pode(t); });
@@ -14988,7 +15000,7 @@ try{ const sec=id=>MAN.find(x=>x.id===id); const troca=(id,tit,txt)=>{ const s=s
   const poe=(id,depois,tit,txt)=>{ const s=sec(id); if(!s||s.passos.some(x=>x[0]===tit)) return; const i=s.passos.findIndex(x=>x[0]===depois); s.passos.splice(i<0?s.passos.length:i+1,0,[tit,txt]); };
   troca('inicio','Mural do dia (Início)','A tela inicial mostra só o essencial do dia: a conferência de hoje, os romaneios mais atrasados, as divergências abertas, os feriados e os agendados. Toque em qualquer quadro para abrir a tela dele. “Bipar agora” abre o NexBip; “Entrar no programa” fecha o Mural. Para voltar, toque na bússola.');
   troca('inicio','Menu','No computador e no tablet, a barra da esquerda mostra só o dia a dia: NexBip, Conferência, Reentregas e Divergências (a bússola do topo é o Início). Todo o resto — Buscar, Via Minas, Romaneios, Mapa, Checklist, Painel, Cadastros, Ajustes e as telas do administrador — fica em “⋯ Mais”, no fim da barra; o número vermelho do Mais soma as pendências que estão lá dentro. Os números vermelhos ao lado dos ícones mostram pendências.');
-  troca('inicio','Barra de baixo (celular)','No celular, a barra de baixo leva às telas do dia a dia: Início (o Mural), Divergências, Bipar (o botão redondo do meio abre o NexBip), Reentregas e Mais (abre o menu com todas as telas liberadas para você, inclusive Buscar). Tela que não está liberada para você não aparece.');
+  troca('inicio','Barra de baixo (celular)','No celular, a barra de baixo leva às telas do dia a dia: Início (o Mural), Divergências, Bipar (o botão redondo do meio abre o NexBip), Conferência (a Conferência total, para trocar rápido) e Mais (abre o menu com todas as telas liberadas para você, inclusive Buscar e Reentregas). Tela que não está liberada para você não aparece.');
   troca('operacao','Desfazer e fechar o turno','Ficam no botão “⋯” ao lado de “Abrir câmera”: “Desfazer meu último bipe” corrige um bipe errado e “Fechamento do turno” monta o resumo do dia para o grupo.');
   poe('operacao','Bipar','Botão ⋯ (Mais opções)','Ao lado de “Abrir câmera”, o ⋯ abre: 🔑 Chave da DANFE (digitar ou colar a chave de 44 dígitos), ↩ Desfazer meu último bipe e 🌙 Fechamento do turno.');
   poe('conftotal','Faltando e valor','Problemas nos bipes','Quando algum bipe deu problema (sem nota, fora do romaneio ou duplicado), aparece um botão vermelho “⚠ N problemas nos bipes · ver”. Toque para ver só eles; “✕ ver tudo” volta à lista inteira.');
@@ -15492,6 +15504,66 @@ function dvMesaBaixa(d,r){ try{ if(!d||!r||d.st==='resolvida') return false; if(
   new MutationObserver(fix).observe(document.body,{childList:true,subtree:true}); })();
 try{ const s=MAN.find(x=>x.id==='divergencias'); if(s){ const t='Só o romaneio da MESA (ou EXTRA) dá baixa sozinho: se ele traz a nota de uma falta aberta, a divergência é resolvida automaticamente (fica no histórico como “Baixa automática” e quem abriu é avisado). Qualquer outro romaneio (CAJ, DF, MG) NUNCA dá baixa — a divergência só aparece como “apareceu no romaneio” e continua aberta até o volume ser bipado. Sobra e avaria nunca recebem baixa automática, nem a divergência aberta no próprio romaneio da MESA.';
     const p=s.passos.find(x=>x[0]==='Baixa só no bipe'); if(p){ p[0]='Quando a divergência sai sozinha'; p[1]=t; } else s.passos.push(['Quando a divergência sai sozinha',t]); } }catch(e){}
+/* ---------- v11.0.23 · Busca da Conferência: botão "Nº" e janela da nota (Tiago, 09/12)
+   - "Nº": abre a busca no MEIO/alto da tela, só com o teclado numérico, para o teclado não tampar o resultado.
+   - Clicar numa linha do resultado abre a janela da nota com tudo dela e dois quadrados grandes:
+     "✔ Dar baixa" (verde) e "⚠ Divergência" (laranja) — o mesmo que os botões pequenos da linha. ---------- */
+{ const _cbr=ctBuscaRender; ctBuscaRender=function(){ const r=_cbr.apply(this,arguments);
+    try{ const qx=document.getElementById('ct-qx'); if(qx&&!document.getElementById('ct-qn')){ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.id='ct-qn'; b.textContent='Nº'; b.title='Buscar pelo número (teclado numérico, busca no meio da tela)'; qx.insertAdjacentElement('afterend',b); b.onclick=()=>ctNumAbrir(); } }catch(e){}
+    return r; }; }
+function ctNumAbrir(){ if(document.getElementById('ct-num')) return; const res=document.getElementById('ct-res'); if(!res) return;
+  const f=document.createElement('div'); f.className='fundo ct-num-f'; f.id='ct-num';
+  f.innerHTML=`<div class="modal ct-num" role="dialog" aria-modal="true" aria-label="Buscar pelo número"><div class="ct-num-cab"><input id="ct-nq" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="NF ou pedido"><button class="btn" type="button" data-ctn="limpa">Limpar</button><button class="btn pri" type="button" data-ctn="x">Fechar</button></div><div class="ct-num-res"></div></div>`;
+  document.body.appendChild(f); f.querySelector('.ct-num-res').appendChild(res);
+  const q=f.querySelector('#ct-nq'); q.value=/^\d*$/.test(CTB.q||'')?(CTB.q||''):''; CTB.q=q.value; ctBuscaLista();
+  q.addEventListener('input',()=>{ CTB.q=q.value.replace(/\D/g,''); if(q.value!==CTB.q) q.value=CTB.q; ctBuscaLista(); });
+  f.addEventListener('click',e=>{ const b=e.target.closest('[data-ctn]'); if(e.target===f||(b&&b.dataset.ctn==='x')) return ctNumFechar(); if(b&&b.dataset.ctn==='limpa'){ CTB.q=''; q.value=''; ctBuscaLista(); q.focus(); } });
+  f.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); ctNumFechar(); } });
+  setTimeout(()=>q.focus(),30); }
+function ctNumFechar(){ const f=document.getElementById('ct-num'); if(!f) return; const res=f.querySelector('#ct-res'), cb=document.querySelector('#ct-busca .ct-busca');
+  if(res&&cb) cb.insertAdjacentElement('afterend',res); f.remove(); const i=document.getElementById('ct-q'); if(i) i.value=CTB.q||''; }
+function ctNotaItem(k){ if(k==null) return null; if(String(k)[0]==='b'){ const it=(CTB.bip||[])[+String(k).slice(1)]; return it?{it,pend:false}:null; } const it=(CTB.res||[])[+k]; return it?{it,pend:true,i:+k}:null; }
+function ctNotaAbrir(k){ const o=ctNotaItem(k); if(!o) return; const x=o.it.x, r=o.it.r||{}; const tot=volNum(x.vol)||1;
+  let d=null; try{ d=dvAcha(opK(x.ped),opK(x.nf)); if(d&&d.st==='resolvida') d=null; }catch(e){}
+  let quem=[]; try{ quem=(OP.bipes||[]).filter(b=>(opK(x.nf)&&b.nf===opK(x.nf))||(opK(x.ped)&&b.ped===opK(x.ped))); }catch(e){}
+  const hh=t=>{ try{ const dt=new Date(t); return String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } };
+  const lin=(t,v)=>v?`<div class="ctn-l"><span>${t}</span><b>${v}</b></div>`:'';
+  const f=document.createElement('div'); f.className='fundo'; f.id='ct-nota'; f.style.zIndex='1600';
+  f.innerHTML=`<div class="modal ctn" role="dialog" aria-modal="true" aria-label="Nota ${esc(opK(x.nf)||'')}"><button class="ctn-x" type="button" data-ctnx="1" aria-label="Fechar">✕</button>
+    <div class="ctn-top">${ctOrigemChip(r)}<h2>NF ${esc(opK(x.nf)||'—')}</h2></div>
+    <div class="ctn-vol${tot>=10?' alta':''}"><b>${fmtN(tot)}</b><span>volume${tot>1?'s':''}${tot>=10?' · alta volumetria':''}</span></div>
+    <div class="ctn-g">${lin('Pedido',esc(opK(x.ped)||''))}${lin('Cliente',esc(x.dest||''))}${lin('Cidade',esc([x.cid,x.uf].filter(Boolean).join('/')))}${lin('Valor',valCurto(x)||'')}
+      ${lin('Romaneio',esc(r.numero||''))}${lin('Motorista',esc(r.motorista||''))}${lin('Remetente',esc(x.rem||''))}
+      ${lin('Situação',o.pend?'<span style="color:var(--amar)">⏳ Faltando</span>':(d?`<span style="color:var(--no)">⚠ Divergência ${esc(dvNum(d))}</span>`:'<span style="color:var(--ok)">✔ Conferida</span>'))}
+      ${d?lin('Divergência',esc(dvNum(d))+(d.qtd?' · faltam '+esc(d.qtd):'')):''}${quem.length?lin('Bipada por',esc(quem.slice(-3).map(b=>(b.usuario||'?')+' '+hh(b.criado_em)).join(' · '))):''}</div>
+    ${o.pend?`<div class="ctn-bts"><button type="button" class="ctn-ok" data-ctnm="ok">✔<span>Dar baixa</span></button><button type="button" class="ctn-dv" data-ctnm="dv">⚠<span>Divergência</span></button></div>`:''}</div>`;
+  document.body.appendChild(f);
+  f.addEventListener('click',async e=>{ if(e.target===f||e.target.closest('[data-ctnx]')){ f.remove(); return; }
+    const b=e.target.closest('[data-ctnm]'); if(!b) return; f.querySelectorAll('[data-ctnm]').forEach(z=>z.disabled=true);
+    let fez=false; try{ fez=await opMarcarMao(x,b.dataset.ctnm,b.dataset.ctnm==='ok'); }catch(er){}
+    if(!fez){ f.querySelectorAll('[data-ctnm]').forEach(z=>z.disabled=false); return; } f.remove(); ctBuscaLista(); });
+  f.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); f.remove(); } }); }
+document.addEventListener('click',e=>{ const row=e.target.closest&&e.target.closest('#ct-res .ct-r'); if(!row||e.target.closest('button,a,input')) return; ctNotaAbrir(row.dataset.ctr); });
+(function(){ const st=document.createElement('style'); st.id='ct-nota-st'; st.textContent=`
+#ct-res .ct-r[data-ctr]{cursor:pointer;border-radius:10px;padding-left:6px;padding-right:6px}
+#ct-res .ct-r[data-ctr]:hover{background:var(--sup2)}
+.ct-num-f{align-items:flex-start!important;padding-top:calc(10vh + env(safe-area-inset-top,0px))!important}
+.ct-num{width:min(560px,calc(100vw - 24px));max-height:46vh;display:flex;flex-direction:column;padding:14px!important}
+.ct-num-cab{display:flex;gap:8px}.ct-num-cab input{flex:1;min-width:0;font-size:24px;font-weight:800;letter-spacing:1px;padding:10px 12px;border-radius:12px;border:2px solid var(--tinta);background:var(--sup);color:var(--tinta)}
+.ct-num-res{overflow:auto;margin-top:8px;min-height:0}
+.ctn{width:min(520px,calc(100vw - 24px));position:relative;padding:18px!important}
+.ctn-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:10px;border:0;background:var(--sup2);color:var(--tinta);font-size:16px;cursor:pointer}
+.ctn-top{display:flex;align-items:center;gap:8px;padding-right:40px}.ctn-top h2{margin:0;font-size:24px}
+.ctn-vol{display:flex;align-items:baseline;gap:8px;margin:10px 0 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#E8590C 12%,transparent);color:#E8590C}
+.ctn-vol b{font-size:30px;line-height:1}.ctn-vol span{font-weight:700}.ctn-vol.alta{background:#E8590C;color:#fff}
+.ctn-g{display:grid;gap:2px}.ctn-l{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--linha)}.ctn-l span{color:var(--mudo);flex:none}.ctn-l b{text-align:right;min-width:0;overflow-wrap:anywhere}
+.ctn-bts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.ctn-bts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;border:0;border-radius:18px;color:#fff;font-size:34px;font-weight:800;cursor:pointer}
+.ctn-bts button span{font-size:17px}.ctn-ok{background:#16a34a}.ctn-dv{background:#f97316}.ctn-bts button:disabled{opacity:.5}
+@media (max-width:699px){ .ctn-bts button{min-height:110px} }`; document.head.appendChild(st); })();
+try{ const sec=id=>MAN.find(x=>x.id===id); const troca=(id,tit,txt)=>{ const s=sec(id); if(!s) return; const p=s.passos.find(x=>x[0]===tit); if(p) p[1]=txt; else s.passos.push([tit,txt]); };
+  troca('conftotal','Buscar a nota','No campo de busca, embaixo da tabela, digite NF, pedido, cliente ou cidade. Cada nota mostra a origem (CAJ, DF, VIA MINAS, MESA) na cor dela e os volumes em destaque. Digite “alta volumetria” para ver todas as notas de 10 volumes ou mais, de todas as origens (as maiores primeiro). O botão “Nº” abre a busca no alto da tela, só com o teclado numérico — o teclado não tampa o resultado. Clique na nota para abrir a janela com tudo dela e dois quadrados grandes: “✔ Dar baixa” (verde) e “⚠ Divergência” (laranja).');
+  troca('divergencias','Botão Total','Ao dar baixa numa divergência de vários volumes, a janela “Quantos chegaram?” (e a câmera) tem o botão “Total”: chegaram todos, sem precisar digitar — bom para nota de 30, 40 volumes.'); }catch(e){}
 /* fim v11.0.12 */
 </script>
 
