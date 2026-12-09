@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.23', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.24', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15564,6 +15564,22 @@ document.addEventListener('click',e=>{ const row=e.target.closest&&e.target.clos
 try{ const sec=id=>MAN.find(x=>x.id===id); const troca=(id,tit,txt)=>{ const s=sec(id); if(!s) return; const p=s.passos.find(x=>x[0]===tit); if(p) p[1]=txt; else s.passos.push([tit,txt]); };
   troca('conftotal','Buscar a nota','No campo de busca, embaixo da tabela, digite NF, pedido, cliente ou cidade. Cada nota mostra a origem (CAJ, DF, VIA MINAS, MESA) na cor dela e os volumes em destaque. Digite “alta volumetria” para ver todas as notas de 10 volumes ou mais, de todas as origens (as maiores primeiro). O botão “Nº” abre a busca no alto da tela, só com o teclado numérico — o teclado não tampa o resultado. Clique na nota para abrir a janela com tudo dela e dois quadrados grandes: “✔ Dar baixa” (verde) e “⚠ Divergência” (laranja).');
   troca('divergencias','Botão Total','Ao dar baixa numa divergência de vários volumes, a janela “Quantos chegaram?” (e a câmera) tem o botão “Total”: chegaram todos, sem precisar digitar — bom para nota de 30, 40 volumes.'); }catch(e){}
+/* ---------- v11.0.24 · Botão "Alta volumetria" na busca da Conferência (Tiago: "e o botão para alta volumetria?").
+   Um toque lista as notas de 10+ volumes (o mesmo que digitar "alta volumetria"); outro toque limpa. ---------- */
+{ const _cbr2=ctBuscaRender; ctBuscaRender=function(){ const r=_cbr2.apply(this,arguments);
+    try{ const ref=document.getElementById('ct-qn')||document.getElementById('ct-qx'); let b=document.getElementById('ct-qa');
+      if(ref&&!b){ b=document.createElement('button'); b.type='button'; b.className='btn ct-qa'; b.id='ct-qa'; b.innerHTML='📦 Alta volumetria'; b.title='Notas de 10 volumes ou mais, de todas as origens';
+        ref.insertAdjacentElement('afterend',b);
+        b.onclick=()=>{ const on=/^ALTA ?VOL/i.test(CTB.q||''); CTB.q=on?'':'alta volumetria'; const i=document.getElementById('ct-q'); if(i) i.value=CTB.q; ctBuscaLista(); ctQaMarca(); }; }
+      ctQaMarca(); }catch(e){} return r; }; }
+function ctQaMarca(){ const b=document.getElementById('ct-qa'); if(b) b.classList.toggle('on',/^ALTA ?VOL/i.test(CTB.q||'')); }
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='ct-q') ctQaMarca(); });
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='ct-qx') setTimeout(ctQaMarca,0); });
+(function(){ const st=document.createElement('style'); st.id='ct-qa-st'; st.textContent=`
+#ct-qa{white-space:nowrap;border-color:#E8590C;color:#E8590C;font-weight:800}
+#ct-qa.on{background:#E8590C;color:#fff}
+@media (max-width:699px){ #ct-busca .ct-busca{flex-wrap:wrap} #ct-busca .ct-busca input{flex:1 1 100%} #ct-busca .ct-busca .btn{flex:1} }`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='conftotal'), p=s&&s.passos.find(x=>x[0]==='Buscar a nota'); if(p&&!/📦 Alta volumetria/.test(p[1])) p[1]=p[1].replace('Digite “alta volumetria”','Toque no botão “📦 Alta volumetria” (ou digite “alta volumetria”)'); }catch(e){}
 /* fim v11.0.12 */
 </script>
 

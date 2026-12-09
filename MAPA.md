@@ -971,6 +971,11 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.24 (09/12/2026) — botão "📦 Alta volumetria" na busca da Conferência
+- Tiago: "e o botão para alta volumetria?". Wrapper de `ctBuscaRender` cria `#ct-qa` depois do "Nº": um toque põe
+  `CTB.q='alta volumetria'` (lista 10+ volumes), outro limpa; `ctQaMarca()` deixa o botão laranja cheio (`.on`) enquanto
+  ativo. No celular a busca quebra em duas linhas (campo em cima, Limpar · Nº · Alta volumetria embaixo).
+
 ### v11.0.23 (09/12/2026) — Conferência: alta volumetria, origem, botão Nº, janela da nota; botão Total; barra do celular
 - Botão "Total" (Tiago: "tem nota com mais de 30 volumes"): na janela "Quantos chegaram?" (`dvPerguntarChegou`,
   `[data-dpc="tot"]` → devolve `falta`) e na câmera (`opDvQuantos`, `[data-total]` com `data-dn=falta`).

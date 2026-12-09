@@ -2125,9 +2125,10 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         if(nq){ nq.value='754'; nq.dispatchEvent(new Event('input',{bubbles:true})); } await w(20); R.push(document.querySelectorAll('#ct-num .ct-r').length===2);
         { const x=document.querySelector('[data-ctn="x"]'); if(x) x.click(); } R.push(!document.getElementById('ct-num')&&!!document.querySelector('#ct-busca #ct-res'));
         R.push(!!document.querySelector('[data-pb-ir="conftotal"]')&&!document.querySelector('[data-pb-ir="reentregas"]'));
+        { const qa=document.getElementById('ct-qa'); CTB.q=''; if(qa) qa.click(); await w(20); const n1=document.querySelectorAll('#ct-res .ct-r').length; const on=!!qa&&qa.classList.contains('on'); if(qa) qa.click(); await w(20); R.push(on&&n1===3&&CTB.q===''&&!qa.classList.contains('on')); } /* v11.0.24: botão Alta volumetria liga e desliga */
         return R.join('|'); }
       finally{ S.romaneios=JSON.parse(g.R); OP.bipes=JSON.parse(g.B); OP.dia=g.D; CTB.q=g.q||''; const q=document.getElementById('ct-q'); if(q) q.value=CTB.q; document.querySelectorAll('#ct-nota,#ct-num').forEach(e=>e.remove()); try{ renderTudo(); }catch(e){} } });
-    ok(m23c==='true|true|true|true|true|true|true|true','11.0.23: Conferência — "alta volumetria", origem na busca, janela da nota com Dar baixa/Divergência, botão Nº com teclado numérico, Conferência na barra do celular ('+m23c+')'); }
+    ok(m23c==='true|true|true|true|true|true|true|true|true','11.0.23: Conferência — "alta volumetria", origem na busca, janela da nota com Dar baixa/Divergência, botão Nº com teclado numérico, Conferência na barra do celular ('+m23c+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

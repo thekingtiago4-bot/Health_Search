@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 09/12/2026 11:49 · versão 11.0.23
+Gerado em 09/12/2026 11:59 · versão 11.0.24
 
 
 ## a1
@@ -291,6 +291,7 @@ Gerado em 09/12/2026 11:49 · versão 11.0.23
 - `ctNumFechar` — linha 15523
 - `ctOrigemChip` — linha 8846
 - `ctPoligonos` — linha 4477
+- `ctQaMarca` — linha 15575
 - `ctVerDvAplicar` — linha 13068
 
 ## cv
