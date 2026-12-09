@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 09/12/2026 12:36 · versão 11.0.27
+Gerado em 09/12/2026 12:45 · versão 11.0.28
 
 
 ## a1
@@ -677,6 +677,8 @@ Gerado em 09/12/2026 12:36 · versão 11.0.27
 - `hsCanon` — linha 13120
 - `hsCanonChave` — linha 13122
 - `hsCineHtml` — linha 10917
+- `hsDisp` — linha 15721
+- `hsDispAplicar` — linha 15722
 - `hsLimparHtml` — linha 14011
 - `hsLoginOk` — linha 14419
 - `hsMemo1` — linha 1469
@@ -775,6 +777,13 @@ Gerado em 09/12/2026 12:36 · versão 11.0.27
 
 ## mi
 - `migrar` — linha 1244
+
+## mn
+- `mnoAbrir` — linha 15763
+- `mnoArrasto` — linha 15770
+- `mnoCard` — linha 15759
+- `mnoDesenhar` — linha 15769
+- `mnoOrdem` — linha 15758
 
 ## mo
 - `montarDicionario` — linha 2337
@@ -1069,6 +1078,7 @@ Gerado em 09/12/2026 12:36 · versão 11.0.27
 - `pbCatalogo` — linha 15615
 - `pbCfg` — linha 15611
 - `pbCfgSalvar` — linha 15614
+- `pbDeslizar` — linha 15750
 - `pbEdAbrir` — linha 15634
 - `pbEdArrastoBotoes` — linha 15650
 - `pbEdArrastoJanela` — linha 15658
@@ -1078,6 +1088,9 @@ Gerado em 09/12/2026 12:36 · versão 11.0.27
 - `pbEscuro` — linha 14731
 - `pbIco` — linha 15622
 - `pbLogado` — linha 14882
+- `pbMaisAbrir` — linha 15736
+- `pbMaisGrupos` — linha 15728
+- `pbMaisPorDeslize` — linha 15748
 - `pbNome` — linha 15623
 - `pbQuem` — linha 15610
 - `pbRoxoSvg` — linha 14860

@@ -4483,7 +4483,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.27', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.28', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -9268,7 +9268,7 @@ function opRomLista(id){ const r=(S.romaneios||[]).find(x=>x.id===id); if(!r) re
   const falta=new Set(pend.map(it=>it.x)); const bs=OP.bipes.filter(b=>b.status!=='fora');
   const temDv=x=>{ try{ const d=dvAcha(opK(x.ped),opK(x.nf)); return d&&d.st!=='resolvida'?d:null; }catch(e){ return null; } };
   const lin=(x,extra,mk,des)=>{ const d=temDv(x); const lar=d&&mk==null; { const vc=valCurto(x); if(vc) extra=(extra?extra+' · ':'')+vc; }
-    return `<div style="padding:6px 0;border-bottom:1px solid var(--linha)${lar?';box-shadow:inset 3px 0 0 #E8590C;padding-left:8px':''}"><div style="display:flex;align-items:flex-start;gap:6px">${mk!=null?`<span style="display:flex;gap:4px;flex-shrink:0;margin-top:1px"><button type="button" class="btn mini rl-mk" data-rl-mk="${mk}" style="background:#16a34a;color:#fff;border-color:#16a34a;padding:2px 6px;font-size:.75em">✔</button><button type="button" class="btn mini rl-dv" data-rl-dv="${mk}" style="background:#f97316;color:#fff;border-color:#f97316;padding:2px 6px;font-size:.75em">⚠</button></span>`:''}${des!=null?`<span style="display:flex;gap:4px;flex-shrink:0;margin-top:1px"><button type="button" class="btn mini rl-des" data-rl-des="${des}" title="Cancelar a conferência desta nota (volta para Faltando)" aria-label="Cancelar a conferência" style="background:#dc2626;color:#fff;border-color:#dc2626;padding:2px 7px;font-size:.75em">✕</button></span>`:''}<div style="flex:1;min-width:0"><b${lar?' style="color:#E8590C"':''}>NF <span class="rl-nf">${esc(opK(x.nf)||'—')}</span></b>${x.ped?` <small class="sub">ped. ${esc(opK(x.ped))}</small>`:''} <small class="rl-ex" style="float:right;user-select:none;-webkit-user-select:none">${extra}</small><br><small class="sub">${esc(x.dest||'')}${x.cid?' · '+esc(x.cid):''}${lar?` · <b style="color:#E8590C">⚠ divergência ${esc(dvNum(d))}${d.qtd?' · faltam '+d.qtd:''}</b>`:''}</small></div></div></div>`; };
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--linha)${lar?';box-shadow:inset 3px 0 0 #E8590C;padding-left:8px':''}"><div style="display:flex;align-items:flex-start;gap:6px">${mk!=null?`<span style="display:flex;gap:4px;flex-shrink:0;margin-top:1px"><button type="button" class="btn mini rl-mk" data-rl-mk="${mk}" style="background:#16a34a;color:#fff;border-color:#16a34a;padding:2px 6px;font-size:.75em">✔</button><button type="button" class="btn mini rl-dv" data-rl-dv="${mk}" style="background:#f97316;color:#fff;border-color:#f97316;padding:2px 6px;font-size:.75em">⚠</button></span>`:''}${des!=null?`<span style="display:flex;gap:4px;flex-shrink:0;margin-top:1px"><button type="button" class="btn mini rl-des" data-rl-des="${des}" title="Cancelar a conferência desta nota (volta para Faltando)" aria-label="Cancelar a conferência" style="background:#dc2626;color:#fff;border-color:#dc2626;padding:2px 7px;font-size:.75em">✕</button></span>`:''}<div style="flex:1;min-width:0"><div class="rl-l1" style="display:flex;align-items:baseline;gap:8px"><span style="flex:1;min-width:0"><b${lar?' style="color:#E8590C"':''}>NF <span class="rl-nf">${esc(opK(x.nf)||'—')}</span></b>${x.ped?` <small class="sub">ped. ${esc(opK(x.ped))}</small>`:''}</span><small class="rl-ex" style="flex-shrink:0;white-space:nowrap;text-align:right;user-select:none;-webkit-user-select:none">${extra}</small></div><small class="sub">${esc(x.dest||'')}${x.cid?' · '+esc(x.cid):''}${lar?` · <b style="color:#E8590C">⚠ divergência ${esc(dvNum(d))}${d.qtd?' · faltam '+d.qtd:''}</b>`:''}</small></div></div></div>`; };
   const rows=(r.rows||[]).filter(x=>(opK(x.ped)||opK(x.nf))&&volNum(x.vol)!==0);
   /* v10.6.27: nota tirada da conta (Simulação / Retiradas) não foi bipada — tem grupo próprio, sem ✕ */
   const foraX=rows.filter(x=>!falta.has(x)&&(()=>{ try{ return opForaFiltro(x); }catch(e){ return false; } })());
@@ -15713,6 +15713,113 @@ document.addEventListener('click',e=>{ if(e.target&&e.target.closest&&e.target.c
 try{ const a=MAN.find(x=>x.id==='ajustes'); const t='Em Ajustes › “📱 Barra de atalhos”, toque em “✎ Editar barra”: abre a janela dos botões (dá para arrastar a janela pela alça de cima). Segure e arraste um botão para mudar a ordem; ⊖ vermelho tira da barra, ⊕ verde põe (de 2 a 5 botões; o Bipar fica sempre redondo, onde estiver). “Voltar ao padrão” volta para Início · Divergências · Bipar · Conferência · Mais. Marque “Mostrar a barra também no computador” para ela aparecer embaixo da tela do PC. Toque em “Pronto” para salvar — fica no seu usuário: cada pessoa tem a sua barra, e ela aparece igual em qualquer celular ou computador em que você entrar.';
   if(a){ const p=a.passos.find(x=>x[0]==='📱 Barra de atalhos'); if(p) p[1]=t; else a.passos.push(['📱 Barra de atalhos',t]); }
   const s=MAN.find(x=>x.id==='inicio'), q=s&&s.passos.find(x=>x[0]==='Barra de baixo (celular)'); if(q&&!/Editar barra/.test(q[1])) q[1]+=' Os botões e a ordem podem ser trocados em Ajustes › Barra de atalhos › ✎ Editar barra.'; }catch(e){}
+/* ---------- v11.0.28 · Tablet sem barra lateral; "Mais" em janela no centro; deslizar a barra; ordem dos títulos
+   arrastando (Tiago: "a barra lateral não existe no celular e tablet, só o botão Mais que abre a tela das demais opções;
+   se tirar o Mais das ações rápidas, deslizando a barra para a esquerda ele surge" e "a ordem dos títulos do menu também
+   no formato que expliquei — só no PC tem barra lateral").
+   Aparelho: html[data-disp] = cel (≤860px) | tab (toque sem mouse, >860px) | pc. ---------- */
+function hsDisp(){ try{ if(matchMedia('(max-width:860px)').matches) return 'cel'; if(matchMedia('(hover:none) and (pointer:coarse)').matches) return 'tab'; }catch(e){} return 'pc'; }
+function hsDispAplicar(){ const h=document.documentElement, d=hsDisp(); if(h.dataset.disp!==d) h.dataset.disp=d; h.classList.toggle('pb-tab',d==='tab'); return d; }
+hsDispAplicar(); addEventListener('resize',()=>{ hsDispAplicar(); try{ pbBnMontar(); }catch(e){} });
+{ const _pbm2=pbBnMontar; pbBnMontar=function(){ const d=hsDispAplicar(); const r=_pbm2.apply(this,arguments);
+    try{ const h=document.documentElement; if(d==='tab') h.classList.add('pb-pc'); const n=document.getElementById('pb-bn');
+      if(n){ const semMais=!n.querySelector('[data-pb-ir="mais"]'); n.classList.toggle('sem-mais',semMais); if(!n.dataset.desliza){ n.dataset.desliza='1'; pbDeslizar(n); } } }catch(e){} return r; }; }
+/* janela "Mais" no centro (tablet e computador) — no celular continua a tela cheia do ☰ */
+function pbMaisGrupos(){ const G=[]; let atual=null; const pode=t=>{ try{ return typeof acTela!=='function'||acTela(t); }catch(e){ return true; } };
+  const add=(nome,b)=>{ const t=b.dataset.tela; if(!t||b.hidden||!pode(t)) return; if(!atual||atual.nome!==nome){ atual={nome,itens:[]}; G.push(atual); }
+    if(!G.some(g=>g.itens.some(i=>i.t===t))) atual.itens.push({t,n:((b.querySelector('.lbl')||b).textContent||t).replace(/\d+%?$/,'').trim()}); };
+  const nav=document.querySelector('.nav'); if(!nav) return G; let nome='';
+  for(const c of nav.children){ if(c.classList.contains('ng2')){ nome=(c.textContent||'').replace(/[\d▾]+/g,'').trim(); continue; }
+    if(c.classList.contains('ng2-box')){ c.querySelectorAll('button[data-tela]').forEach(b=>add(nome,b)); continue; }
+    if(c.tagName==='BUTTON'&&c.dataset.tela) add(nome||'Outras',c); }
+  return G.filter(g=>g.itens.length); }
+function pbMaisAbrir(){ const v=document.getElementById('pb-mais'); if(v){ v.remove(); return; }
+  const atual=((document.querySelector('.tela:not([hidden])')||{}).id||'').replace(/^t-/,'');
+  const f=document.createElement('div'); f.className='fundo'; f.id='pb-mais';
+  f.innerHTML=`<div class="modal pbm-m" role="dialog" aria-label="Todas as telas"><div class="pbm-top"><b>Todas as telas</b><button type="button" class="btn mini" data-pbm="x" aria-label="Fechar">✕</button></div>
+    ${pbMaisGrupos().map(g=>`<div class="pbe-sub">${esc(g.nome)}</div><div class="pbm-grade">${g.itens.map(i=>`<button type="button" class="pbm-it${i.t===atual?' on':''}" data-pbm-ir="${esc(i.t)}"><span class="pbe-ic">${pbIco(i.t)}</span><span class="pbe-nm">${esc(i.n)}</span></button>`).join('')}</div>`).join('')}</div>`;
+  document.body.appendChild(f); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#pb-bn [data-pb-ir="mais"]'); if(!b||hsDisp()==='cel') return; e.stopImmediatePropagation(); e.preventDefault(); pbMaisAbrir(); },true);
+document.addEventListener('click',e=>{ const f=e.target.closest&&e.target.closest('#pb-mais'); if(!f) return; let b;
+  if((b=e.target.closest('[data-pbm-ir]'))){ const t=b.dataset.pbmIr; f.remove(); try{ muralFechar(); }catch(x){} const nb=document.querySelector(`.nav button[data-tela="${t}"]`); if(nb) nb.click(); else irPara(t); window.scrollTo(0,0); setTimeout(pbBnMontar,50); return; }
+  if(e.target.closest('[data-pbm="x"]')||e.target===f) f.remove(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const f=document.getElementById('pb-mais'); if(f) f.remove(); } });
+/* deslizar a barra para a esquerda = abre o "Mais" (mesmo sem o botão na barra) */
+function pbMaisPorDeslize(){ if(hsDisp()==='cel'){ const rail=document.querySelector('.rail'); if(rail&&rail.classList.contains('mb-aberto')) return; const m=document.getElementById('mb-menu'); if(m) m.click(); } else if(!document.getElementById('pb-mais')) pbMaisAbrir(); }
+let PB_DESL_ATE=0;
+function pbDeslizar(n){ let x0=null,y0=0;
+  n.addEventListener('pointerdown',e=>{ x0=e.clientX; y0=e.clientY; try{ n.setPointerCapture(e.pointerId); }catch(x){} },{passive:true});
+  n.addEventListener('pointermove',e=>{ if(x0==null) return; const dx=e.clientX-x0; if(dx<0&&Math.abs(e.clientY-y0)<40) n.style.setProperty('--pbdx',Math.max(dx,-60)/2+'px'); },{passive:true});
+  const fim=e=>{ if(x0==null) return; const dx=e.clientX-x0, dy=Math.abs(e.clientY-y0); x0=null; n.style.removeProperty('--pbdx');
+    if(dx<-50&&dy<40){ PB_DESL_ATE=Date.now()+400; pbMaisPorDeslize(); } };
+  n.addEventListener('pointerup',fim); n.addEventListener('pointercancel',()=>{ x0=null; n.style.removeProperty('--pbdx'); });
+  n.addEventListener('click',e=>{ if(Date.now()<PB_DESL_ATE){ e.stopImmediatePropagation(); e.preventDefault(); } },true); }
+/* ordem dos títulos do menu: janela de arrastar (só no PC, onde existe a barra lateral) */
+function mnoOrdem(){ let ord=HS_GRUPOS.slice(); try{ const o=JSON.parse(LS.getItem('healthSearch.menuOrdem')||'null'); if(Array.isArray(o)) ord=[...o.filter(x=>HS_GRUPOS.includes(x)),...HS_GRUPOS.filter(x=>!o.includes(x))]; }catch(e){} return ord; }
+function mnoCard(c){ c.id='aj-mno'; c.innerHTML=`<h2>↕ Ordem dos títulos do menu</h2><p class="sec">A ordem dos grupos na barra lateral do computador.</p><ol class="mno-prev">${mnoOrdem().map(g=>`<li>${esc(g)}</li>`).join('')}</ol><div class="barra" style="margin-top:10px"><button class="btn pri" type="button" id="aj-mno-ed">✎ Ordenar títulos</button></div>`; }
+{ const _aj3=ajTela; ajTela=function(){ const r=_aj3.apply(this,arguments);
+    try{ const el=document.getElementById('aj-corpo'); const c=el&&[...el.querySelectorAll('.aj-card')].find(x=>/Ordem dos títulos/.test((x.querySelector('h2')||{}).textContent||'')); if(c) mnoCard(c); }catch(e){} return r; }; }
+let MNO=null;
+function mnoAbrir(){ const v=document.getElementById('mno'); if(v) v.remove(); MNO=mnoOrdem();
+  const f=document.createElement('div'); f.className='fundo'; f.id='mno';
+  f.innerHTML=`<div class="modal pbe-m" role="dialog" aria-label="Ordem dos títulos do menu"><div class="pbe-top" title="Arraste por aqui para mover a janela"><span class="pbe-pega"></span><b>Ordem dos títulos</b><button type="button" class="btn mini" data-mno="x" aria-label="Fechar">✕</button></div>
+    <p class="sec pbe-dica">Segure e arraste um título para cima ou para baixo.</p><div class="mno-lista" id="mno-l"></div>
+    <div class="barra" style="gap:8px;margin-top:12px;justify-content:flex-end"><button type="button" class="btn" data-mno="pad">Voltar ao padrão</button><button type="button" class="btn pri" data-mno="ok">Pronto</button></div></div>`;
+  document.body.appendChild(f); mnoDesenhar(); pbEdArrastoJanela(f.querySelector('.pbe-top'),f.querySelector('.pbe-m')); mnoArrasto(f.querySelector('#mno-l')); }
+function mnoDesenhar(){ const l=document.getElementById('mno-l'); if(l&&MNO) l.innerHTML=MNO.map(g=>`<div class="mno-it" data-mno-g="${esc(g)}"><span class="mno-pega" aria-hidden="true">≡</span><b>${esc(g)}</b></div>`).join(''); }
+function mnoArrasto(l){ let arr=null,y0=0,ativo=false;
+  l.addEventListener('pointerdown',e=>{ const it=e.target.closest('.mno-it'); if(!it) return; arr=it; y0=e.clientY; ativo=false; try{ it.setPointerCapture(e.pointerId); }catch(x){} });
+  l.addEventListener('pointermove',e=>{ if(!arr) return; if(!ativo){ if(Math.abs(e.clientY-y0)<5) return; ativo=true; arr.classList.add('arr'); } e.preventDefault();
+    const alvo=[...l.querySelectorAll('.mno-it')].find(o=>{ if(o===arr) return false; const r=o.getBoundingClientRect(); return e.clientY>=r.top&&e.clientY<=r.bottom; });
+    if(alvo){ const L=[...l.querySelectorAll('.mno-it')], i=L.indexOf(arr), j=L.indexOf(alvo); l.insertBefore(arr, j>i?alvo.nextSibling:alvo); } });
+  const fim=()=>{ if(!arr) return; arr.classList.remove('arr'); arr=null; MNO=[...l.querySelectorAll('.mno-it')].map(o=>o.dataset.mnoG); };
+  l.addEventListener('pointerup',fim); l.addEventListener('pointercancel',fim); }
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#aj-mno-ed')){ mnoAbrir(); return; }
+  const f=e.target.closest&&e.target.closest('#mno'); if(!f) return; const b=e.target.closest('[data-mno]');
+  if(e.target===f||(b&&b.dataset.mno==='x')){ f.remove(); MNO=null; return; } if(!b) return;
+  if(b.dataset.mno==='pad'){ MNO=HS_GRUPOS.slice(); mnoDesenhar(); return; }
+  if(b.dataset.mno==='ok'){ const pad=MNO.join('|')===HS_GRUPOS.join('|'); try{ if(pad) LS.removeItem('healthSearch.menuOrdem'); else LS.setItem('healthSearch.menuOrdem',JSON.stringify(MNO)); }catch(x){}
+    f.remove(); MNO=null; toast('Ordem salva. Recarregando o menu…'); setTimeout(()=>hsRecarregar(),700); } });
+(function(){ const st=document.createElement('style'); st.id='pb28-st'; st.textContent=`
+html.pb-tab .rail,html.pb-tab #enx-rail-ab{display:none!important}
+html.pb-tab .app{grid-template-columns:1fr!important}
+html.pb-tab #hp-fab:not([hidden]){display:grid;place-items:center;position:fixed;left:14px;bottom:96px;z-index:120;width:52px;height:52px;border-radius:50%;border:1px solid var(--linha);background:var(--tinta);color:var(--papel);box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+html.pb-tab #hs-salvar{bottom:96px!important}
+html:not([data-disp="pc"]) #aj-mno,html:not([data-disp="pc"]) #enx-menu-card{display:none!important}
+#pb-bn{touch-action:pan-y}
+#pb-bn.sem-mais::after{content:'';position:absolute;right:3px;top:50%;width:4px;height:26px;margin-top:-13px;border-radius:3px;background:var(--linha)}
+#pb-bn{transition:transform .15s ease-out}
+@media (max-width:860px){ html.pb-bn-on #pb-bn{transform:translateX(var(--pbdx,0px))} }
+@media (min-width:861px){ html.pb-pc.pb-bn-on #pb-bn{transform:translateX(calc(-50% + var(--pbdx,0px)))} }
+#pb-mais .pbm-m{max-width:640px;width:calc(100vw - 32px);max-height:86vh;overflow:auto;padding:14px 18px 18px;border-radius:22px}
+#pb-mais .pbm-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}#pb-mais .pbm-top b{flex:1;font-size:18px}
+#pb-mais .pbe-sub{font-weight:800;margin:14px 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mudo)}
+#pb-mais .pbm-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+#pb-mais .pbm-it{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:var(--sup2,rgba(127,127,127,.08));text-align:center}
+#pb-mais .pbm-it:hover{outline:1px solid var(--linha)}#pb-mais .pbm-it.on{background:var(--tinta);color:var(--papel)}
+#pb-mais .pbe-ic{width:44px;height:44px;display:grid;place-items:center}#pb-mais .pbe-ic svg{width:28px;height:28px}
+#pb-mais .pbe-nm{font-size:12.5px;font-weight:700;line-height:1.15}
+.mno-prev{margin:6px 0 0;padding-left:22px;line-height:1.7;font-weight:600}
+#mno .pbe-m{max-width:420px;width:calc(100vw - 24px);padding:12px 16px 16px;border-radius:22px}
+#mno .pbe-top{display:flex;align-items:center;gap:10px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 0 8px}
+#mno .pbe-top b{flex:1;font-size:17px}#mno .pbe-pega{width:36px;height:5px;border-radius:3px;background:var(--linha)}
+#mno .mno-lista{display:grid;gap:8px;margin-top:6px}
+#mno .mno-it{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--linha);border-radius:14px;background:var(--papel);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#mno .mno-pega{font-size:20px;color:var(--mudo);line-height:1}
+#mno .mno-it.arr{transform:scale(1.03);box-shadow:0 10px 24px rgba(0,0,0,.25);cursor:grabbing;border-color:var(--tinta)}`; document.head.appendChild(st); })();
+try{ const a=MAN.find(x=>x.id==='ajustes');
+  const t1='No computador, em Ajustes › “↕ Ordem dos títulos do menu”, toque em “✎ Ordenar títulos”: abre a janela com os títulos (Operacional, Ocorrências…). Segure e arraste para cima ou para baixo, e “Pronto” salva (o menu recarrega). Só aparece no computador, que é onde existe a barra lateral.';
+  if(a){ const p=a.passos.find(x=>x[0]==='↕ Ordem dos títulos'); if(p) p[1]=t1; else a.passos.push(['↕ Ordem dos títulos',t1]);
+    const q=a.passos.find(x=>x[0]==='📱 Barra de atalhos'); if(q&&!/deslize/.test(q[1])) q[1]+=' Se tirar o “Mais” da barra, deslize a barra para a esquerda que a tela com todas as opções aparece (a marquinha na ponta direita da barra lembra disso).'; }
+  const s=MAN.find(x=>x.id==='inicio'), r=s&&s.passos.find(x=>x[0]==='Barra de baixo (celular)');
+  if(r&&!/tablet/.test(r[1])) r[1]+=' No tablet não tem barra lateral: a barra de baixo fica no lugar e o “Mais” abre uma janela no centro com todas as telas, separadas por título. Deslizar a barra para a esquerda também abre o “Mais”.'; }catch(e){}
+/* ---------- v11.0.28 · editar a nota pela janela do romaneio em qualquer aba (Tiago: "nessa aba eu consigo editar a nota
+   com o botão direito; no tablet e celular pressionando a nota, a tela de edição abre"). Antes só valia com a
+   Conferência aberta; agora a janela do romaneio (.fundo[data-rom-id]) aceita de qualquer tela, com o mesmo acesso
+   (líder/supervisor/admin). ---------- */
+{ const _neA=neAlvoOk; neAlvoOk=function(t){ const r=_neA.apply(this,arguments); if(r) return r;
+    try{ if(!nePode()||!t||!t.closest||!t.closest('.fundo[data-rom-id]')) return null; return neAchar(t); }catch(e){ return null; } }; }
+try{ for(const s of MAN){ const p=(s.passos||[]).find(x=>x[0]==='Editar a nota'); if(p&&!/qualquer tela/.test(p[1])) p[1]=p[1].replace('Abre a edição:','Na janela do romaneio isso vale aberta de qualquer tela (Romaneios, Conferência…). Abre a edição:'); } }catch(e){}
 /* fim v11.0.12 */
 </script>
 

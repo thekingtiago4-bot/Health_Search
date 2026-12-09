@@ -971,6 +971,19 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.28 (09/12/2026) — tablet sem barra lateral, "Mais" no centro, deslizar a barra, ordem dos títulos arrastando, editar nota no romaneio
+- `hsDisp()` → `html[data-disp]` = cel (≤860px) | tab (toque sem mouse, >860px) | pc; `html.pb-tab` esconde `.rail`
+  (e `#enx-rail-ab`), `.app` em 1 coluna, liga a barra de baixo como dock (`pb-pc`). Status da nuvem fica no Salvar.
+- "Mais" no tablet/PC (`pbMaisAbrir`, `#pb-mais`): janela no centro com todas as telas liberadas, por título
+  (`pbMaisGrupos` lê `.nav` → `.ng2`/`.ng2-box`). No celular o Mais continua abrindo o ☰ em tela cheia.
+- `pbDeslizar`: arrastar a barra ≥50px para a esquerda abre o Mais (celular: ☰; tablet/PC: `#pb-mais`), com a barra
+  andando junto (`--pbdx`). Sem o Mais na barra, `.sem-mais` desenha uma marquinha na ponta direita.
+- Ordem dos títulos do menu: cartão `#aj-mno` (substitui o ▲▼) → `mnoAbrir()` janela `#mno` arrastar para cima/baixo,
+  grava `healthSearch.menuOrdem` e recarrega. `#aj-mno` e `#enx-menu-card` só aparecem com `data-disp="pc"`.
+- Janela do romaneio: linha de cima em flex (`.rl-l1`, NF à esquerda e "vol. · R$" à direita na mesma linha — Tiago:
+  "texto superior desalinhado"). Editar a nota (botão direito / segurar) agora vale nessa janela em qualquer aba:
+  wrapper de `neAlvoOk` aceita `.fundo[data-rom-id]` (mesmo acesso `nePode`).
+
 ### v11.0.27 (09/12/2026) — barra de atalhos salva por usuário
 - Tiago: "a barra é salva por usuário, cada um pode salvar do seu jeito". `pbCfgSalvar` grava em `S.pbBarras[pbQuem()]`
   (`'u:'+id` do usuário; `'local'` sem login) com `em`, e `salvar()`; `pbBarras` entrou em `NUV_CAMPOS` → sobe como

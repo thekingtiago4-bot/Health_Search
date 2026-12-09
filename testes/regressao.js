@@ -2163,6 +2163,28 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ NV.user=u0; S.pbBarras=JSON.parse(b0); if(g0==null) LS.removeItem('healthSearch.pbBarra'); else LS.setItem('healthSearch.pbBarra',g0); const e=document.getElementById('pbe'); if(e) e.remove(); try{ pbBnMontar(); }catch(e){} } });
     ok(m26==='true|true|true|true|true|true|true|true|true','11.0.26/27: barra de atalhos editável no Ajustes — tira/põe, ordem salva por usuário (nuvem), Bipar redondo, mínimo 2, ✕ não salva, cada usuário a sua ('+m26+')'); }
+  { const m28=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const g={R:JSON.stringify(S.romaneios||[]),B:JSON.stringify(OP.bipes||[]),D:OP.dia,O:LS.getItem('healthSearch.menuOrdem')};
+      const _np=nePode, _rc=window.hsRecarregar;
+      try{ document.querySelectorAll('.fundo').forEach(f=>f.remove()); R.push(document.documentElement.dataset.disp==='pc');
+        /* janela "Mais" no centro + deslizar a barra para a esquerda */
+        pbMaisAbrir(); await w(30); const gm=document.getElementById('pb-mais'); R.push(!!gm&&gm.querySelectorAll('.pbe-sub').length>=2&&!!gm.querySelector('[data-pbm-ir="romaneios"]'));
+        { const t=gm&&gm.querySelector('[data-pbm-ir="romaneios"]'); if(t) t.click(); } await w(40); R.push(!document.getElementById('pb-mais')&&!document.getElementById('t-romaneios').hidden);
+        const n=document.getElementById('pb-bn'); const ev=(tp,x)=>n.dispatchEvent(new PointerEvent(tp,{bubbles:true,clientX:x,clientY:10,pointerId:1}));
+        ev('pointerdown',300); ev('pointermove',260); ev('pointerup',200); await w(30); R.push(!!document.getElementById('pb-mais')); { const f=document.getElementById('pb-mais'); if(f) f.remove(); }
+        /* ordem dos títulos: janela de arrastar, só no PC */
+        irPara('ajustes'); await w(40); const c=document.getElementById('aj-mno'); R.push(!!c&&getComputedStyle(c).display!=='none'&&!!document.getElementById('aj-mno-ed'));
+        mnoAbrir(); await w(20); R.push(document.querySelectorAll('#mno-l .mno-it').length===HS_GRUPOS.length);
+        window.hsRecarregar=()=>{}; MNO=[...HS_GRUPOS.slice(1),HS_GRUPOS[0]]; { const ok=document.querySelector('[data-mno="ok"]'); if(ok) ok.click(); }
+        R.push(JSON.parse(LS.getItem('healthSearch.menuOrdem')||'[]')[0]===HS_GRUPOS[1]);
+        /* janela do romaneio: linha de cima alinhada e editar a nota com o botão direito em qualquer aba */
+        nePode=()=>true; const h=hojeISO(); S.romaneios=[{id:'t28r',numero:'0239999',base:'CAJ',motorista:'X',dia:h,arquivo:'Romaneio CAJ '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'448953',ped:'1',dest:'CLIENTE TESTE',cid:'ASSIS',uf:'SP',vol:'2',valor:'919,20'}]}]; OP.dia=h; OP.bipes=[];
+        irPara('romaneios'); await w(30); opRomLista('t28r'); await w(40);
+        const l1=document.querySelector('.fundo .rl-l1'), ex=l1&&l1.querySelector('.rl-ex'); R.push(!!ex&&getComputedStyle(l1).display==='flex'&&getComputedStyle(ex).cssFloat==='none');
+        const nf=document.querySelector('.fundo .rl-nf'); if(nf) nf.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})); await w(40); R.push(!!document.getElementById('ne-fundo'));
+        return R.join('|'); }
+      finally{ nePode=_np; window.hsRecarregar=_rc; S.romaneios=JSON.parse(g.R); OP.bipes=JSON.parse(g.B); OP.dia=g.D; if(g.O==null) LS.removeItem('healthSearch.menuOrdem'); else LS.setItem('healthSearch.menuOrdem',g.O); MNO=null;
+        document.querySelectorAll('.fundo,#ne-fundo,#pb-mais,#mno').forEach(f=>f.remove()); try{ renderTudo(); }catch(e){} } });
+    ok(m28==='true|true|true|true|true|true|true|true|true','11.0.28: Mais em janela no centro, deslizar a barra abre o Mais, ordem dos títulos arrastando (só PC), linha do romaneio alinhada, editar nota com botão direito em qualquer aba ('+m28+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
