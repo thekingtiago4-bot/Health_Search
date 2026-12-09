@@ -908,7 +908,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       try{ const nn=nexS(); const g=JSON.parse(guardaNex); nn.reent=g.reent||{}; }catch(e){}
       document.querySelectorAll('.fundo').forEach(x=>x.remove()); return r; });
     ok(dvr.comDv.length===1&&dvr.comDv[0]==='742414','divergência: só a nota que estava em divergência pode ser marcada ('+dvr.comDv.join(',')+')');
-    ok(/faltou chegou/i.test(dvr.txt)&&/#007/.test(dvr.txt),'divergência: a linha tem que dizer que é o volume que faltou e o número da divergência ('+dvr.txt+')');
+    ok(/Nota de divergência neste romaneio/i.test(dvr.txt)&&/#007/.test(dvr.txt) /* v11.0.22: não diz mais 'volume que faltou chegou' */,'divergência: a linha tem que dizer que é o volume que faltou e o número da divergência ('+dvr.txt+')');
     ok(!dvr.temMotivo,'divergência: essa linha não pode pedir motivo nem motorista de reentrega');
     ok(dvr.st!=='resolvida'&&!dvr.res,'11.0.21: carregar o romaneio NÃO dá baixa na divergência — só o bipe ('+dvr.st+')');
     ok(/só sai quando o volume for bipado/i.test(dvr.txt)&&!dvr.temBaixa,'11.0.21: a linha avisa que a baixa é só no bipe e não tem mais "Dar baixa" ('+dvr.txt+')');
@@ -2076,6 +2076,23 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         R.push(/2 romaneios/.test((tab.querySelector('.or-gr')||{}).textContent||''));
         return R.join('|'); } finally{ lix.reverse().forEach(e=>e.remove()); } });
     ok(m21==='true|true|true','11.0.21: romaneios agrupados por origem (CAJ, MESA/EXTRA, DF, MG), com título por grupo, sem duplicar ('+m21+')'); }
+  { const m22=await p.evaluate(()=>{ const R=[]; const gR=JSON.stringify(S.romaneios||[]), gD=JSON.stringify(S.divergencias||[]), gA=JSON.stringify(S.dvAvisos||[]);
+      try{ const h=hojeISO(), ont='2026-12-01';
+        S.divergencias=[{id:'t22a',n:901,cat:'dv',st:'aberta',tipo:'Falta de volume',d:ont,nf:'9220001',ped:'8220001',qtd:1,tot:2,rom:'0230000'},
+          {id:'t22b',n:902,cat:'dv',st:'aberta',tipo:'Falta de volume',d:ont,nf:'9220002',ped:'8220002',qtd:1,tot:1,rom:'0230001'},
+          {id:'t22c',n:903,cat:'dv',st:'aberta',tipo:'Falta de volume',d:ont,nf:'9220003',ped:'8220003',qtd:1,tot:1,rom:'0018999'},
+          {id:'t22d',n:904,cat:'dv',st:'aberta',tipo:'Sobra de volume',d:ont,nf:'9220004',ped:'8220004',qtd:1,tot:1,rom:'0230002'}];
+        const row=n=>({nf:'922000'+n,ped:'822000'+n,dest:'CLIENTE TESTE',cid:'BAURU',uf:'SP',vol:'1'});
+        S.romaneios=[{id:'t22r1',numero:'0239999',base:'CAJ',dia:h,rows:[row(1)]},{id:'t22r2',numero:'0018999',base:'MESA',dia:h,rows:[row(2),row(3),row(4)]}];
+        dvVarrer(false); const st=id=>S.divergencias.find(d=>d.id===id).st;
+        R.push(st('t22a')==='apareceu'); /* CAJ: nunca dá baixa */
+        const b=S.divergencias.find(d=>d.id==='t22b'); R.push(b.st==='resolvida'&&/MESA/.test(b.res.obs)&&b.res.auto==='mesa'&&b.hist.length>=1); /* MESA: baixa automática */
+        R.push(st('t22c')!=='resolvida'); /* aberta no próprio romaneio da MESA: não */
+        R.push(st('t22d')!=='resolvida'); /* sobra: não */
+        R.push(enxOrigem('MESA','EXTRA')==='mesa'&&enxOrigem('MG','EXTRA I')==='mesa');
+        return R.join('|'); }
+      finally{ S.romaneios=JSON.parse(gR); S.divergencias=JSON.parse(gD); S.dvAvisos=JSON.parse(gA); } });
+    ok(m22==='true|true|true|true|true','11.0.22: só o romaneio da MESA dá baixa automática (CAJ só marca "apareceu"; não baixa sobra nem a aberta no próprio romaneio da MESA) ('+m22+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

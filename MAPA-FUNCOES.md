@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 08/12/2026 05:51 · versão 11.0.21
+Gerado em 09/12/2026 06:38 · versão 11.0.22
 
 
 ## a1
@@ -356,6 +356,7 @@ Gerado em 08/12/2026 05:51 · versão 11.0.21
 - `dvEscolha` — linha 13292
 - `dvJanelaFalta` — linha 6186
 - `dvLeitura` — linha 6174
+- `dvMesaBaixa` — linha 15474
 - `dvMeusAvisos` — linha 9802
 - `dvNoBanco` — linha 6182
 - `dvParadaDias` — linha 14173

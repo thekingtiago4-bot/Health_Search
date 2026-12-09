@@ -971,6 +971,19 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.22 (09/12/2026) — baixa automática de divergência SÓ pelo romaneio da MESA
+- Tiago (09/12): "está dando baixa automaticamente nas divergências ao carregar os romaneios, não pode, somente o romaneio
+  da mesa pode dar baixa automaticamente". Investigado no backup de 08/12: nenhuma baixa veio de carregar romaneio (todas
+  foram "Chegaram N volume(s) na conferência do bipe" = `opDvChegaram`, ou "baixa manual na aba Divergências" = `dvnBaixa`).
+  O que parecia baixa: o aviso "📦 Volume que faltou chegou" na janela Reentregas detectadas e o estado `apareceu`.
+- REGRA NOVA: wrapper de `dvVarrer` → `dvMesaBaixa(d,r)`: romaneio da MESA (`enxOrigem(base,num)==='mesa'`: base MESA ou
+  número EXTRA) com a nota de uma FALTA aberta → `st='resolvida'`, `res.auto='mesa'`, histórico "Resolvida
+  automaticamente", aviso para quem abriu (`dvAvisarDono`), toast. Não baixa: sobra/avaria, divergência aberta no próprio
+  romaneio da MESA (mesmo número), romaneio de dia anterior à divergência, e divergência sem romaneio no mesmo dia.
+  Outros romaneios (CAJ/DF/MG) continuam só marcando `apareceu` (continua aberta).
+- Texto da janela Reentregas detectadas: "Nota de divergência neste romaneio" (MutationObserver em `.nx-dvtxt`).
+- Manual: Divergências ("Quando a divergência sai sozinha"), Reentregas detectadas e Reentrega colorida. Teste "11.0.22".
+
 ### v11.0.21 (08/12/2026) — romaneios agrupados por origem + carregar romaneio não dá baixa em divergência
 - Tiago: "tem um MG no meio do CAJ, quero separado, bonitinho". `enxOrAgrupar(tab,ehLinha)` (chamada num wrapper de
   `enxOrMarcar`) reordena as linhas de `#ct-a1 .a1-tab` e `#rom-b2 .b2-tab` por origem, ordem fixa `OR_GRUPOS`
