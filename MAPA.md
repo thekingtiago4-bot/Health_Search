@@ -971,6 +971,13 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.29 (10/12/2026) — Não é reentrega trava campos, divergência sai da lista, chave com contraste, dia no topo
+- Reentregas detectadas: `[data-ign]` marcado trava `[data-mot]`/`[data-mot2]` (`nxIgnTravar`, enx). Linha de divergência
+  ganhou `[data-dvlado]` "Não é reentrega" (já marcado): ao Confirmar, `r.status='ignorada'` + `S.reFeito` — sai da lista
+  e do aviso "Reentregas detectadas sem motivo" da Correção; a divergência continua aberta (baixa só no bipe).
+- Chave `.sw` (Simular sem algumas notas): desligada cinza com borda, ligada verde `#16a34a` com bolinha branca.
+- Painel de Gestão: `gsFiltros()` (Dia da operação / Período) vai primeiro, acima do cartão da porcentagem.
+
 ### v11.0.28 (09/12/2026) — tablet sem barra lateral, "Mais" no centro, deslizar a barra, ordem dos títulos arrastando, editar nota no romaneio
 - `hsDisp()` → `html[data-disp]` = cel (≤860px) | tab (toque sem mouse, >860px) | pc; `html.pb-tab` esconde `.rail`
   (e `#enx-rail-ab`), `.app` em 1 coluna, liga a barra de baixo como dock (`pb-pc`). Status da nuvem fica no Salvar.

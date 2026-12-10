@@ -903,7 +903,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       document.querySelectorAll('.modal.largo [data-baixa]').forEach(c=>{ c.checked=true; }); /* v10.6.85: "Dar baixa" vem desmarcado */ document.querySelector('.modal.largo [data-a="ok"]').click(); await w(500);
       const d=(S.divergencias||[])[0];
       const reDoDia=((RE.ler().dias||{})[hoje]||[]).filter(x=>String(x.nf||'')==='742414').length;
-      const r={comDv,txt,temMotivo,temBaixa,st:d&&d.st,res:d&&d.res&&d.res.obs||'',hist:(d&&d.hist||[]).length,reDoDia};
+      const r={comDv,txt,temMotivo,temBaixa,st:d&&d.st,res:d&&d.res&&d.res.obs||'',hist:(d&&d.hist||[]).length,reDoDia,saiu:(nexS().reent['742414']||{}).status};
       S.romaneios=JSON.parse(guardaRom); S.divergencias=JSON.parse(guardaDv); S.reFeito=JSON.parse(guardaFeito);
       try{ const nn=nexS(); const g=JSON.parse(guardaNex); nn.reent=g.reent||{}; }catch(e){}
       document.querySelectorAll('.fundo').forEach(x=>x.remove()); return r; });
@@ -912,7 +912,8 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     ok(!dvr.temMotivo,'divergência: essa linha não pode pedir motivo nem motorista de reentrega');
     ok(dvr.st!=='resolvida'&&!dvr.res,'11.0.21: carregar o romaneio NÃO dá baixa na divergência — só o bipe ('+dvr.st+')');
     ok(/só sai quando o volume for bipado/i.test(dvr.txt)&&!dvr.temBaixa,'11.0.21: a linha avisa que a baixa é só no bipe e não tem mais "Dar baixa" ('+dvr.txt+')');
-    ok(dvr.reDoDia===0,'divergência: a nota não pode entrar como reentrega do dia'); }
+    ok(dvr.reDoDia===0,'divergência: a nota não pode entrar como reentrega do dia');
+    ok(dvr.saiu==='ignorada','11.0.29: nota de divergência sai da lista de reentregas detectadas ao Confirmar ("Não é reentrega" já marcado) ('+dvr.saiu+')'); }
   /* v10.1.4: conta fiel — marcação à mão conta, divergência conta como conferida e sai em laranja */
   { const fi=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms));
       const ant='2026-10-23';
@@ -2185,6 +2186,17 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       finally{ nePode=_np; window.hsRecarregar=_rc; S.romaneios=JSON.parse(g.R); OP.bipes=JSON.parse(g.B); OP.dia=g.D; if(g.O==null) LS.removeItem('healthSearch.menuOrdem'); else LS.setItem('healthSearch.menuOrdem',g.O); MNO=null;
         document.querySelectorAll('.fundo,#ne-fundo,#pb-mais,#mno').forEach(f=>f.remove()); try{ renderTudo(); }catch(e){} } });
     ok(m28==='true|true|true|true|true|true|true|true|true','11.0.28: Mais em janela no centro, deslizar a barra abre o Mais, ordem dos títulos arrastando (só PC), linha do romaneio alinhada, editar nota com botão direito em qualquer aba ('+m28+')'); }
+  { const m29=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
+      try{ const f=document.createElement('div'); f.className='fundo t29'; f.innerHTML='<table><tr><td><input data-mot value="X"></td><td><input data-mot2></td><td><input type="checkbox" data-ign></td></tr></table>'; document.body.appendChild(f); await w(30);
+        const cb=f.querySelector('[data-ign]'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true}));
+        R.push(f.querySelector('[data-mot]').disabled&&f.querySelector('[data-mot2]').disabled);
+        cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); R.push(!f.querySelector('[data-mot]').disabled);
+        const sw=document.createElement('label'); sw.className='sw'; sw.innerHTML='<input type="checkbox" checked><span class="sw-t"></span>'; document.body.appendChild(sw); await w(10);
+        R.push(getComputedStyle(sw.querySelector('.sw-t')).backgroundColor==='rgb(22, 163, 74)'); sw.remove();
+        irPara('gestor'); await w(80); const c=document.getElementById('gs-corpo'); R.push(!!c&&!!c.firstElementChild&&c.firstElementChild.classList.contains('gs-filtros'));
+        return R.join('|'); }
+      finally{ document.querySelectorAll('.t29').forEach(e=>e.remove()); } });
+    ok(m29==='true|true|true|true','11.0.29: "Não é reentrega" trava motivo/motorista, chave liga/desliga verde, dia da operação no topo do Painel ('+m29+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

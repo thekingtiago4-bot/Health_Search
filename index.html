@@ -3975,7 +3975,7 @@ async function nexAbrirSuspeitas(){ const n=nexS(); const l=nexSuspeitas(); if(!
     <datalist id="nx-mots">${NEX_MOTIVOS.map(m=>`<option value="${esc(m)}">`).join('')}</datalist><datalist id="nx-motoristas">${[...new Set([...(S.reMotoristas||[]),...(S.romaneios||[]).map(r=>String(r.motorista||'').trim().toUpperCase()).filter(Boolean)])].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
     <div class="rolagem" style="max-height:55vh;overflow:auto"><table class="nx-tab"><thead><tr><th>NF</th><th>Destinatário</th><th>Cidade</th><th class="nx-num">Vol.</th><th class="nx-num">Valor</th><th>Antes</th><th>Agora</th><th>Motivo</th><th>Motorista</th><th></th></tr></thead><tbody>${
     l.map(([k,r])=>{ const row=linha(k,r); const dj=(typeof dvAcha==='function')?dvAcha(row.ped,row.nf):null; return `<tr data-k="${esc(k)}"${dj?` data-dvid="${esc(dj.id)}" class="nx-dv"`:''}><td class="forte">${esc(z(row.nf)||'—')}${row.ped?`<small class="sec"> ped. ${esc(z(row.ped))}</small>`:''}</td><td>${esc(row.dest||'')}</td><td>${esc(row.cid||'')}${row.uf?'/'+esc(row.uf):''}</td><td class="nx-num">${(()=>{ try{ const v=volNum(row.vol); return v?fmtN(v):'—'; }catch(e){ return '—'; } })()}</td><td class="nx-num">${(()=>{ try{ const v=reValorDe(row); return v?fmtR(v):'—'; }catch(e){ return '—'; } })()}</td><td>${esc(fmtData(r.anterior))}<small class="sec"> ${esc(r.romAnt)}</small></td><td>${esc(fmtData(r.d))}<small class="sec"> ${esc(r.num)}</small></td>
-      ${dj?`<td colspan="2" class="nx-dvtxt">📦 <b>Volume que faltou chegou</b> · divergência ${dvNum(dj)}${dj.qtd?` (faltavam ${dj.qtd} vol.)`:''} — não é reentrega. A divergência continua aberta e só sai quando o volume for bipado.</td><td><span class="nx-ign" style="color:var(--mudo)">Baixa só no bipe</span></td>`:`<td><input list="nx-mots" data-mot placeholder="Motivo" autocomplete="off"></td><td><input list="nx-motoristas" data-mot2 placeholder="Motorista" autocomplete="off" style="max-width:150px"></td><td><label class="nx-ign"><input type="checkbox" data-ign> Não é reentrega</label></td>`}</tr>`; }).join('')}</tbody></table></div>
+      ${dj?`<td colspan="2" class="nx-dvtxt">📦 <b>Volume que faltou chegou</b> · divergência ${dvNum(dj)}${dj.qtd?` (faltavam ${dj.qtd} vol.)`:''} — não é reentrega. A divergência continua aberta e só sai quando o volume for bipado.</td><td><label class="nx-ign" title="Tira só o aviso de reentrega desta lista. A divergência continua aberta e só sai quando o volume for bipado."><input type="checkbox" data-dvlado checked> Não é reentrega</label><small class="sec" style="display:block">Baixa só no bipe</small></td>`:`<td><input list="nx-mots" data-mot placeholder="Motivo" autocomplete="off"></td><td><input list="nx-motoristas" data-mot2 placeholder="Motorista" autocomplete="off" style="max-width:150px"></td><td><label class="nx-ign"><input type="checkbox" data-ign> Não é reentrega</label></td>`}</tr>`; }).join('')}</tbody></table></div>
     <div class="botoes"><button class="btn" data-a="x">Depois</button><button class="btn pri" data-a="ok">Confirmar</button></div></div>`;
   document.body.appendChild(f);
   f.addEventListener('click',e=>{ const a=e.target.closest('[data-a]'); if(!a) return; if(a.dataset.a!=='ok'){ f.remove(); return; }
@@ -3983,6 +3983,7 @@ async function nexAbrirSuspeitas(){ const n=nexS(); const l=nexSuspeitas(); if(!
       if(tr.dataset.dvid){ /* nota que estava em divergência: o volume que faltou chegou */
         const dj=dvS().find(x=>x.id===tr.dataset.dvid);
         const cb=tr.querySelector('[data-baixa]'); const dar=false; /* v11.0.21 (Tiago, 08/12): carregar romaneio NUNCA dá baixa na divergência — ela só sai ao ser bipada */
+        { const dl=tr.querySelector('[data-dvlado]'); if(dl&&dl.checked){ r.status='ignorada'; (S.reFeito=S.reFeito||{})[k]=r.d; i++; continue; } } /* v11.0.29 (Tiago: "não tem botão nem X pra deixar de lado"): tira só o aviso; a divergência continua aberta */
         if(!dar) continue; /* v10.6.85: sem marcar "Dar baixa" a divergência continua esperando (antes sumia como ignorada) */
         r.status='ignorada'; (S.reFeito=S.reFeito||{})[k]=r.d;
         /* v10.6.26: chegou só parte (ex.: 10 dos 12) — a divergência continua aberta com o que falta, e fica no histórico */
@@ -4483,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.28', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.29', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -11440,7 +11441,7 @@ gestorRender=function(){ const el=$('#gs-corpo'); if(!el) return;
   const origem=GS.per==='hoje'?gsOrigemBox(f,dia).replace(/Conferência por origem \([^)]*\) \(%\)/,`Conferência por origem (${per} em %)`)
     :gsBarras2(`Conferência por origem (${per} em %)`,d.orig.map(o=>Object.assign({rot:o.base+' ('+fmtN(o.tn-o.fn)+' de '+fmtN(o.tn)+')'},o)),
       `<p class="gs-leg">${fmtN(d.fotos)} dia(s) com conferência guardada${d.orig.some(o=>o.dn)?' · <i style="background:var(--ok)"></i> conferido · <i style="background:#F59F00"></i> em divergência':''}</p>`);
-  el.innerHTML=gsCartao(f)+gsMensal()+gsFiltros()
+  el.innerHTML=gsFiltros()+gsCartao(f)+gsMensal() /* v11.0.29: dia da operação no topo (Tiago) */
     +`<p class="gs-resumo"><b>${fmtN(d.tot)}</b> reentrega(s) · ${per}${d.semDado?` <span class="sub">· ${fmtN(d.semDado)} dia(s) sem os bipes neste aparelho</span>`:''}</p>`
     +`<div class="gs-grid">`
     +gestorBarras(`Reentregas (por motivo / ${per})`,d.mot,null,'#B197FC')
@@ -15820,6 +15821,21 @@ try{ const a=MAN.find(x=>x.id==='ajustes');
 { const _neA=neAlvoOk; neAlvoOk=function(t){ const r=_neA.apply(this,arguments); if(r) return r;
     try{ if(!nePode()||!t||!t.closest||!t.closest('.fundo[data-rom-id]')) return null; return neAchar(t); }catch(e){ return null; } }; }
 try{ for(const s of MAN){ const p=(s.passos||[]).find(x=>x[0]==='Editar a nota'); if(p&&!/qualquer tela/.test(p[1])) p[1]=p[1].replace('Abre a edição:','Na janela do romaneio isso vale aberta de qualquer tela (Romaneios, Conferência…). Abre a edição:'); } }catch(e){}
+/* ---------- v11.0.29 · (1) "Não é reentrega" marcado trava Motivo e Motorista; (2) chave liga/desliga com contraste
+   (no preto e branco ela ficava toda branca); (3) Painel de Gestão: dia da operação no topo (gestorRender). ---------- */
+function nxIgnTravar(cb){ try{ const tr=cb.closest('tr'); if(!tr) return; tr.querySelectorAll('[data-mot],[data-mot2]').forEach(i=>{ i.disabled=cb.checked; i.title=cb.checked?'Marcado como “Não é reentrega” — sem motivo nem motorista':''; }); tr.classList.toggle('nx-ign-on',cb.checked); }catch(e){} }
+document.addEventListener('change',e=>{ if(e.target&&e.target.matches&&e.target.matches('[data-ign]')) nxIgnTravar(e.target); });
+new MutationObserver(()=>{ document.querySelectorAll('[data-ign]:not([data-trv])').forEach(cb=>{ cb.dataset.trv='1'; nxIgnTravar(cb); }); }).observe(document.body,{childList:true,subtree:true});
+(function(){ const st=document.createElement('style'); st.id='v29-st'; st.textContent=`
+tr.nx-ign-on [data-mot],tr.nx-ign-on [data-mot2]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.sw .sw-t{background:var(--sup2,#2a2a2a)!important;border:1.5px solid var(--mudo)!important;box-sizing:border-box}
+.sw .sw-t::after{background:var(--mudo)!important;top:2px!important;left:2px!important;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sw input:checked+.sw-t{background:#16a34a!important;border-color:#16a34a!important}
+.sw input:checked+.sw-t::after{background:#fff!important;left:20px!important}
+#sim-pn .sim-op label:has(input:checked){border-color:#16a34a!important;box-shadow:inset 0 0 0 1px #16a34a}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>(x.passos||[]).some(p=>p[0]==='Reentregas detectadas')); const p=s&&s.passos.find(x=>x[0]==='Reentregas detectadas');
+  if(p&&!/fica travado/.test(p[1])) p[1]+=' Marcando “Não é reentrega”, os campos Motivo e Motorista ficam travados (apagadinhos), porque não precisam ser preenchidos. Nota que é de divergência já vem com “Não é reentrega” marcado: ao Confirmar, ela sai desta lista (e do aviso “Reentregas detectadas sem motivo” na Correção), e a divergência continua aberta até o volume ser bipado.';
+  const g=MAN.find(x=>x.id==='gestor'), q=g&&g.passos.find(x=>x[0]==='Dia da operação e período'); if(q&&!/no topo/.test(q[1])) q[1]='Fica no topo do Painel, acima da porcentagem. '+q[1]; }catch(e){}
 /* fim v11.0.12 */
 </script>
 
