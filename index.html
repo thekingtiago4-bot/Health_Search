@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.29', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.30', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -5985,7 +5985,10 @@ function agfRender(){ const el=$('#agf-lista'); if(!el) return; const l=agFora()
 
 /* ================= v6.3.4 · tela de carregamento, sessão (aberto = sempre logado; fechado = sai após 1 hora) ================= */
 const HS_VIVO='healthSearch.vivo', HS_SESS_FECHADO=60*60*1000;
-(function hsSessao(){ try{ const v=+LS.getItem(HS_VIVO)||0; if(v&&Date.now()-v>HS_SESS_FECHADO){ LS.removeItem('hs-sessao'); for(const k of Object.keys(localStorage)) if(/^sb-.*-auth-token$/.test(k)) LS.removeItem(k); } }catch(e){}
+(function hsSessao(){ try{ const v=+LS.getItem(HS_VIVO)||0;
+    /* v11.0.30: "manter este aparelho sempre conectado" (Ajustes, só admin) — não apaga a sessão do MESMO usuário que ligou */
+    let manter=false; try{ const m=LS.getItem('healthSearch.manterLogado')||''; if(m) for(const k of Object.keys(localStorage)) if(k==='hs-sessao'||/^sb-.*-auth-token$/.test(k)){ const t=JSON.parse(localStorage.getItem(k)||'null'); const id=t&&((t.user&&t.user.id)||(t.currentSession&&t.currentSession.user&&t.currentSession.user.id)); if(id&&id===m) manter=true; } }catch(e){}
+    if(!manter&&v&&Date.now()-v>HS_SESS_FECHADO){ LS.removeItem('hs-sessao'); for(const k of Object.keys(localStorage)) if(/^sb-.*-auth-token$/.test(k)) LS.removeItem(k); } }catch(e){}
   const bate=()=>{ try{ LS.setItem(HS_VIVO,String(Date.now())); }catch(e){} };
   bate(); setInterval(bate,20000); addEventListener('pagehide',bate); document.addEventListener('visibilitychange',bate); })();
 function hsSplash(msg){ const s=document.getElementById('hs-splash'); if(!s) return; if(msg){ const m=document.getElementById('hs-splash-msg'); if(m) m.textContent=msg; return; } s.style.transition='opacity .25s'; s.style.opacity='0'; setTimeout(()=>s.remove(),260); }
@@ -15836,6 +15839,57 @@ tr.nx-ign-on [data-mot],tr.nx-ign-on [data-mot2]{opacity:.35;cursor:not-allowed;
 try{ const s=MAN.find(x=>(x.passos||[]).some(p=>p[0]==='Reentregas detectadas')); const p=s&&s.passos.find(x=>x[0]==='Reentregas detectadas');
   if(p&&!/fica travado/.test(p[1])) p[1]+=' Marcando “Não é reentrega”, os campos Motivo e Motorista ficam travados (apagadinhos), porque não precisam ser preenchidos. Nota que é de divergência já vem com “Não é reentrega” marcado: ao Confirmar, ela sai desta lista (e do aviso “Reentregas detectadas sem motivo” na Correção), e a divergência continua aberta até o volume ser bipado.';
   const g=MAN.find(x=>x.id==='gestor'), q=g&&g.passos.find(x=>x[0]==='Dia da operação e período'); if(q&&!/no topo/.test(q[1])) q[1]='Fica no topo do Painel, acima da porcentagem. '+q[1]; }catch(e){}
+/* ---------- v11.0.30 · Aviso de login para o administrador + manter este aparelho conectado (Tiago, 10/12: "notificar o
+   tiago.admin sempre que alguém logar" e "esse login no iPhone 11 não desloga").
+   - Entrada com usuário e senha (#nv-form) grava 1 linha em hs_logins (nome do perfil, tipo de aparelho; hora do servidor).
+     Tabela própria (migração 2026-12-10-001): só admin lê, cada um grava só a sua — fora do hs_sync.
+   - Aparelho de admin com "Avisar quando alguém entrar" ligado (padrão: ligado) confere a cada 45 s e avisa (toast +
+     notificação do aparelho). Sem nome de usuário no código (repositório público).
+   - "Manter este aparelho sempre conectado" (só admin): o app não apaga a sessão depois de 1 h fechado neste aparelho,
+     e só para o mesmo usuário que ligou. ---------- */
+const LGA={k:'healthSearch.avisoLogin', ult:'healthSearch.avisoLoginUlt', manter:'healthSearch.manterLogado', novo:'hsLoginNovo'};
+function lgaAparelho(){ const u=navigator.userAgent||''; let a=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Celular Android':'Tablet Android'):/Windows/.test(u)?'Computador Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Aparelho';
+  const b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':''; const app=(matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?' (app instalado)':'';
+  return (a+(b?' · '+b:'')+app).slice(0,60); }
+document.addEventListener('submit',e=>{ if(e.target&&e.target.id==='nv-form') try{ sessionStorage.setItem(LGA.novo,String(Date.now())); }catch(x){} },true);
+(function(){ let n=0; const t=setInterval(async()=>{ n++; if(n>240){ clearInterval(t); return; } let marca=null; try{ marca=sessionStorage.getItem(LGA.novo); }catch(e){} if(!marca){ clearInterval(t); return; }
+    if(!(Store.modo==='nuvem'&&NV.cli&&NV.user&&NV.perfil&&NV.perfil.ativo)) return; clearInterval(t);
+    try{ sessionStorage.removeItem(LGA.novo); }catch(e){}
+    try{ await NV.cli.from('hs_logins').insert({nome:NV.perfil.nome||nvExibe(NV.user.email)||'',aparelho:lgaAparelho()}); }catch(e){} },500); })();
+function lgaLigado(){ try{ return LS.getItem(LGA.k)!=='0'; }catch(e){ return true; } }
+let LGA_RODANDO=false;
+async function lgaConferir(primeira){ if(LGA_RODANDO||!lgaLigado()||!(Store.modo==='nuvem'&&NV.cli&&NV.user&&nvAdmin()&&navigator.onLine)) return; LGA_RODANDO=true;
+  try{ let ult=''; try{ ult=LS.getItem(LGA.ult)||''; }catch(e){}
+    if(!ult){ ult=new Date().toISOString(); try{ LS.setItem(LGA.ult,ult); }catch(e){} return; } /* primeira vez neste aparelho: começa de agora */
+    const {data,error}=await NV.cli.from('hs_logins').select('id,user_id,nome,aparelho,em').gt('em',ult).order('em',{ascending:true}).limit(50); if(error||!data||!data.length) return;
+    try{ LS.setItem(LGA.ult,data[data.length-1].em); }catch(e){}
+    const L=data.filter(x=>!(x.user_id===NV.user.id&&Date.now()-new Date(x.em).getTime()<90000)); /* a minha entrada de agora, neste aparelho, não precisa avisar */
+    for(const x of L){ const h=new Date(x.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); const txt=`${x.nome||'Alguém'} entrou no Health Search às ${h} · ${x.aparelho||'aparelho'}`;
+      try{ toast('🔐 '+txt); }catch(e){} try{ notifMostrar('🔐 Login no Health Search',txt,'login-'+x.id); }catch(e){} }
+    try{ lgaLista(); }catch(e){} }
+  catch(e){} finally{ LGA_RODANDO=false; } }
+setInterval(()=>lgaConferir(),45000); setTimeout(()=>lgaConferir(true),8000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) lgaConferir(); });
+/* manter conectado: o hsSessao (v6.3.4) apaga a sessão depois de 1 h fechado; aqui ele é avisado antes, no começo do script */
+function lgaManterUid(){ try{ return LS.getItem(LGA.manter)||''; }catch(e){ return ''; } }
+async function lgaLista(){ const el=document.getElementById('lga-lista'); if(!el||!(NV.cli&&nvAdmin())) return;
+  try{ const {data,error}=await NV.cli.from('hs_logins').select('nome,aparelho,em').order('em',{ascending:false}).limit(15);
+    if(error){ el.innerHTML=`<small class="sec">${/hs_logins|does not exist|schema cache/i.test(error.message)?'O registro de entradas ainda está sendo criado no banco (o robô aplica em alguns minutos).':'Não consegui ler: '+esc(nvTraduz(error.message))}</small>`; return; }
+    el.innerHTML=(data||[]).length?`<table class="nx-tab"><thead><tr><th>Quando</th><th>Quem</th><th>Aparelho</th></tr></thead><tbody>${data.map(x=>`<tr><td>${esc(new Date(x.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</td><td>${esc(x.nome||'—')}</td><td>${esc(x.aparelho||'—')}</td></tr>`).join('')}</tbody></table>`:'<small class="sec">Ninguém entrou desde que o registro começou.</small>'; }catch(e){} }
+{ const _aj4=ajTela; ajTela=function(){ const r=_aj4.apply(this,arguments);
+    try{ const el=document.getElementById('aj-corpo'); if(el&&!document.getElementById('aj-lga')&&Store.modo==='nuvem'&&NV.user&&nvAdmin()){ const d=document.createElement('div'); d.className='aj-card'; d.id='aj-lga';
+        const manter=lgaManterUid()===NV.user.id;
+        d.innerHTML=`<h2>🔐 Entradas no aplicativo (só administrador)</h2>
+          <label class="sw" style="margin:4px 0"><input type="checkbox" id="lga-on"${lgaLigado()?' checked':''}><span class="sw-t"></span>Avisar neste aparelho quando alguém entrar</label>
+          <p class="sec" style="margin:4px 0 10px">Aparece o aviso 🔐 com o nome, a hora e o tipo de aparelho. Chega enquanto o app está aberto (ou em segundo plano no computador); com o app fechado, o aviso aparece quando você abrir.</p>
+          <label class="sw" style="margin:4px 0"><input type="checkbox" id="lga-manter"${manter?' checked':''}><span class="sw-t"></span>Manter este aparelho sempre conectado</label>
+          <p class="sec" style="margin:4px 0 10px">Ligado, este aparelho não sai sozinho depois de 1 hora fechado (vale só para o seu usuário, aqui). Use só em aparelho seu, com senha de bloqueio.</p>
+          <div id="lga-lista"><small class="sec">Carregando as últimas entradas…</small></div>`;
+        el.appendChild(d); lgaLista(); } }catch(e){} return r; }; }
+document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
+  if(t.id==='lga-on'){ try{ LS.setItem(LGA.k,t.checked?'1':'0'); }catch(x){} if(t.checked){ try{ notifPedir(); }catch(x){} lgaConferir(); } toast(t.checked?'Avisos de entrada ligados neste aparelho.':'Avisos de entrada desligados neste aparelho.'); }
+  if(t.id==='lga-manter'){ try{ if(t.checked) LS.setItem(LGA.manter,NV.user.id); else LS.removeItem(LGA.manter); }catch(x){} toast(t.checked?'Este aparelho fica sempre conectado.':'Este aparelho volta a sair sozinho depois de 1 hora fechado.'); } });
+try{ const a=MAN.find(x=>x.id==='ajustes'); const t='Só para administrador. “Avisar neste aparelho quando alguém entrar”: toda vez que alguém entra com usuário e senha, aparece o aviso 🔐 com o nome, a hora e o tipo de aparelho (iPhone, Android, Windows…), e a lista das últimas entradas fica no cartão. “Manter este aparelho sempre conectado”: o aparelho não sai sozinho depois de 1 hora fechado — use só no seu aparelho, com senha de bloqueio.';
+  if(a){ const p=a.passos.find(x=>x[0]==='🔐 Entradas no aplicativo'); if(p) p[1]=t; else a.passos.push(['🔐 Entradas no aplicativo',t]); } }catch(e){}
 /* fim v11.0.12 */
 </script>
 

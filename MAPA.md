@@ -971,6 +971,19 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.30 (10/12/2026) — aviso de login para o admin + manter o aparelho conectado
+- Tiago: "notificar o tiago.admin sempre que alguém logar" e "esse login no iPhone 11 não desloga".
+- Migração `2026-12-10-001-avisos-de-login.sql`: tabela `hs_logins` (user_id, nome, aparelho, em) — insert só da própria
+  linha e só ativo; select só `hs_eh_admin()`; sem update/delete; gatilho põe hora/uid do servidor. Fora do hs_sync.
+- App: submit do `#nv-form` marca `sessionStorage.hsLoginNovo`; quando `NV.perfil` ativo carrega, grava 1 linha
+  (`lgaAparelho()` = iPhone/Android/Windows… · navegador · app instalado). Abrir o app já logado NÃO conta como login.
+- Aparelho de admin: `lgaConferir()` a cada 45 s (e ao voltar para o app) lê entradas novas desde `healthSearch.avisoLoginUlt`
+  → toast 🔐 + `notifMostrar`. Ajustes › "🔐 Entradas no aplicativo" (`#aj-lga`, só admin): liga/desliga o aviso
+  (`healthSearch.avisoLogin`, padrão ligado), lista as 15 últimas, e "Manter este aparelho sempre conectado"
+  (`healthSearch.manterLogado` = id do usuário). Sem nome de usuário no código (repo público): vale para todo admin.
+- `hsSessao` (v6.3.4, apaga a sessão depois de 1 h fechado) pula a limpeza se `manterLogado` = id do usuário da sessão
+  guardada em `hs-sessao`. Limite: aviso só com o app aberto (não há push com o app fechado).
+
 ### v11.0.29 (10/12/2026) — Não é reentrega trava campos, divergência sai da lista, chave com contraste, dia no topo
 - Reentregas detectadas: `[data-ign]` marcado trava `[data-mot]`/`[data-mot2]` (`nxIgnTravar`, enx). Linha de divergência
   ganhou `[data-dvlado]` "Não é reentrega" (já marcado): ao Confirmar, `r.status='ignorada'` + `S.reFeito` — sai da lista

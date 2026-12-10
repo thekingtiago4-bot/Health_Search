@@ -2197,6 +2197,14 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join('|'); }
       finally{ document.querySelectorAll('.t29').forEach(e=>e.remove()); } });
     ok(m29==='true|true|true|true','11.0.29: "Não é reentrega" trava motivo/motorista, chave liga/desliga verde, dia da operação no topo do Painel ('+m29+')'); }
+  { const sess=async manter=>{ const q=await b.newPage(); try{ await q.addInitScript(m=>{ try{ if(sessionStorage.getItem('t30')) return; sessionStorage.setItem('t30','1');
+          localStorage.setItem('hs-sessao',JSON.stringify({access_token:'x',user:{id:'u-teste-30'}})); localStorage.setItem('healthSearch.vivo',String(Date.now()-3*3600e3));
+          if(m) localStorage.setItem('healthSearch.manterLogado','u-teste-30'); else localStorage.removeItem('healthSearch.manterLogado'); }catch(e){} },manter);
+        await q.route(/^https?:\/\//,r=>r.abort()); await q.goto(URL); await q.waitForTimeout(1500);
+        return await q.evaluate(()=>({tem:!!localStorage.getItem('hs-sessao'),ap:typeof lgaAparelho==='function'?lgaAparelho():''})); }catch(e){ return {tem:null,ap:'ERRO '+e.message}; } finally{ await q.close(); } };
+    const com=await sess(true), sem=await sess(false);
+    ok(com.tem===true&&sem.tem===false,'11.0.30: "manter este aparelho conectado" segura a sessão depois de 1 h fechado; sem ele, sai como antes (com='+com.tem+' sem='+sem.tem+')');
+    ok(!!com.ap&&!/^ERRO/.test(com.ap),'11.0.30: o aviso de entrada sabe dizer o tipo de aparelho ('+com.ap+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');
