@@ -971,6 +971,12 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.31 (10/12/2026)
+- Janela de notificações (sino) em tamanho único: `nexAbrirNotif` ganha embrulho que põe a classe `nx-notif-m`
+  no `.modal` e move o conteúdo para `.nx-cx` (rola por dentro). Altura fixa `min(78vh,640px)`, largura
+  `min(560px,100vw-24px)`; tirar avisos (✕) não encolhe a janela e o Fechar não sai do lugar.
+- Manual: passo "🔔 Notificações" em Início. Teste 11.0.31 na regressão.
+
 ### v11.0.30 (10/12/2026) — aviso de login para o admin + manter o aparelho conectado
 - Tiago: "notificar o tiago.admin sempre que alguém logar" e "esse login no iPhone 11 não desloga".
 - Migração `2026-12-10-001-avisos-de-login.sql`: tabela `hs_logins` (user_id, nome, aparelho, em) — insert só da própria

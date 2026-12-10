@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.30', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.31', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15890,6 +15890,17 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t) return;
   if(t.id==='lga-manter'){ try{ if(t.checked) LS.setItem(LGA.manter,NV.user.id); else LS.removeItem(LGA.manter); }catch(x){} toast(t.checked?'Este aparelho fica sempre conectado.':'Este aparelho volta a sair sozinho depois de 1 hora fechado.'); } });
 try{ const a=MAN.find(x=>x.id==='ajustes'); const t='Só para administrador. “Avisar neste aparelho quando alguém entrar”: toda vez que alguém entra com usuário e senha, aparece o aviso 🔐 com o nome, a hora e o tipo de aparelho (iPhone, Android, Windows…), e a lista das últimas entradas fica no cartão. “Manter este aparelho sempre conectado”: o aparelho não sai sozinho depois de 1 hora fechado — use só no seu aparelho, com senha de bloqueio.';
   if(a){ const p=a.passos.find(x=>x[0]==='🔐 Entradas no aplicativo'); if(p) p[1]=t; else a.passos.push(['🔐 Entradas no aplicativo',t]); } }catch(e){}
+/* ---------- v11.0.31 · Notificações em tamanho único (Tiago: "ao retirar notificação ela encolhe, ruim"): a janela tem
+   largura e altura fixas; avisos e recentes rolam por dentro, o botão Fechar fica sempre no mesmo lugar. ---------- */
+{ const _ab2=nexAbrirNotif; nexAbrirNotif=function(){ const r=_ab2.apply(this,arguments);
+    try{ const f=[...document.querySelectorAll('.fundo')].pop(), m=f&&f.querySelector('.modal'); if(m&&m.querySelector('h2')&&/Notifica/.test(m.querySelector('h2').textContent)&&!m.classList.contains('nx-notif-m')){
+        m.classList.add('nx-notif-m'); const cx=document.createElement('div'); cx.className='nx-cx';
+        [...m.children].filter(c=>c.tagName!=='H2'&&!c.classList.contains('botoes')).forEach(c=>cx.append(c)); m.querySelector('h2').after(cx); } }catch(e){} return r; }; }
+(function(){ const st=document.createElement('style'); st.id='v31-st'; st.textContent=`
+.modal.nx-notif-m{width:min(560px,calc(100vw - 24px))!important;max-width:none!important;height:min(78vh,640px)!important;max-height:none!important;display:flex!important;flex-direction:column;overflow:hidden!important}
+.modal.nx-notif-m .nx-cx{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+.modal.nx-notif-m>.botoes{flex:0 0 auto;margin-top:12px}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='inicio'); const t='Toque no sino (canto de cima) para ver o que está pendente e os eventos recentes. Cada aviso tem um ✕ para dispensar. A janela tem tamanho fixo: tirando avisos ela não encolhe — a lista rola por dentro e o Fechar fica sempre no mesmo lugar.'; if(s){ const p=s.passos.find(x=>x[0]==='🔔 Notificações'); if(p) p[1]=t; else s.passos.push(['🔔 Notificações',t]); } }catch(e){}
 /* fim v11.0.12 */
 </script>
 

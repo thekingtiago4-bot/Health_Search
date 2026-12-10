@@ -2205,6 +2205,14 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
     const com=await sess(true), sem=await sess(false);
     ok(com.tem===true&&sem.tem===false,'11.0.30: "manter este aparelho conectado" segura a sessão depois de 1 h fechado; sem ele, sai como antes (com='+com.tem+' sem='+sem.tem+')');
     ok(!!com.ap&&!/^ERRO/.test(com.ap),'11.0.30: o aviso de entrada sabe dizer o tipo de aparelho ('+com.ap+')'); }
+  { const m31=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); document.querySelectorAll('.fundo').forEach(f=>f.remove());
+      try{ nexAbrirNotif(); await w(40); const m=document.querySelector('.fundo .modal.nx-notif-m'); if(!m) return 'sem janela fixa';
+        const h1=m.getBoundingClientRect().height, b1=m.querySelector('.botoes').getBoundingClientRect().top; const cx=m.querySelector('.nx-cx');
+        cx.insertAdjacentHTML('afterbegin','<div style="height:2000px">muitos avisos</div>'); await w(20); const h2=m.getBoundingClientRect().height;
+        cx.innerHTML=''; await w(20); const h3=m.getBoundingClientRect().height, b3=m.querySelector('.botoes').getBoundingClientRect().top;
+        return (Math.abs(h1-h2)<1&&Math.abs(h1-h3)<1&&Math.abs(b1-b3)<1&&h1>200)+' '+Math.round(h1)+'/'+Math.round(h2)+'/'+Math.round(h3); }
+      finally{ document.querySelectorAll('.fundo').forEach(f=>f.remove()); } });
+    ok(/^true/.test(m31),'11.0.31: janela de notificações em tamanho único — não encolhe ao tirar avisos ('+m31+')'); }
   { const mt=await p.evaluate(async()=>{ const R=[]; const t0=JSON.stringify(S.dvTipos||[]), d0=JSON.stringify(S.divergencias||[]), l0=JSON.stringify(S.listaTirados||{});
       try{ S.dvTipos=['Avaria A','Troca B']; dvTiposAplicar(); S.divergencias=[{id:'m1',n:1,d:hojeISO(),nf:'1',tipo:'Avaria A',st:'aberta',hist:[]}];
         irPara('cadastros'); cad2Mostrar('dvt');

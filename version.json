@@ -1,1 +1,5 @@
-{"versao":"11.0.30","data":"2026-12-10","novidades":"Administrador recebe aviso quando alguem entra no app; opcao Manter este aparelho sempre conectado (Ajustes, so administrador)."}
+{
+  "versao": "11.0.31",
+  "data": "2026-12-10",
+  "novidades": "Janela de notificacoes em tamanho unico: ao tirar avisos ela nao encolhe, a lista rola por dentro e o Fechar fica sempre no mesmo lugar."
+}
