@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.31",
+  "versao": "11.0.32",
   "data": "2026-12-10",
-  "novidades": "Janela de notificacoes em tamanho unico: ao tirar avisos ela nao encolhe, a lista rola por dentro e o Fechar fica sempre no mesmo lugar."
+  "novidades": "Corrigido: o botao Mais da barra de atalhos do celular voltou a abrir o menu (o toque ia para a barra em vez do botao)."
 }

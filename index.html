@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.31', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.32', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15751,9 +15751,12 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const f=document.
 /* deslizar a barra para a esquerda = abre o "Mais" (mesmo sem o botão na barra) */
 function pbMaisPorDeslize(){ if(hsDisp()==='cel'){ const rail=document.querySelector('.rail'); if(rail&&rail.classList.contains('mb-aberto')) return; const m=document.getElementById('mb-menu'); if(m) m.click(); } else if(!document.getElementById('pb-mais')) pbMaisAbrir(); }
 let PB_DESL_ATE=0;
-function pbDeslizar(n){ let x0=null,y0=0;
-  n.addEventListener('pointerdown',e=>{ x0=e.clientX; y0=e.clientY; try{ n.setPointerCapture(e.pointerId); }catch(x){} },{passive:true});
-  n.addEventListener('pointermove',e=>{ if(x0==null) return; const dx=e.clientX-x0; if(dx<0&&Math.abs(e.clientY-y0)<40) n.style.setProperty('--pbdx',Math.max(dx,-60)/2+'px'); },{passive:true});
+function pbDeslizar(n){ let x0=null,y0=0,bt=null;
+  /* v11.0.32: só "segura" o dedo quando ele começa a deslizar de lado. Segurar já no toque fazia o iPhone
+     entregar o toque para a barra em vez do botão, e o Mais (e os outros) não abriam nada. */
+  n.addEventListener('pointerdown',e=>{ x0=e.clientX; y0=e.clientY; bt=e.target.closest&&e.target.closest('[data-pb-ir]'); },{passive:true});
+  n.addEventListener('pointermove',e=>{ if(x0==null) return; const dx=e.clientX-x0; if(dx<0&&Math.abs(e.clientY-y0)<40){ if(dx<-10&&!n.hasPointerCapture(e.pointerId)){ try{ n.setPointerCapture(e.pointerId); }catch(x){} } n.style.setProperty('--pbdx',Math.max(dx,-60)/2+'px'); } },{passive:true});
+  n.addEventListener('click',e=>{ if(e.target===n&&bt&&n.contains(bt)&&Date.now()>=PB_DESL_ATE){ e.stopImmediatePropagation(); e.preventDefault(); const b=bt; bt=null; b.click(); } },true);
   const fim=e=>{ if(x0==null) return; const dx=e.clientX-x0, dy=Math.abs(e.clientY-y0); x0=null; n.style.removeProperty('--pbdx');
     if(dx<-50&&dy<40){ PB_DESL_ATE=Date.now()+400; pbMaisPorDeslize(); } };
   n.addEventListener('pointerup',fim); n.addEventListener('pointercancel',()=>{ x0=null; n.style.removeProperty('--pbdx'); });

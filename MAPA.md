@@ -971,6 +971,12 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.32 (10/12/2026)
+- Correção: o Mais da barra de atalhos no celular não abria nada. `pbDeslizar` (deslizar a barra) fazia
+  `setPointerCapture` já no toque; no iPhone o clique passava a ter a barra (`#pb-bn`) como alvo e o
+  `closest('[data-pb-ir]')` não achava o botão. Agora só segura o dedo quando ele anda >10px para a esquerda,
+  e um clique que chegue na própria barra é repassado ao botão onde o dedo encostou. Teste 11.0.32.
+
 ### v11.0.31 (10/12/2026)
 - Janela de notificações (sino) em tamanho único: `nexAbrirNotif` ganha embrulho que põe a classe `nx-notif-m`
   no `.modal` e move o conteúdo para `.nx-cx` (rola por dentro). Altura fixa `min(78vh,640px)`, largura

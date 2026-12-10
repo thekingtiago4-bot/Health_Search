@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 10/12/2026 06:13 · versão 11.0.31
+Gerado em 10/12/2026 06:20 · versão 11.0.32
 
 
 ## a1
@@ -731,11 +731,11 @@ Gerado em 10/12/2026 06:13 · versão 11.0.31
 - `lev` — linha 1570
 
 ## lg
-- `lgaAparelho` — linha 15851
-- `lgaConferir` — linha 15861
-- `lgaLigado` — linha 15859
-- `lgaLista` — linha 15874
-- `lgaManterUid` — linha 15873
+- `lgaAparelho` — linha 15854
+- `lgaConferir` — linha 15864
+- `lgaLigado` — linha 15862
+- `lgaLista` — linha 15877
+- `lgaManterUid` — linha 15876
 
 ## li
 - `ligar` — linha 1224
@@ -786,11 +786,11 @@ Gerado em 10/12/2026 06:13 · versão 11.0.31
 - `migrar` — linha 1244
 
 ## mn
-- `mnoAbrir` — linha 15767
-- `mnoArrasto` — linha 15774
-- `mnoCard` — linha 15763
-- `mnoDesenhar` — linha 15773
-- `mnoOrdem` — linha 15762
+- `mnoAbrir` — linha 15770
+- `mnoArrasto` — linha 15777
+- `mnoCard` — linha 15766
+- `mnoDesenhar` — linha 15776
+- `mnoOrdem` — linha 15765
 
 ## mo
 - `montarDicionario` — linha 2337
@@ -930,7 +930,7 @@ Gerado em 10/12/2026 06:13 · versão 11.0.31
 
 ## nx
 - `nxIdx` — linha 11288
-- `nxIgnTravar` — linha 15829
+- `nxIgnTravar` — linha 15832
 - `nxUniao` — linha 11303
 - `nxUniaoLista` — linha 11296
 - `nxopAchar` — linha 4695

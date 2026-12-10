@@ -2186,6 +2186,16 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       finally{ nePode=_np; window.hsRecarregar=_rc; S.romaneios=JSON.parse(g.R); OP.bipes=JSON.parse(g.B); OP.dia=g.D; if(g.O==null) LS.removeItem('healthSearch.menuOrdem'); else LS.setItem('healthSearch.menuOrdem',g.O); MNO=null;
         document.querySelectorAll('.fundo,#ne-fundo,#pb-mais,#mno').forEach(f=>f.remove()); try{ renderTudo(); }catch(e){} } });
     ok(m28==='true|true|true|true|true|true|true|true|true','11.0.28: Mais em janela no centro, deslizar a barra abre o Mais, ordem dos títulos arrastando (só PC), linha do romaneio alinhada, editar nota com botão direito em qualquer aba ('+m28+')'); }
+  { const m32=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); document.querySelectorAll('.fundo,#pb-mais').forEach(f=>f.remove());
+      try{ PB_DESL_ATE=0; try{ pbBnMontar(); }catch(e){} const n=document.getElementById('pb-bn'), b=n&&n.querySelector('[data-pb-ir="mais"]'); if(!b) return 'sem botão Mais';
+        /* iPhone: o toque começa no botão Mais, mas o clique chega na barra (como acontecia com o dedo "seguro") */
+        b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:7})); b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:5,clientY:5,pointerId:7}));
+        n.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); await w(40); const a1=!!document.getElementById('pb-mais'); document.querySelectorAll('#pb-mais').forEach(f=>f.remove());
+        /* toque simples no botão continua abrindo */
+        b.click(); await w(40); const a2=!!document.getElementById('pb-mais');
+        return a1+' '+a2; }
+      finally{ document.querySelectorAll('.fundo,#pb-mais').forEach(f=>f.remove()); } });
+    ok(m32==='true true','11.0.32: tocar no Mais da barra abre a janela mesmo quando o toque chega na barra (iPhone) ('+m32+')'); }
   { const m29=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
       try{ const f=document.createElement('div'); f.className='fundo t29'; f.innerHTML='<table><tr><td><input data-mot value="X"></td><td><input data-mot2></td><td><input type="checkbox" data-ign></td></tr></table>'; document.body.appendChild(f); await w(30);
         const cb=f.querySelector('[data-ign]'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true}));
