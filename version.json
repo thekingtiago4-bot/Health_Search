@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.32",
+  "versao": "11.0.33",
   "data": "2026-12-10",
-  "novidades": "Corrigido: o botao Mais da barra de atalhos do celular voltou a abrir o menu (o toque ia para a barra em vez do botao)."
+  "novidades": "Corrigido: no Via Minas a lista Falta Chegar voltou a ficar ao lado da lista de cidades (estava caindo la embaixo)."
 }

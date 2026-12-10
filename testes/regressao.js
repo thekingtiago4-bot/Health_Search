@@ -2196,6 +2196,14 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return a1+' '+a2; }
       finally{ document.querySelectorAll('.fundo,#pb-mais').forEach(f=>f.remove()); } });
     ok(m32==='true true','11.0.32: tocar no Mais da barra abre a janela mesmo quando o toque chega na barra (iPhone) ('+m32+')'); }
+  { const m33=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const sec=document.getElementById('t-viaminas'), a=document.getElementById('vm-falta'); if(!sec||!a) return 'sem tela';
+      const h0=sec.hidden, c0=sec.classList.contains('vm-com-falta'), a0=a.hidden; const vw=innerWidth;
+      try{ irPara('viaminas'); await w(60); sec.classList.add('vm-com-falta'); a.hidden=false; vmFaltaAlinha(); await w(40);
+        if(getComputedStyle(sec).display!=='grid') return 'tela estreita ('+vw+'px) — sem grade';
+        const g=sec.querySelector(':scope>.vm-grid').getBoundingClientRect(), r=a.getBoundingClientRect();
+        return (Math.abs(r.top-g.top)<2&&r.left>g.right)+' grade '+Math.round(g.top)+' falta '+Math.round(r.top); }
+      finally{ sec.classList.toggle('vm-com-falta',c0); a.hidden=a0; } });
+    ok(/^true/.test(m33),'11.0.33: Via Minas — "Falta Chegar" fica ao lado da lista de cidades, não lá embaixo ('+m33+')'); }
   { const m29=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
       try{ const f=document.createElement('div'); f.className='fundo t29'; f.innerHTML='<table><tr><td><input data-mot value="X"></td><td><input data-mot2></td><td><input type="checkbox" data-ign></td></tr></table>'; document.body.appendChild(f); await w(30);
         const cb=f.querySelector('[data-ign]'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true}));

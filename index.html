@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.32', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.33', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15904,6 +15904,11 @@ try{ const a=MAN.find(x=>x.id==='ajustes'); const t='Só para administrador. “
 .modal.nx-notif-m .nx-cx{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
 .modal.nx-notif-m>.botoes{flex:0 0 auto;margin-top:12px}`; document.head.appendChild(st); })();
 try{ const s=MAN.find(x=>x.id==='inicio'); const t='Toque no sino (canto de cima) para ver o que está pendente e os eventos recentes. Cada aviso tem um ✕ para dispensar. A janela tem tamanho fixo: tirando avisos ela não encolhe — a lista rola por dentro e o Fechar fica sempre no mesmo lugar.'; if(s){ const p=s.passos.find(x=>x[0]==='🔔 Notificações'); if(p) p[1]=t; else s.passos.push(['🔔 Notificações',t]); } }catch(e){}
+/* v11.0.33: Via Minas — o "Falta Chegar" ficava na linha 5 fixa da grade; com o subtítulo escondido (v11.0.12)
+   a lista de cidades subiu para a linha 4 e a coluna da direita caía lá embaixo. Agora acompanha a linha real da lista. */
+{ const _vfa=vmFaltaAlinha; vmFaltaAlinha=function(){ try{ const a=document.getElementById('vm-falta'), sec=document.getElementById('t-viaminas'), g=sec&&sec.querySelector(':scope>.vm-grid');
+    if(a&&g){ let l=1; for(const c of sec.children){ if(c===g) break; if(c===a) continue; if(getComputedStyle(c).display!=='none') l++; } a.style.gridRow=l+' / span 20'; } }catch(e){}
+  return _vfa.apply(this,arguments); }; }
 /* fim v11.0.12 */
 </script>
 
