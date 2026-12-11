@@ -2204,6 +2204,18 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return (Math.abs(r.top-g.top)<2&&r.left>g.right)+' grade '+Math.round(g.top)+' falta '+Math.round(r.top); }
       finally{ sec.classList.toggle('vm-com-falta',c0); a.hidden=a0; } });
     ok(/^true/.test(m33),'11.0.33: Via Minas — "Falta Chegar" fica ao lado da lista de cidades, não lá embaixo ('+m33+')'); }
+  { const m34=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const _dp=dvParadas, g0=localStorage.getItem(DVP_IGN_K), n0=LS.getItem(NOTIF.ign);
+      const tem=()=>nexAvisos().some(x=>x&&x.acao==='dvparadas');
+      try{ localStorage.removeItem(DVP_IGN_K); document.querySelectorAll('.fundo').forEach(f=>f.remove());
+        let L=[{id:'t34-a'},{id:'t34-b'}]; dvParadas=()=>L; const R=[tem()];
+        nexAbrirNotif(); await w(40); const x=[...document.querySelectorAll('.nx-aviso-w')].find(v=>v.querySelector('[data-nx-ir="dvparadas"]')); if(!x) return 'sem aviso no sino';
+        x.querySelector('button.nx-ign').click(); await w(30); document.querySelectorAll('.fundo').forEach(f=>f.remove());
+        R.push(!tem());                                      /* escondido */
+        L=[{id:'t34-b'}]; R.push(!tem());   /* a contagem mudou (uma resolvida): continua escondido */
+        L=[{id:'t34-b'},{id:'t34-c'}]; R.push(tem());       /* OUTRA divergência passou dos 3 dias: volta */
+        return R.join(' '); }
+      finally{ dvParadas=_dp; if(g0==null) localStorage.removeItem(DVP_IGN_K); else localStorage.setItem(DVP_IGN_K,g0); if(n0==null) LS.removeItem(NOTIF.ign); else LS.setItem(NOTIF.ign,n0); document.querySelectorAll('.fundo').forEach(f=>f.remove()); } });
+    ok(m34==='true true true true','11.0.34: ✕ do aviso de divergências paradas não volta quando só muda a contagem; volta com divergência nova parada ('+m34+')'); }
   { const m29=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
       try{ const f=document.createElement('div'); f.className='fundo t29'; f.innerHTML='<table><tr><td><input data-mot value="X"></td><td><input data-mot2></td><td><input type="checkbox" data-ign></td></tr></table>'; document.body.appendChild(f); await w(30);
         const cb=f.querySelector('[data-ign]'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true}));

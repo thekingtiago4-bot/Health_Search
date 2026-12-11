@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.33",
-  "data": "2026-12-10",
-  "novidades": "Corrigido: no Via Minas a lista Falta Chegar voltou a ficar ao lado da lista de cidades (estava caindo la embaixo)."
+  "versao": "11.0.34",
+  "data": "2026-12-11",
+  "novidades": "O X do aviso das divergencias paradas no sino agora segura: o aviso so volta se outra divergencia passar dos 3 dias."
 }

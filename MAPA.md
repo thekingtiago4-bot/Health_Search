@@ -971,6 +971,12 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.34 (11/12/2026)
+- Sino: o ✕ do aviso rosa "N divergência(s) aberta(s) há mais de 3 dias" voltava sempre — a dispensa genérica
+  (`NOTIF.ign`) dura 24 h e a chave leva o texto com o número, então mudar a contagem já trazia o aviso de volta.
+  Agora o ✕ desse aviso chama `dvpIgnorarAgora()` (mesma lista `DVP_IGN_K` do "✕ Ignorar" da aba Divergências):
+  só volta quando outra divergência passar dos 3 dias. Vale por aparelho. Manual: passo "🔔 Notificações". Teste 11.0.34.
+
 ### v11.0.33 (10/12/2026)
 - Correção Via Minas: `#vm-falta` tinha `grid-row:5` fixo (v7.7.1). Desde a v11.0.12 o `p.sub` da tela fica
   escondido, a `.vm-grid` passou para a linha 4 e o "Falta Chegar" caía embaixo dela. Embrulho de `vmFaltaAlinha`

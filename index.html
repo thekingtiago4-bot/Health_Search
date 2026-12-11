@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.33', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.34', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15909,6 +15909,14 @@ try{ const s=MAN.find(x=>x.id==='inicio'); const t='Toque no sino (canto de cima
 { const _vfa=vmFaltaAlinha; vmFaltaAlinha=function(){ try{ const a=document.getElementById('vm-falta'), sec=document.getElementById('t-viaminas'), g=sec&&sec.querySelector(':scope>.vm-grid');
     if(a&&g){ let l=1; for(const c of sec.children){ if(c===g) break; if(c===a) continue; if(getComputedStyle(c).display!=='none') l++; } a.style.gridRow=l+' / span 20'; } }catch(e){}
   return _vfa.apply(this,arguments); }; }
+/* v11.0.34: ✕ do aviso rosa "N divergência(s) aberta(s) há mais de 3 dias" no sino. Antes guardava a dispensa por 24 h
+   e amarrada ao número do texto: a contagem mudava (10 → 11 → 9) e o aviso voltava (Tiago: "fecho toda hora e sempre volta").
+   Agora o ✕ faz o mesmo que o "✕ Ignorar" da aba Divergências: guarda as divergências paradas de agora e o aviso só volta
+   quando OUTRA divergência passar dos 3 dias. */
+function dvpIgnorarAgora(){ try{ const s=new Set(JSON.parse(localStorage.getItem(DVP_IGN_K)||'[]')); for(const d of dvParadas()) s.add(String(d.id)); localStorage.setItem(DVP_IGN_K,JSON.stringify([...s].slice(-2000))); }catch(e){} }
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('.nx-aviso-w > button.nx-ign'); if(!x) return; const av=x.parentElement.querySelector('.nx-aviso'); if(!av||av.dataset.nxIr!=='dvparadas') return;
+  dvpIgnorarAgora(); try{ dvnMontar(); }catch(_){} try{ notifVarrer(); }catch(_){} try{ toast('Aviso das divergências paradas escondido neste aparelho. Só volta se outra divergência passar dos 3 dias.'); }catch(_){} },true);
+try{ const i=MAN.find(x=>x.id==='inicio'); const p=i&&i.passos.find(x=>/Notificações/.test(x[0])); if(p&&!/divergências paradas/.test(p[1])) p[1]+=' O ✕ do aviso rosa das divergências paradas esconde o aviso neste aparelho até OUTRA divergência passar dos 3 dias (o mesmo que o “✕ Ignorar” da aba Divergências).'; }catch(e){}
 /* fim v11.0.12 */
 </script>
 

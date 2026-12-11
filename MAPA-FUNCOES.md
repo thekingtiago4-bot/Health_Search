@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 10/12/2026 07:10 · versão 11.0.33
+Gerado em 11/12/2026 08:19 · versão 11.0.34
 
 
 ## a1
@@ -401,6 +401,7 @@ Gerado em 10/12/2026 07:10 · versão 11.0.33
 - `dvnUF` — linha 15353
 - `dvnValor` — linha 13368
 - `dvpIgnorado` — linha 15071
+- `dvpIgnorarAgora` — linha 15916
 - `dvrConta` — linha 12033
 - `dvrDias` — linha 12015
 - `dvrHTML` — linha 12118
