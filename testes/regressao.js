@@ -1724,7 +1724,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         const f=gsFotoMontar(); const L=opPorRom(); const tn=L.reduce((a,x)=>a+x.tn,0), fn=L.reduce((a,x)=>a+x.fn,0);
         return [valCurto({nf:'5001',valor:'1.234,56'}).replace(/\s/g,' '), f.tn+'/'+f.fn, tn+'/'+fn, f.dn].join('|'); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
-    ok(vb==='R$ 1.234,56|2/1|2/1|0','valor do romaneio aparece sem XML; Painel e Conferência dão a mesma conta (divergência antiga conta como conferida) ('+vb+')'); }
+    ok(vb==='R$ 1.234,56|2/2|2/2|0','valor do romaneio aparece sem XML; Painel e Conferência dão a mesma conta (v11.0.35: divergência antiga NÃO confere nota de romaneio do CAJ) ('+vb+')'); }
   { const mk=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, d0=OP.dia; const arq=n=>'Romaneio '+n+' '+h.split('-').reverse().slice(0,2).join('-')+'.pdf';
       try{ OP.dia=h; S.romaneios=[{id:'mx',numero:'EXTRA I',base:'MESA',arquivo:arq('MESA'),rows:[{nf:'755767',ped:'748877',vol:'2',dest:'SANCOR'}]},{id:'cj',numero:'0238100',base:'CAJ',arquivo:arq('CAJ'),rows:[{nf:'760111',ped:'755767',vol:'3',dest:'OUTRO'}]}];
         OP.bipes=[]; renderTudo(); await new Promise(r=>setTimeout(r,0)); await opMarcarMao(S.romaneios[0].rows[0],'ok',true);
@@ -2216,6 +2216,13 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ dvParadas=_dp; if(g0==null) localStorage.removeItem(DVP_IGN_K); else localStorage.setItem(DVP_IGN_K,g0); if(n0==null) LS.removeItem(NOTIF.ign); else LS.setItem(NOTIF.ign,n0); document.querySelectorAll('.fundo').forEach(f=>f.remove()); } });
     ok(m34==='true true true true','11.0.34: ✕ do aviso de divergências paradas não volta quando só muda a contagem; volta com divergência nova parada ('+m34+')'); }
+  { const m35=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, d0=OP.dia, dv0=JSON.stringify(S.divergencias||[]); const arq=n=>'Romaneio '+n+' '+h.split('-').reverse().slice(0,2).join('-')+'.pdf';
+      const caso=async(base,num,dDia)=>{ OP.dia=h; S.romaneios=[{id:'k1',numero:num,base,arquivo:arq(num),rows:[{nf:'6101',ped:'61',vol:'1',dest:'A'},{nf:'6102',ped:'62',vol:'1',dest:'B'}]}];
+        OP.bipes=[]; S.divergencias=[{id:'dv35',nf:'6102',ped:'62',st:'aberta',d:dDia+'T10:00:00Z',qtd:1}]; renderTudo(); await new Promise(r=>setTimeout(r,0));
+        const f=gsFotoMontar(); const L=opPorRom(); const pend=opPendentes().length; return f.fn+'/'+L.reduce((a,x)=>a+x.fn,0)+'/'+pend+'/'+((S.divergencias||[])[0]||{}).st; };
+      try{ return [await caso('CAJ','0240901','2026-11-20'), await caso('MG','0240902','2026-11-20'), await caso('MESA','0018901','2026-11-20'), await caso('CAJ','0240903',h)].join(' '); }
+      finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
+    ok(m35==='2/2/2/apareceu 2/2/2/apareceu 2/2/2/resolvida 1/1/1/apareceu','11.0.35: baixa automática pela divergência SÓ na MESA (CAJ e MG ficam faltando; divergência aberta hoje conta) ('+m35+')'); }
   { const m29=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
       try{ const f=document.createElement('div'); f.className='fundo t29'; f.innerHTML='<table><tr><td><input data-mot value="X"></td><td><input data-mot2></td><td><input type="checkbox" data-ign></td></tr></table>'; document.body.appendChild(f); await w(30);
         const cb=f.querySelector('[data-ign]'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true}));

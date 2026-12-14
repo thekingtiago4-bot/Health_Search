@@ -971,6 +971,14 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.35 (14/12/2026) — baixa automática SÓ NA MESA (também na conta da Conferência)
+- Tiago (14/12): "BAIXA AUTOMATICA APENAS A MESA, JÁ FALEI" / "OLHA QUANTOS ROMANEIOS TEM DADO BAIXA EM NOTAS".
+  A regra v10.6.14 (wrapper de `opPendentes`) e v10.6.69 (`gsContar`) contava como conferida, em QUALQUER romaneio,
+  a nota com divergência aberta de qualquer dia: CAJ/MG apareciam "1 de 80" sem bipe. Agora `dvContaSozinha(d,r,dia)`:
+  só conta sozinha se o romaneio é da MESA (`enxOrigem==='mesa'`) ou se a divergência foi aberta no próprio dia
+  (nota conferida hoje com falta). Fora disso fica em Faltando com a marca laranja até ser bipada.
+  GS_REGRA não mudou: fotos de dias passados ficam como foram tiradas. Teste antigo ajustado (2/2) + teste 11.0.35.
+
 ### v11.0.34 (11/12/2026)
 - Sino: o ✕ do aviso rosa "N divergência(s) aberta(s) há mais de 3 dias" voltava sempre — a dispensa genérica
   (`NOTIF.ign`) dura 24 h e a chave leva o texto com o número, então mudar a contagem já trazia o aviso de volta.
