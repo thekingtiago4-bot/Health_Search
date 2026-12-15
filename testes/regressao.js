@@ -2236,6 +2236,19 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const m38=await p.evaluate(async()=>{ const R=[]; const cs=getComputedStyle(document.documentElement); const v=n=>cs.getPropertyValue(n).trim().toUpperCase();
+      R.push([v('--orCaj'),v('--orMesa'),v('--orDf'),v('--orMg')].join(',')==='#8B2CFF,#0EA5E9,#FFC400,#15803D');
+      const box=document.createElement('div'); box.innerHTML='<div id="ct-a1"><div class="a1-tr" data-or="mesa"><span class="a1-base">MESA</span><div class="a1-bar"><i></i></div></div></div>'; document.body.appendChild(box);
+      try{ const bar=box.querySelector('.a1-bar'), lin=getComputedStyle(document.body).getPropertyValue('--linha'); const bg=getComputedStyle(bar).backgroundColor;
+        R.push(bg!=='rgba(0, 0, 0, 0)'&&!/rgb\(236, 236, 251\)/.test(bg)&&getComputedStyle(bar).boxShadow!=='none');
+        R.push(getComputedStyle(box.querySelector('.a1-base')).color==='rgb(3, 32, 46)'); } finally{ box.remove(); }
+      const roxo=async src=>{ const im=new Image(); im.src=src; await im.decode(); const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); x.drawImage(im,0,0,40,40);
+        const d=x.getImageData(0,0,40,40).data; let n=0; for(let i=0;i<d.length;i+=4) if(d[i+3]>100&&d[i+2]>d[i]+25&&d[i+2]>d[i+1]+40) n++; return n; };
+      const imgs=[...document.querySelectorAll('.rail .marca img,.topo-i img')].map(i=>i.getAttribute('src')); let tot=0; for(const s of imgs) tot+=await roxo(s);
+      R.push(imgs.length>0&&tot===0);
+      const sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('class','hsl'); document.body.appendChild(sv); R.push(/grayscale/.test(getComputedStyle(sv).filter)); sv.remove();
+      return R.join(' '); });
+    ok(m38==='true true true true true','11.0.38: CAJ roxo, MESA azul claro, DF amarelo, MG verde escuro; parte que falta da barra visível; logo em preto e branco ('+m38+')'); }
   { const q37=await b.newPage(); await q37.route(/^https?:\/\//,r=>r.abort()); await q37.goto(URL); await q37.waitForTimeout(4000);
     const m37=await q37.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const fora=()=>document.querySelectorAll('#pb-mais,#pbe,.fundo').forEach(f=>f.remove());
       try{ fora(); pbMaisAbrir(); await w(30); const b=document.querySelector('#pb-mais [data-pbm="ed"]'); R.push(!!b); if(b) b.click(); await w(60);

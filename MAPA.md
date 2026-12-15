@@ -971,6 +971,18 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.38 (15/12/2026) — cores das origens vivas, barra do que falta visível, logo do app em preto e branco
+- Tiago: "CAJ na cor roxa, MESA azul clara, DF amarela e MG verde escuro" + "a barra branca que falta conferir precisa ser mais
+  visível" + app "minimalista, estilo iPhone (alto padrão)". Bloco `#or38` (enx): `--orCaj:#8B2CFF; --orMesa:#0EA5E9;
+  --orDf:#FFC400; --orMg:#15803D` (sobrepõe o `#enx-or` da v11.0.20). Etiqueta de MESA e DF com letra escura (#03202E / #1A1400).
+- Trilha da barra (`#ct-a1 .a1-bar`, `#rom-b2 .b2-cf .a1-bar`, `#mural .mu-rb`): era `--pbBarraBg` (#ECECFB, quase branco) →
+  `color-mix(--orc 26%, --linha)` + contorno de 1 px `color-mix(--orc 45%)`; sem origem usa `--pbBarra`. Altura 8 → 10 px.
+  Título do grupo DF/MESA com a cor misturada à tinta (amarelo puro sumia no branco).
+- Logo dentro do app: as 3 imagens embutidas (lateral `.rail .marca img`, `.topo-i img` das boas-vindas, `.man-logo` do Manual)
+  trocadas pela bússola em cinza (mesmo processo do ícone da 11.0.37). A bússola animada (`svg.hsl`, `#hs-cine`, `#hs-splash`) fica
+  cinza por `filter:grayscale(1)` (`#logo-pb38`) — `PB_ROXO`/`pbRoxoSvg` continuam lá, só sem efeito visível.
+- Manual: "Cores por origem"/"Agrupados por origem" com azul claro e verde escuro + frase da parte que falta da barra.
+
 ### v11.0.37 (15/12/2026) — editor da barra pelo Mais + segurar a barra; ícone preto e branco
 - Pedido do Tiago: "a barra de edições estilo iPhone nos celulares não está abrindo ao clicar no '...'". Antes só abria por Ajustes.
 - `pbEdPorMais()` fecha o menu do celular / `#pb-mais` e chama `pbEdAbrir()`. `pbEdBotaoMenu()` põe `#pb-ed-mb` ("✎ Editar barra
