@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 15/12/2026 06:01 · versão 11.0.40
+Gerado em 15/12/2026 06:21 · versão 11.0.41
 
 
 ## a1
@@ -732,6 +732,7 @@ Gerado em 15/12/2026 06:01 · versão 11.0.40
 - `juntarPaginas` — linha 1949
 
 ## le
+- `leituraMontar` — linha 16140
 - `lerAlgumas` — linha 1235
 - `lerFoto` — linha 1911
 - `lerMeta` — linha 1797
@@ -1429,6 +1430,8 @@ Gerado em 15/12/2026 06:01 · versão 11.0.40
 ## tu
 - `turnoFechar` — linha 9475
 - `turnoResumo` — linha 9467
+- `turnoSenhaConfere` — linha 16127
+- `turnoSenhaPedir` — linha 16130
 
 ## tx
 - `txtAplicar` — linha 4815

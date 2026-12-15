@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.40', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.41', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -16118,6 +16118,53 @@ html #hp-nav.on{background:var(--tinta)!important;color:var(--papel)!important}
 }`; document.head.appendChild(st); })();
 try{ const s=MAN.find(x=>x.id==='inicio'); const t='No computador a barra da esquerda mostra o ícone e o nome de cada tela. Para esconder e mostrar: o botãozinho no meio da borda da barra, ou Ctrl+Espaço (o Ctrl+A também continua). O Health Path (para quem tem acesso) fica na lista da barra, no ☰ do celular e pode ir para a barra de atalhos de baixo (Editar barra).';
   if(s){ const p=s.passos.find(x=>x[0]==='Barra lateral (computador)'); if(p) p[1]=t; else s.passos.push(['Barra lateral (computador)',t]); } }catch(e){}
+
+/* v11.0.41 (Tiago, 15/12): a aba "NexBip" passa a se chamar "Leitura" e mostra os botões direto:
+   "Conferir" (abre a câmera), "Chave DANFE" (leitor da nota) e "Fechamento de turno" (com senha).
+   "Desfazer meu último bipe" fica num canto da tela da câmera (sem cobrir a mira nem a mensagem) e também na Conferência.
+   A senha do fechamento NÃO fica escrita no código (repositório público): só o hash PBKDF2-SHA256 com sal, conferido no aparelho. */
+const TURNO_SENHA={"salt":"f08eb94f917c071f8c173d205b0a246f","it":150000,"hash":"8cae952d91638c64e41ab81108ad3df3525da9f1fd09725bcc95b7c55cce35d1"};
+async function turnoSenhaConfere(s){ try{ if(!s||!(window.crypto&&crypto.subtle)) return false; const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(s)),'PBKDF2',false,['deriveBits']);
+    const salt=new Uint8Array(TURNO_SENHA.salt.match(/../g).map(x=>parseInt(x,16))); const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:TURNO_SENHA.it},k,256);
+    return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')===TURNO_SENHA.hash; }catch(e){ return false; } }
+function turnoSenhaPedir(){ return new Promise(res=>{ const old=document.getElementById('ts-fundo'); if(old) old.remove();
+    const f=document.createElement('div'); f.className='fundo'; f.id='ts-fundo'; f.style.zIndex='3600';
+    f.innerHTML='<form class="modal ts-m" role="dialog" aria-label="Senha do fechamento de turno" autocomplete="off"><h2 style="margin:0 0 4px">🌙 Fechamento de turno</h2><p class="sub" style="margin:0 0 12px">Digite a senha do fechamento.</p><input id="ts-senha" type="password" autocomplete="off" aria-label="Senha do fechamento"><p class="sub" id="ts-msg" style="margin:8px 0 0;min-height:1.2em;color:var(--no,#e03131)"></p><div class="botoes" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" type="button" data-ts="x">Cancelar</button><button class="btn pri" type="submit">Fechar o turno</button></div></form>';
+    const fim=v=>{ f.remove(); res(v); };
+    f.addEventListener('click',e=>{ if(e.target===f||(e.target.closest&&e.target.closest('[data-ts="x"]'))) fim(false); });
+    f.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fim(false); } });
+    f.querySelector('form').addEventListener('submit',async e=>{ e.preventDefault(); const i=f.querySelector('#ts-senha'), m=f.querySelector('#ts-msg'), bt=f.querySelector('[type=submit]'); bt.disabled=true;
+      const ok=await turnoSenhaConfere(i.value); bt.disabled=false; if(ok){ fim(true); return; } await new Promise(r=>setTimeout(r,700)); m.textContent='Senha errada.'; i.value=''; i.focus(); });
+    document.body.appendChild(f); setTimeout(()=>{ const i=f.querySelector('#ts-senha'); if(i) i.focus(); },30); }); }
+{ const _tf=turnoFechar; turnoFechar=async function(){ if(!(await turnoSenhaPedir())) return; return _tf.apply(this,arguments); }; }
+function leituraMontar(){ try{
+    const nb=document.querySelector('.nav button[data-tela="operacao"]'); if(nb){ const l=nb.querySelector('.lbl'); if(l){ if(l.textContent!=='Leitura') l.textContent='Leitura'; if(l.dataset.curto!=='Leitura') l.dataset.curto='Leitura'; } if(nb.title!=='Leitura') nb.title='Leitura'; }
+    try{ RIC_CURTO.operacao='Leitura'; }catch(e){}
+    const h=document.querySelector('#t-operacao h1'); if(h){ const t=[...h.childNodes].find(n=>n.nodeType===3&&/\S/.test(n.textContent)); if(t&&/NexBip/.test(t.textContent)) t.textContent=t.textContent.replace(/NexBip/g,'Leitura'); }
+    const cam=document.getElementById('op-bt-cam'); if(cam&&!cam.dataset.l41){ cam.dataset.l41='1'; cam.innerHTML='📷 Conferir'; cam.title='Abrir a câmera e conferir as etiquetas'; }
+    const ch=document.getElementById('op-bt-chave'); if(ch&&!ch.dataset.l41){ ch.dataset.l41='1'; ch.innerHTML='🔑 Chave DANFE'; }
+    if(ch&&!document.getElementById('op-bt-turno')) ch.insertAdjacentHTML('afterend','<button class="btn grande" type="button" id="op-bt-turno" title="Fechamento de turno (pede a senha)">🌙 Fechamento de turno</button>');
+    const ct=document.querySelector('#t-conftotal h1'); if(ct&&!document.getElementById('ct-desf')){ ct.classList.add('ct-h1-desf'); ct.insertAdjacentHTML('beforeend','<button type="button" class="btn mini" id="ct-desf" title="Desfaz o seu último bipe de hoje">↩ Desfazer meu último bipe</button>'); }
+  }catch(e){} }
+setInterval(leituraMontar,2000); setTimeout(leituraMontar,300);
+{ const _ip=irPara; irPara=function(){ const r=_ip.apply(this,arguments); try{ leituraMontar(); }catch(e){} return r; }; }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#op-bt-turno,#ct-desf,.op-cam-desf'); if(!t) return; e.preventDefault(); e.stopPropagation();
+  if(t.id==='op-bt-turno') turnoFechar(); else opDesfazer(); },true);
+/* a câmera já tem o botão "↩ Desfazer último" (canto de baixo, acima de Lanterna/Fechar) — não repete */
+(function(){ const st=document.createElement('style'); st.id='leitura41'; st.textContent=`
+#op-bt-chave{display:inline-flex!important} #enx-op-mais,#enx-op-pop{display:none!important}
+.op-bip{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:640px){ .op-bip > #op-bt-cam{flex:1 1 100%} .op-bip > #op-bt-chave,.op-bip > #op-bt-turno{flex:1 1 calc(50% - 5px);justify-content:center;font-size:15px} }
+.op-cam-desf{margin-right:auto;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
+.op-cam-desf:active{background:rgba(0,0,0,.8)}
+svg.hsl{filter:grayscale(1) contrast(1.08)!important} #nv-marca svg.hsl{filter:grayscale(1) contrast(1.08) drop-shadow(0 14px 26px rgba(0,0,0,.4))!important}
+h1.ct-h1-desf{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1.ct-h1-desf #ct-desf{margin-left:auto;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:0}
+html[data-disp="pc"] h1.ct-h1-desf #ct-desf{margin-right:64px}
+.ts-m{max-width:380px;width:calc(100% - 24px)} .ts-m input{font:inherit;font-size:1.05rem;width:100%;box-sizing:border-box;height:46px;padding:9px 12px;border:1.5px solid var(--linha);border-radius:var(--r);background:var(--sup);color:var(--tinta)}`; document.head.appendChild(st); })();
+try{ const tr=x=>String(x||'').replace(/NexBip/g,'Leitura'); MAN.forEach(s=>{ s.t=tr(s.t); if(s.intro) s.intro=tr(s.intro); (s.passos||[]).forEach(p=>{ p[0]=tr(p[0]); p[1]=tr(p[1]); }); });
+  const s=MAN.find(x=>x.id==='operacao'); const t='Na aba Leitura ficam três botões: 📷 Conferir (abre a câmera para bipar as etiquetas), 🔑 Chave DANFE (lê a chave de 44 dígitos e acrescenta a nota num romaneio) e 🌙 Fechamento de turno (pede a senha do fechamento). Na tela da câmera, o botão ↩ Desfazer último fica na barra de baixo, sem cobrir a mira nem os avisos, e desfaz o seu último bipe; o mesmo botão também fica no topo da Conferência total.';
+  if(s){ const p=s.passos.find(x=>x[0]==='Botões da Leitura'); if(p) p[1]=t; else s.passos.unshift(['Botões da Leitura',t]); } }catch(e){}
 /* fim v11.0.12 */
 </script>
 

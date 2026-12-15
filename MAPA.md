@@ -971,6 +971,22 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.41 (15/12/2026) — NexBip vira "Leitura": Conferir / Chave DANFE / Fechamento de turno (com senha) + Desfazer
+- Tiago: aba "NexBip" passa a "Leitura", com os botões Conferir (câmera), Chave DANFE (leitor da nota) e Fechamento de turno com
+  senha; "Desfazer meu último bipe" num canto da câmera que não cobre nada e também na aba Conferência.
+- `leituraMontar()` (a cada 2 s, no `irPara` e na abertura): renomeia o item da `.nav`/`RIC_CURTO.operacao` e o h1 de
+  `#t-operacao`; `#op-bt-cam` = "📷 Conferir", `#op-bt-chave` = "🔑 Chave DANFE" (sempre visível; some o `#enx-op-mais`),
+  cria `#op-bt-turno` "🌙 Fechamento de turno" e `#ct-desf` no h1 de `#t-conftotal` (clique → `opDesfazer()`).
+- Senha do fechamento: SÓ o hash fica no código — `TURNO_SENHA` {salt, it 150000, hash} PBKDF2-SHA256, conferido por
+  `turnoSenhaConfere()` (crypto.subtle). `turnoSenhaPedir()` abre `#ts-fundo` (erro → "Senha errada." depois de 0,7 s);
+  `turnoFechar` virou wrapper que só segue com a senha certa. A senha em texto NUNCA entra no repo, MAPA, testes ou Manual
+  (o teste m41 troca o hash por um de senha inventada e devolve no fim). Para trocar a senha: gerar salt+hash novos e
+  substituir o objeto `TURNO_SENHA`.
+- Câmera: o desfazer é o `#op-desf` "↩ Desfazer último" que já existia na `.bar` de baixo (v8.3.0) — não cobre a mira nem a
+  `.msg` do topo; não foi criado outro.
+- Logo da entrada (`#nv-marca svg.hsl`) tinha filtro próprio (drop-shadow) que vencia o cinza: regra `!important` junta os dois.
+- Manual: tudo "NexBip" → "Leitura" nos textos do MAN; passo "Botões da Leitura" em operacao.
+
 ### v11.0.40 (15/12/2026) — barra lateral completa no PC, alça no meio, Ctrl+Espaço, Health Path na lista
 - Tiago: "no PC pode deixar a aba lateral completa e deixar Ctrl+Espaço para ocultar e retornar, deixar também um botão no meio
   igual no Health Log" + "ao minimizar a tela lateral o botão do Health Path some — fica apenas nas abas laterais ou nas ações rápidas".

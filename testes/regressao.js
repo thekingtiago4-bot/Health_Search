@@ -1921,7 +1921,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         R.push(fo.length>0&&fo.every(t=>!ENX_FICA.includes(t))&&todos.filter(t=>!ENX_FICA.includes(t)).every(t=>fo.includes(t)));
         ricAbrir(); const fe=document.querySelector('#ric-pop [data-ric]'); const alvo=fe&&fe.dataset.ric; if(fe) fe.click(); R.push(!!alvo&&!RIC.aberto&&!!document.querySelector(`.nav button[data-tela="${alvo}"][aria-current="page"]`));
         irPara('operacao'); opRender(); const mb=document.getElementById('enx-op-mais'); let n=0; const ch=document.getElementById('op-bt-chave'); const cf=()=>{ n++; }; ch.addEventListener('click',cf,true);
-        mb.click(); const pop=document.getElementById('enx-op-pop'); R.push(!!pop&&pop.querySelectorAll('[data-enx-op]').length===3&&getComputedStyle(ch).display==='none');
+        mb.click(); const pop=document.getElementById('enx-op-pop'); /* desde a v11.0.41 (aba Leitura) a Chave DANFE fica sempre à mostra e o ⋯ some; o menu antigo ainda funciona se chamado */ R.push(!!pop&&pop.querySelectorAll('[data-enx-op]').length===3&&getComputedStyle(ch).display!=='none'&&getComputedStyle(mb).display==='none');
         pop.querySelector('[data-enx-op="op-bt-chave"]').click(); ch.removeEventListener('click',cf,true); document.querySelectorAll('.fundo').forEach(f=>f.remove());
         R.push(n===1&&!document.getElementById('enx-op-pop'));
         const h=hojeISO(); OP.dia=h; OP.filtro='todos'; OP.bipes=[{local_id:'x1',dia:h,nf:'999001',ped:'1',vol:1,tot:1,status:'fora',usuario:'T',tipo:'numero:teclado',criado_em:new Date().toISOString()}];
@@ -2236,6 +2236,30 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const q41=await b.newPage({viewport:{width:390,height:844}}); await q41.route(/^https?:\/\//,r=>r.abort()); await q41.goto(URL); await q41.waitForTimeout(4000);
+    const m41=await q41.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const T0=JSON.stringify(TURNO_SENHA);
+      try{ document.querySelectorAll('.fundo,#hs-splash,#hs-cine').forEach(f=>f.remove());
+        const sal=crypto.getRandomValues(new Uint8Array(16)), hx=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+        const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('inventada-41'),'PBKDF2',false,['deriveBits']);
+        const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:sal,iterations:1000},k,256);
+        Object.assign(TURNO_SENHA,{salt:hx(sal),it:1000,hash:hx(bits)});
+        R.push((await turnoSenhaConfere('inventada-41'))===true&&(await turnoSenhaConfere('errada'))===false);
+        irPara('operacao'); leituraMontar(); await w(50);
+        R.push(/Leitura/.test(document.querySelector('#t-operacao h1').textContent)&&RIC_CURTO.operacao==='Leitura');
+        const vis=id=>{ const e=document.getElementById(id); return !!e&&e.getBoundingClientRect().width>0; };
+        R.push(vis('op-bt-cam')&&vis('op-bt-chave')&&vis('op-bt-turno')&&/Conferir/.test(document.getElementById('op-bt-cam').textContent)&&/Chave DANFE/.test(document.getElementById('op-bt-chave').textContent)&&/Fechamento de turno/.test(document.getElementById('op-bt-turno').textContent));
+        const em=document.getElementById('enx-op-mais'); R.push(!em||getComputedStyle(em).display==='none');
+        const pr=turnoFechar(); await w(50); R.push(!!document.getElementById('ts-fundo')&&![...document.querySelectorAll('.fundo:not(#ts-fundo)')].some(f=>/Fechamento do turno/.test(f.textContent)));
+        const si=document.getElementById('ts-senha'); if(si){ si.value='errada'; document.querySelector('#ts-fundo form').requestSubmit(); await w(1100); }
+        R.push(!!si&&/Senha errada/.test(document.getElementById('ts-msg').textContent)&&!!document.getElementById('ts-fundo'));
+        const sx=document.querySelector('#ts-fundo [data-ts="x"]'); if(sx){ sx.click(); await pr; } await w(50); R.push(!!sx&&!document.getElementById('ts-fundo'));
+        irPara('conftotal'); leituraMontar(); await w(50); R.push(!!document.getElementById('ct-desf'));
+        R.push([...document.querySelectorAll('svg.hsl')].every(e=>/grayscale\(1\)/.test(getComputedStyle(e).filter)));
+        R.push((MAN.find(x=>x.id==='operacao').passos||[]).some(p=>p[0]==='Botões da Leitura')&&!JSON.stringify(MAN).includes('NexBip'));
+        return R.join(' '); }
+      finally{ Object.assign(TURNO_SENHA,JSON.parse(T0)); document.querySelectorAll('.fundo').forEach(f=>f.remove()); } });
+    await q41.close();
+    ok(m41==='true true true true true true true true true true','11.0.41: aba Leitura com Conferir / Chave DANFE / Fechamento de turno, senha no fechamento, Desfazer na Conferência, logo em preto e branco ('+m41+')'); }
   { const q40=await b.newPage({viewport:{width:1400,height:900}}); await q40.route(/^https?:\/\//,r=>r.abort()); await q40.goto(URL); await q40.waitForTimeout(4000);
     const m40=await q40.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; try{ localStorage.removeItem('healthSearch.railFechada'); }catch(e){}
       document.querySelectorAll('.fundo,#hs-splash,#hs-cine').forEach(f=>f.remove()); hpPode=()=>true; let hp=0; hpAlternar=()=>{ hp++; }; hpBotoes(); try{ ricMontar(); }catch(e){} enxRailAplicar(); await w(50);

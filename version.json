@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.40",
+  "versao": "11.0.41",
   "data": "2026-12-15",
-  "novidades": "Computador: barra lateral completa (icone e nome), botao no meio da borda e Ctrl+Espaco para esconder e mostrar. Health Path agora fica na lista da barra e pode ir para a barra de atalhos."
+  "novidades": "Aba NexBip agora se chama Leitura, com tres botoes: Conferir (camera), Chave DANFE e Fechamento de turno (pede senha). Desfazer meu ultimo bipe tambem no topo da Conferencia. Logo da entrada em preto e branco."
 }
