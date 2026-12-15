@@ -971,6 +971,19 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.40 (15/12/2026) — barra lateral completa no PC, alça no meio, Ctrl+Espaço, Health Path na lista
+- Tiago: "no PC pode deixar a aba lateral completa e deixar Ctrl+Espaço para ocultar e retornar, deixar também um botão no meio
+  igual no Health Log" + "ao minimizar a tela lateral o botão do Health Path some — fica apenas nas abas laterais ou nas ações rápidas".
+- `railFullAplicar()` (no wrapper de `enxRailAplicar`, resize e a cada 3 s): `html.rail-full` quando `rail-ic` e `hsDisp()==='pc'`.
+  CSS `#rail40`: `.app` 232px, botões em linha (ícone 20px + nome inteiro do `.lbl`, contagem `.qt` à direita), marca com nome.
+  Continua sendo o `rail-ic` (o que não cabe vai para o ⋯ Mais; telas que dependem de `rail-ic` não mudam).
+- `#enx-rail-meio`: alça fixa no meio da borda (left = largura da barra; com a barra escondida fica em 0), chama `enxRailPor`.
+  Ctrl+Espaço (listener em `window`, captura) faz o mesmo; Ctrl+A configurável continua. No PC somem `#enx-rail-x` e `#enx-rail-ab`.
+- Health Path: `hpNavItem()` (wrapper de `hpBotoes`) põe `#hp-nav[data-hp-abre]` na `.nav` antes do `#ric-mais` (vale no ☰ do
+  celular); `#hp-rail` e `#hp-fab` escondidos por CSS. Barra de atalhos: `pbCatalogo` ganha `healthpath` (com `hpPode()`), `pbIco`
+  → `HP_IC`, clique capturado → `hpAlternar()`; botão some sem acesso.
+- Manual: passo "Barra lateral (computador)" em Início.
+
 ### v11.0.39 (15/12/2026) — editar nota no Buscar, segurar 4 s, MESA conta conferida
 - Tiago: "editar a nota clicando ou pressionando ela no Buscar em qualquer parte da NF"; "sim" para 4 s e para a MESA contar.
 - `neBuscaAchar(t)`: dentro de `#t-buscar #resultado`, fora de botão/link/input/label → NF e pedido do `article.res`

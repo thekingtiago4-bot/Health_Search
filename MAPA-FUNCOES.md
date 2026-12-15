@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 15/12/2026 05:50 · versão 11.0.39
+Gerado em 15/12/2026 06:01 · versão 11.0.40
 
 
 ## a1
@@ -677,6 +677,7 @@ Gerado em 15/12/2026 05:50 · versão 11.0.39
 - `hpJanGuardar` — linha 15206
 - `hpJanPos` — linha 15205
 - `hpMinimizar` — linha 15222
+- `hpNavItem` — linha 16075
 - `hpPode` — linha 15186
 
 ## hs
@@ -1149,6 +1150,9 @@ Gerado em 15/12/2026 05:50 · versão 11.0.39
 
 ## qu
 - `quadBom` — linha 1694
+
+## ra
+- `railFullAplicar` — linha 16064
 
 ## rb
 - `rbAlimentar` — linha 6423

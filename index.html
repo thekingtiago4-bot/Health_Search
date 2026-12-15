@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.39', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.40', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -16053,6 +16053,71 @@ try{ const s=MAN.find(x=>x.id==='buscar'); if(s&&!s.passos.some(p=>p[0]==='✏�
   if(c&&!c.passos.some(p=>p[0]==='Segurar 4 segundos para editar')) c.passos.push(['Segurar 4 segundos para editar','No celular e no tablet, segure o dedo na nota por 4 segundos (sem arrastar) para abrir a edição. Depois de meio segundo aparece "Segure para editar" com uma barrinha enchendo; soltou antes, nada acontece. No computador continua o botão direito.']);
   const dv=MAN.find(x=>x.id==='divergencias'); if(dv){ const p=dv.passos.find(x=>/sai sozinha/i.test(x[0])); const t=' Na MESA, quando a divergência sai sozinha, a nota também conta como conferida e sai de Faltando — não precisa bipar de novo.'; if(p&&!/não precisa bipar de novo/.test(p[1])) p[1]+=t; } }catch(e){}
 try{ MAN.forEach(s=>(s.passos||[]).forEach(p=>{ if(p[0]==='Editar a nota') p[1]='No Buscar: toque (ou clique) em qualquer parte do resultado da nota, fora dos botões. Na Conferência e na janela do romaneio: no computador, botão direito em cima da NF; no tablet e no celular, segure o dedo na nota por 4 segundos (aparece "Segure para editar" com uma barrinha enchendo). Abre a edição: mude os volumes e a cidade (com a UF) e toque em Salvar. Vale para todos os aparelhos, e o valor antigo fica guardado na nota. Só quem tem a permissão “Editar a NF” nos Acessos.'; })); }catch(e){}
+
+/* v11.0.40 (Tiago, 15/12): "no PC pode deixar a aba lateral completa e deixar Ctrl+Espaço para ocultar e retornar, deixar também
+   um botão no meio igual no Health Log" + "ao minimizar a tela lateral o botão do Health Path some — esse botão fica apenas nas
+   abas laterais ou nas ações rápidas".
+   - Computador (data-disp=pc, html.rail-ic): a barra fica larga (ícone + nome inteiro, 232 px) — classe html.rail-full.
+   - Alça no meio da borda (#enx-rail-meio) recolhe/mostra; Ctrl+Espaço também (o Ctrl+A configurável continua).
+   - Health Path vira item da lista (#hp-nav, também no ☰ do celular) e opção da barra de atalhos ("healthpath");
+     saem o botão solto do pé da barra (#hp-rail) e o redondo (#hp-fab). */
+function railFullAplicar(){ try{ const h=document.documentElement; const pc=h.classList.contains('rail-ic')&&(typeof hsDisp!=='function'||hsDisp()==='pc');
+    h.classList.toggle('rail-full',pc);
+    let m=document.getElementById('enx-rail-meio'); if(!m){ m=document.createElement('button'); m.type='button'; m.id='enx-rail-meio'; document.body.appendChild(m); }
+    const off=h.classList.contains('enx-rail-off'); m.innerHTML=off?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+    m.title=(off?'Mostrar':'Esconder')+' a barra lateral (Ctrl+Espaço)'; m.setAttribute('aria-label',m.title); m.hidden=!pc; }catch(e){} }
+{ const _ra=enxRailAplicar; enxRailAplicar=function(){ const r=_ra.apply(this,arguments); railFullAplicar(); return r; }; }
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#enx-rail-meio')){ e.preventDefault(); enxRailPor(!enxRailOff()); } });
+window.addEventListener('keydown',e=>{ try{ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='Space'||e.key===' ')&&document.documentElement.classList.contains('rail-ic')){ e.preventDefault(); e.stopImmediatePropagation(); enxRailPor(!enxRailOff()); } }catch(x){} },true);
+window.addEventListener('resize',()=>railFullAplicar()); setInterval(railFullAplicar,3000); setTimeout(railFullAplicar,400);
+try{ const a=ATALHO_ACOES.find(x=>x.id==='barra'); if(a) a.nome='Recolher / mostrar a barra lateral (Ctrl+Espaço também)'; }catch(e){}
+/* Health Path na lista e na barra de atalhos */
+function hpNavItem(){ try{ const nav=document.querySelector('.rail .nav'); if(!nav) return; const pode=typeof hpPode==='function'&&hpPode(); let b=document.getElementById('hp-nav');
+    if(pode&&!b){ b=document.createElement('button'); b.type='button'; b.id='hp-nav'; b.className='hp-nav'; b.dataset.hpAbre='1'; b.title='Health Path · KM e frete (Ctrl+D)';
+      b.innerHTML=HP_IC.replace('<svg ','<svg class="ico" ').replace(/ width="22" height="22"/,'')+'<span class="lbl" data-curto="Health Path">Health Path</span>'; }
+    if(b){ const mais=document.getElementById('ric-mais'); if(mais&&mais.parentNode===nav){ if(b.nextElementSibling!==mais) nav.insertBefore(b,mais); } else if(b.parentNode!==nav) nav.appendChild(b);
+      b.hidden=!pode; const ab=typeof hpJanAberta==='function'&&hpJanAberta(); b.classList.toggle('on',!!ab); b.setAttribute('aria-pressed',ab?'true':'false'); } }catch(e){} }
+{ const _hb=hpBotoes; hpBotoes=function(){ const r=_hb.apply(this,arguments); hpNavItem(); return r; }; }
+setTimeout(hpNavItem,600);
+{ const _pc=pbCatalogo; pbCatalogo=function(){ const L=_pc.apply(this,arguments); try{ if(typeof hpPode==='function'&&hpPode()&&!L.some(x=>x.t==='healthpath')){ const i=L.findIndex(x=>x.t==='mais'); L.splice(i<0?L.length:i,0,{t:'healthpath',n:'Health Path'}); } }catch(e){} return L; }; }
+{ const _pi=pbIco; pbIco=function(t){ if(t==='healthpath') return HP_IC; return _pi.apply(this,arguments); }; }
+{ const _pn=pbNome; pbNome=function(t){ if(t==='healthpath') return 'Health Path'; return _pn.apply(this,arguments); }; }
+{ const _pbm2=pbBnMontar; pbBnMontar=function(){ const r=_pbm2.apply(this,arguments); try{ const b=document.querySelector('#pb-bn [data-pb-ir="healthpath"]'); if(b){ b.hidden=!(typeof hpPode==='function'&&hpPode()); b.classList.toggle('on',typeof hpJanAberta==='function'&&hpJanAberta()); } }catch(e){} return r; }; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pb-ir="healthpath"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); try{ if(typeof PB_DESL_ATE!=='undefined'&&Date.now()<PB_DESL_ATE) return; }catch(x){} try{ hpAlternar(); }catch(x){} },true);
+(function(){ const st=document.createElement('style'); st.id='rail40'; st.textContent=`
+#hp-rail,#hp-fab{display:none!important}
+#enx-rail-meio{display:none}
+html[data-disp="pc"] #enx-rail-x,html[data-disp="pc"] #enx-rail-ab{display:none!important}
+html.rail-ic #hp-nav:not([hidden]){all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;width:80px;padding:7px 2px;border-radius:12px;font-size:11.5px;font-weight:600;text-align:center;color:inherit}
+html.rail-ic #hp-nav .ico{width:25px;height:25px}
+html.rail-ic #hp-nav .lbl{font-size:0}html.rail-ic #hp-nav .lbl::after{content:attr(data-curto);font-size:11.5px}
+html.rail-ic #hp-nav:hover{background:var(--sup2)}
+html #hp-nav.on{background:var(--tinta)!important;color:var(--papel)!important}
+@media (min-width:861px){
+ html.rail-full .app{grid-template-columns:232px 1fr!important}
+ html.rail-full.enx-rail-off .app{grid-template-columns:1fr!important}
+ html.rail-full .rail{padding:16px 12px 10px!important;align-items:stretch!important;gap:2px!important}
+ html.rail-full .rail .marca{justify-content:flex-start!important;gap:10px;padding:0 6px!important;margin:0 0 10px!important;display:flex;align-items:center}
+ html.rail-full .rail .marca > :not(:first-child){display:block!important}
+ html.rail-full .rail .marca b{display:block;font-size:15px;letter-spacing:-.2px}
+ html.rail-full .rail .marca span{display:block;font-size:11.5px;color:var(--mudo)}
+ html.rail-full #nuv-st,html.rail-full #nv-offline{margin:0 0 8px 10px!important;align-self:flex-start}
+ html.rail-full .nav{align-items:stretch!important;gap:1px!important}
+ html.rail-full .nav button[data-tela],html.rail-full #ric-mais,html.rail-full #hp-nav:not([hidden]){flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:12px!important;width:100%!important;padding:9px 12px!important;font-size:14.5px!important;font-weight:600!important;text-align:left!important;border-radius:10px!important;line-height:1.2}
+ html.rail-full .nav button[data-tela] .ico,html.rail-full #hp-nav .ico{width:20px!important;height:20px!important;flex:none}
+ html.rail-full .nav button[data-tela] .lbl,html.rail-full #hp-nav .lbl{font-size:14.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.rail-full .nav button[data-tela] .lbl::after,html.rail-full #hp-nav .lbl::after{content:none!important}
+ html.rail-full .nav button[data-tela] .qt{position:static!important;margin-left:auto!important}
+ html.rail-full #ric-mais b{font-size:18px!important;line-height:20px!important;width:20px;text-align:center;letter-spacing:1px}
+ html.rail-full #ric-mais .qt{position:static!important;margin-left:auto}
+ html.rail-full #ric-pop{left:240px}
+ html[data-disp="pc"].rail-ic #enx-rail-meio:not([hidden]){display:grid;place-items:center;position:fixed;top:50%;transform:translateY(-50%);left:calc(92px - 1px);z-index:130;width:16px;height:64px;padding:0;border:1px solid var(--linha);border-left:0;border-radius:0 10px 10px 0;background:var(--sup);color:var(--mudo);cursor:pointer;box-shadow:2px 0 10px rgba(0,0,0,.06)}
+ html.rail-full #enx-rail-meio:not([hidden]){left:calc(232px - 1px)!important}
+ html.rail-ic.enx-rail-off #enx-rail-meio:not([hidden]){left:0!important}
+ html[data-disp="pc"] #enx-rail-meio:hover{color:var(--tinta);width:20px}
+}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='inicio'); const t='No computador a barra da esquerda mostra o ícone e o nome de cada tela. Para esconder e mostrar: o botãozinho no meio da borda da barra, ou Ctrl+Espaço (o Ctrl+A também continua). O Health Path (para quem tem acesso) fica na lista da barra, no ☰ do celular e pode ir para a barra de atalhos de baixo (Editar barra).';
+  if(s){ const p=s.passos.find(x=>x[0]==='Barra lateral (computador)'); if(p) p[1]=t; else s.passos.push(['Barra lateral (computador)',t]); } }catch(e){}
 /* fim v11.0.12 */
 </script>
 

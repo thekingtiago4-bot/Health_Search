@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.39",
+  "versao": "11.0.40",
   "data": "2026-12-15",
-  "novidades": "No Buscar, toque em qualquer parte da nota para editar. Na Conferencia, segure o dedo 4 segundos (aparece a barrinha). Na MESA, quando a divergencia sai sozinha a nota ja conta como conferida."
+  "novidades": "Computador: barra lateral completa (icone e nome), botao no meio da borda e Ctrl+Espaco para esconder e mostrar. Health Path agora fica na lista da barra e pode ir para a barra de atalhos."
 }

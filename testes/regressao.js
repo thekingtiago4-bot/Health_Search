@@ -2236,6 +2236,18 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const q40=await b.newPage({viewport:{width:1400,height:900}}); await q40.route(/^https?:\/\//,r=>r.abort()); await q40.goto(URL); await q40.waitForTimeout(4000);
+    const m40=await q40.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; try{ localStorage.removeItem('healthSearch.railFechada'); }catch(e){}
+      document.querySelectorAll('.fundo,#hs-splash,#hs-cine').forEach(f=>f.remove()); hpPode=()=>true; let hp=0; hpAlternar=()=>{ hp++; }; hpBotoes(); try{ ricMontar(); }catch(e){} enxRailAplicar(); await w(50);
+      const h=document.documentElement; R.push(h.classList.contains('rail-full')&&Math.round(document.querySelector('.rail').getBoundingClientRect().width)===232);
+      const n=document.getElementById('hp-nav'); R.push(!!n&&!n.hidden); if(n) n.click(); R.push(hp===1);
+      window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',ctrlKey:true,bubbles:true,cancelable:true})); await w(30); R.push(h.classList.contains('enx-rail-off'));
+      document.getElementById('enx-rail-meio').click(); await w(30); R.push(!h.classList.contains('enx-rail-off'));
+      R.push(pbCatalogo().some(x=>x.t==='healthpath')&&/svg/.test(pbIco('healthpath')));
+      const f=document.getElementById('hp-fab'), r=document.getElementById('hp-rail'); R.push((!f||getComputedStyle(f).display==='none')&&(!r||getComputedStyle(r).display==='none'));
+      try{ localStorage.removeItem('healthSearch.railFechada'); }catch(e){} return R.join(' '); });
+    await q40.close();
+    ok(m40==='true true true true true true true','11.0.40: barra lateral completa no PC, Ctrl+Espaço e alça do meio escondem/mostram, Health Path na lista e na barra de atalhos ('+m40+')'); }
   { const q39=await b.newPage(); await q39.route(/^https?:\/\//,r=>r.abort()); await q39.goto(URL); await q39.waitForTimeout(4000);
     const m39=await q39.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const _np=nePode; const r0=JSON.stringify(S.romaneios||[]), b0=OP.bipes, d0=OP.dia, dv0=JSON.stringify(S.divergencias||[]);
       try{ nePode=()=>true; const h=hojeISO(); OP.dia=h; OP.bipes=[];
