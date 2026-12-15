@@ -2236,6 +2236,20 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const q37=await b.newPage(); await q37.route(/^https?:\/\//,r=>r.abort()); await q37.goto(URL); await q37.waitForTimeout(4000);
+    const m37=await q37.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const fora=()=>document.querySelectorAll('#pb-mais,#pbe,.fundo').forEach(f=>f.remove());
+      try{ fora(); pbMaisAbrir(); await w(30); const b=document.querySelector('#pb-mais [data-pbm="ed"]'); R.push(!!b); if(b) b.click(); await w(60);
+        R.push(!!document.getElementById('pbe')&&!document.getElementById('pb-mais')); fora();
+        pbEdBotaoMenu(); R.push(!!document.getElementById('pb-ed-mb')||!document.getElementById('mb-bar'));
+        try{ pbBnMontar(); }catch(e){} const n=document.getElementById('pb-bn'); if(n){ PB_DESL_ATE=0; n.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:9})); await w(750);
+          R.push(!!document.getElementById('pbe')); fora(); n.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:5,clientY:5,pointerId:9}));
+          n.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:9})); await w(100); n.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:5,clientY:5,pointerId:9})); await w(700);
+          R.push(!document.getElementById('pbe')); } else R.push('sem barra','sem barra');
+        return R.join(' '); } finally{ fora(); PB_DESL_ATE=0; } });
+    await q37.close();
+    ok(m37==='true true true true true','11.0.37: editor da barra abre pelo ⋯ Mais e segurando a barra; toque rápido não abre ('+m37+')');
+    const fs=require('fs'), man=fs.readFileSync(path.join(__dirname,'..','manifest.webmanifest'),'utf8'), sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
+    ok(/icone-pb-512\.png/.test(man)&&!/icone-roxo/.test(man)&&/icone-pb-192\.png/.test(sw)&&fs.existsSync(path.join(__dirname,'..','icone-pb-512.png'))&&fs.existsSync(path.join(__dirname,'..','icone-pb-192.png')),'11.0.37: ícone de instalação preto e branco no manifesto e no cache'); }
   { const m29=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
       try{ const f=document.createElement('div'); f.className='fundo t29'; f.innerHTML='<table><tr><td><input data-mot value="X"></td><td><input data-mot2></td><td><input type="checkbox" data-ign></td></tr></table>'; document.body.appendChild(f); await w(30);
         const cb=f.querySelector('[data-ign]'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true}));

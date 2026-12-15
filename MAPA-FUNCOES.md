@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 15/12/2026 05:05 · versão 11.0.36
+Gerado em 15/12/2026 05:18 · versão 11.0.37
 
 
 ## a1
@@ -1098,8 +1098,10 @@ Gerado em 15/12/2026 05:05 · versão 11.0.36
 - `pbEdAbrir` — linha 15641
 - `pbEdArrastoBotoes` — linha 15657
 - `pbEdArrastoJanela` — linha 15665
+- `pbEdBotaoMenu` — linha 15974
 - `pbEdDesenhar` — linha 15651
 - `pbEdMover` — linha 15656
+- `pbEdPorMais` — linha 15973
 - `pbEdTile` — linha 15650
 - `pbEscuro` — linha 14738
 - `pbIco` — linha 15629

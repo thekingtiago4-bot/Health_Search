@@ -971,6 +971,18 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.37 (15/12/2026) — editor da barra pelo Mais + segurar a barra; ícone preto e branco
+- Pedido do Tiago: "a barra de edições estilo iPhone nos celulares não está abrindo ao clicar no '...'". Antes só abria por Ajustes.
+- `pbEdPorMais()` fecha o menu do celular / `#pb-mais` e chama `pbEdAbrir()`. `pbEdBotaoMenu()` põe `#pb-ed-mb` ("✎ Editar barra
+  de atalhos") logo depois de `#mb-bar` no menu do Mais do celular (só aparece com `.rail.mb-aberto`); no tablet/PC o wrapper de
+  `pbMaisAbrir` põe o botão `[data-pbm="ed"]` em `.pbm-top`. Clique capturado nos dois → `pbEdPorMais`.
+- Segurar 0,6 s na barra `#pb-bn` (sem mexer mais de 10 px) abre o editor e põe `PB_DESL_ATE=agora+700` para o soltar do dedo não
+  virar clique; `contextmenu` e seleção de texto da barra bloqueados.
+- Ícone: "o logo do app pode manter o atual, só trocar cores" → `icone-pb-192/512.png` = a mesma bússola N/S/L/O em tons de cinza
+  (gerado do roxo, fundo preto puro). Manifesto, `apple-touch-icon`, `<link rel=icon>`, favicon data:, cache do `sw.js` e ícone da
+  notificação apontam para o novo. `icone-roxo-*.png` continuam no repo (não apagados). iPhone só troca o ícone reinstalando.
+- Teste 11.0.37 (`m37`) roda numa página nova (recarga atrasada de testes anteriores destruía o contexto na espera do toque longo).
+
 ### v11.0.36 (15/12/2026) — avisos para o administrador: duplicado e % do romaneio
 - Tiago (15/12): admin recebe "fulano efetuou login" (já existia, v11.0.30), "duplicado" e "romaneio xxx 30%, 60%, 90%, 100%".
 - `avaVarrer()` (a cada 20 s, ao voltar para o app e 9 s depois de abrir), só se `AVA.admin()`: lê `opPorRom()` e
