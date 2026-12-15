@@ -971,6 +971,22 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.42 (15/12/2026) — "⋯ Mais" do PC vira "Dados app" + sobras do nome NexBip
+- Tiago (print da barra completa): "aquelas informações do ⋯ Mais pode deixar aparecendo nas opções, chamados Dados app".
+- `daRotulo()` (wrapper de `ricMontar`, a cada 1 s): se nenhuma tela da `.nav` está `ric-fora`, o `#ric-mais` vira
+  "ⓘ Dados app" (`DA_IC`, `data-da-modo="dados"`); se alguma ficou de fora, volta a "⋯ Mais" (`mais`). O `.qt` é mantido.
+- Wrapper de `ricAbrir`: põe `.ric-tit.da-tit` "Dados app" antes do `#esp-st`/`.resumo` dentro do `#ric-pop` (com "Mais telas"
+  em cima quando houver). CSS `#dados42`.
+- Sobras visíveis de "NexBip" → "Leitura": botão "Voltar ao padrão" da barra (Ajustes), `AC_TELAS` (Acessos), `CF.tit` e o
+  cartão da tela do conferente, nome do atalho `nexbip` ("Abrir a Leitura") e `ESP.nomes.opXml`. Ids internos continuam `operacao`/`nexbip`.
+- Manual: frase do "Dados app" no passo "Barra lateral (computador)".
+- Checklist (print do Tiago: "nomes repetidos"): mesma placa em 2 linhas (apelido + nome completo, mesma data) porque o
+  `ckDedup` só junta pelo nome. `ckJuntaPlaca` (wrapper de `ckS`, SÓ NA TELA — WhatsApp/imagem também): placa normalizada +
+  mesma data (ou uma sem data) → fica o nome mais longo; os outros vão em `r.__tambem` (não enumerável, não vai para o banco)
+  e aparecem como "também: …" (`.ck-tambem`). Datas diferentes = continuam 2 linhas (dois motoristas no mesmo caminhão).
+  Nada é apagado; se apagar a linha que ficou, a outra volta a aparecer. CSS `#ck42`: campos sem o contorno de pílula,
+  borda só no passar/focar; nome com 250 px no PC. Manual: passo "Mesma placa em duas linhas" no checklist.
+
 ### v11.0.41 (15/12/2026) — NexBip vira "Leitura": Conferir / Chave DANFE / Fechamento de turno (com senha) + Desfazer
 - Tiago: aba "NexBip" passa a "Leitura", com os botões Conferir (câmera), Chave DANFE (leitor da nota) e Fechamento de turno com
   senha; "Desfazer meu último bipe" num canto da câmera que não cobre nada e também na aba Conferência.

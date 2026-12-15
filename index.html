@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.41', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.42', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -11003,7 +11003,7 @@ setTimeout(()=>{ try{ xmlArquivar(false); }catch(e){} },20000);
 setInterval(()=>{ try{ if(!OP.dia||OP.dia>=xmlLimite()) xmlArquivar(false); }catch(e){} },6*3600e3);
 
 /* ---- medidor de espaço (só o administrador vê) ---- */
-const ESP={lim:5000000, avisado:0, nomes:{opXml:'XMLs das notas (NexBip)',romaneios:'Romaneios',rdXml:'XMLs da Rota do dia',opRel:'Relatórios do dia',geo:'Mapa (regiões)',historico:'Histórico',aprendidos:'Aprendizado de leitura',cerebro:'Cérebro do BIT',divergencias:'Divergências',ferCache:'Feriados',cidAtend:'Cidades atendidas',agendamentos:'Agendamentos',rdHist:'Histórico da Rota do dia',evaEnsino:'Ensino do BIT'}};
+const ESP={lim:5000000, avisado:0, nomes:{opXml:'XMLs das notas (Leitura)',romaneios:'Romaneios',rdXml:'XMLs da Rota do dia',opRel:'Relatórios do dia',geo:'Mapa (regiões)',historico:'Histórico',aprendidos:'Aprendizado de leitura',cerebro:'Cérebro do BIT',divergencias:'Divergências',ferCache:'Feriados',cidAtend:'Cidades atendidas',agendamentos:'Agendamentos',rdHist:'Histórico da Rota do dia',evaEnsino:'Ensino do BIT'}};
 function espLim(){ try{ if(window.LS&&LS.diag&&LS.diag.modo==='idb'&&LS.diag.cota>0) return LS.diag.cota/2; }catch(e){} return ESP.lim; }
 function espIDB(){ try{ return !!(window.LS&&LS.diag&&LS.diag.modo==='idb'); }catch(e){ return false; } }
 function espMedir(){ let tot=0; const fora=[]; for(let i=0;i<LS.length;i++){ const k=LS.key(i), v=LS.getItem(k)||''; tot+=k.length+v.length; if(k!=='healthSearch.v1') fora.push([k,k.length+v.length]); }
@@ -11717,7 +11717,7 @@ const ATALHO_ACOES=[
   {id:'buscar',nome:'Buscar nota (cursor no campo)',fn:()=>{ irPara('buscar'); setTimeout(()=>{ const q=$('#q'); if(q){ q.focus(); q.select(); } },30); }},
   {id:'salvar',nome:'Salvar na nuvem agora',fn:()=>{ try{ hsSalvarAgora(); }catch(e){} },semprePode:true},
   {id:'mural',nome:'Abrir o Mural',fn:()=>muralAbrir()},
-  {id:'nexbip',nome:'Abrir o NexBip',fn:()=>irPara('operacao')},
+  {id:'nexbip',nome:'Abrir a Leitura',fn:()=>irPara('operacao')},
   {id:'conftotal',nome:'Abrir a Conferência total',fn:()=>irPara('conftotal')},
   {id:'romaneios',nome:'Abrir Romaneios',fn:()=>irPara('romaneios')},
   {id:'reentregas',nome:'Abrir Reentregas',fn:()=>irPara('reentregas')},
@@ -12801,7 +12801,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&RIC.aberto) ricFec
    grandes (NexBip, Conferência, Buscar, Geolocalização). Cada tela tem "‹ voltar" no topo e o selo de conexão.
    Conferência e Geolocalização são SÓ CONSULTA: sem ✔/⚠/✕ de baixa manual, sem desbipar, sem editar mapa.
    A trava não é só visual: opMarcarMao/opDesbipar/opApagarLote recusam para o conferente. */
-const CF={tit:{cfinicio:'Health Search',operacao:'NexBip',conftotal:'Conferência',buscar:'Buscar',geo:'Geolocalização'}};
+const CF={tit:{cfinicio:'Health Search',operacao:'Leitura',conftotal:'Conferência',buscar:'Buscar',geo:'Geolocalização'}};
 CARGO_TELAS.conferente=['cfinicio','operacao','conftotal','buscar','geo'];
 /* v10.6.65: tela simples (cartões) = Conferente e NexConf; trava de só consulta = só Conferente (NexConf dá baixa manual) */
 function cfAtivo(){ try{ return cargoLogado()&&['conferente','nexconf'].includes(cargoMeu()); }catch(e){ return false; } }
@@ -12868,7 +12868,7 @@ function cfInicioDesenhar(){ const sec=document.getElementById('t-cfinicio'); if
    :`<div class="cf-card"><div class="cf-l"><span>Conferência de hoje</span></div><div class="sub" style="margin-top:6px">Nenhum romaneio do dia carregado ainda.</div></div>`;
   const tile=(t,cl,tit,sub)=>`<button class="cf-tile${cl}" type="button" data-cf-ir="${t}"><span class="cf-ic">${cfIco(t)}</span><span><b>${tit}</b><small>${sub}</small></span></button>`;
   sec.innerHTML=`<div class="cf-ola">${ola}${nome?', '+esc(nome):''}</div><div class="cf-dia">${esc(dia.charAt(0).toUpperCase()+dia.slice(1))}${f&&f.roms?' · '+fmtN(f.roms)+' romaneio(s)':''}</div>${card}
-   <div class="cf-grade">${tile('operacao',' pri','NexBip','Bipar volumes')}${tile('conftotal','','Conferência',cfTravado()?'Ver o que falta':'Ver e dar baixa')}${tile('buscar','','Buscar','NF, pedido, cliente')}${tile('geo','','Geolocalização','Região e base')}</div>
+   <div class="cf-grade">${tile('operacao',' pri','Leitura','Bipar volumes')}${tile('conftotal','','Conferência',cfTravado()?'Ver o que falta':'Ver e dar baixa')}${tile('buscar','','Buscar','NF, pedido, cliente')}${tile('geo','','Geolocalização','Região e base')}</div>
    <div class="cf-pe">Versão ${esc(HS_VERSAO)} · <button class="btn mini" type="button" data-cf-atu="1">Buscar atualização</button><button class="btn mini" type="button" data-cf-sair="1">Sair</button></div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-cf-ir],[data-cf-atu],[data-cf-sair]'); if(!b) return;
   if(b.dataset.cfIr) return irPara(b.dataset.cfIr);
@@ -14627,7 +14627,7 @@ document.addEventListener('contextmenu',e=>{ const k=neAlvoOk(e.target); if(!k) 
    S.acessos[userId] = {t:[telas], a:[ações], em, por}  (sincronizado em s:acessos, que só o administrador grava).
    Quem ainda não tem acesso gravado usa o que o cargo antigo dava (s:cargos fica intacto): ninguém perde nem ganha nada na troca.
    O Administrador tem tudo, sempre. Usuários, Cadastros, Correção e Backups continuam só do Administrador. */
-const AC_TELAS=[['operacao','NexBip (bipar)'],['conftotal','Conferência total'],['buscar','Buscar'],['viaminas','Via Minas'],['reentregas','Reentregas'],['divergencias','Divergências'],
+const AC_TELAS=[['operacao','Leitura (bipar)'],['conftotal','Conferência total'],['buscar','Buscar'],['viaminas','Via Minas'],['reentregas','Reentregas'],['divergencias','Divergências'],
   ['agenda','Agendamentos'],['feriados','Feriados'],['romaneios','Romaneios'],['geo','Geolocalização (Mapa)'],['checklist','Checklist Agregados'],['gestor','Painel de Gestão'],
   ['fora','Fora do romaneio'],['retiradas','Retiradas'],['historico','Histórico'],['manual','Manual'],['ajustes','Ajustes']];
 const AC_ACOES=[['baixa','Dar baixa, marcar e desbipar notas na Conferência'],['editarnf','Editar a NF na Conferência (volumes e cidade)'],
@@ -15055,7 +15055,7 @@ function enxMenuOpcoes(){ return ricBotoes().filter(b=>!b.hidden&&!b.closest('[h
 function enxMenuCard(){ const f=enxFica(); const L=enxMenuOpcoes();
   return `<div class="aj-card" id="enx-menu-card"><h2>☰ Barra lateral</h2><p class="sub" style="margin:0 0 10px">Marque o que fica à vista na barra da esquerda (computador e tablet). O resto vai para o ⋯ Mais. Vale só para este aparelho.</p>
   <div class="enx-mn">${L.map(b=>{ const l=b.querySelector('.lbl'); const n=(b.title||(l&&l.textContent)||b.dataset.tela).trim(); return `<label><input type="checkbox" data-enx-menu="${esc(b.dataset.tela)}" ${f.includes(b.dataset.tela)?'checked':''}> ${esc(n)}</label>`; }).join('')}</div>
-  <button type="button" class="btn mini" data-enx-menu-pad style="margin-top:10px">Voltar ao padrão (NexBip, Conferência, Reentregas e Divergências)</button></div>`; }
+  <button type="button" class="btn mini" data-enx-menu-pad style="margin-top:10px">Voltar ao padrão (Leitura, Conferência, Reentregas e Divergências)</button></div>`; }
 function enxMenuPos(){ try{ const aj=document.getElementById('t-ajustes'); if(!aj) return; let c=document.getElementById('enx-menu-card'); const t=document.createElement('div'); t.innerHTML=enxMenuCard(); const n=t.firstElementChild;
     if(c) c.replaceWith(n); c=n; const ref=document.getElementById('pb-tema-card')||document.getElementById('aj-manual')||aj.querySelector(':scope > h1'); if(ref&&ref.nextElementSibling!==c) ref.insertAdjacentElement('afterend',c); c.hidden=!document.documentElement.classList.contains('rail-ic'); }catch(e){ console.error(e); } }
 { const _aj=ajTela; ajTela=function(){ const r=_aj.apply(this,arguments); setTimeout(enxMenuPos,0); return r; }; }
@@ -16165,6 +16165,55 @@ html[data-disp="pc"] h1.ct-h1-desf #ct-desf{margin-right:64px}
 try{ const tr=x=>String(x||'').replace(/NexBip/g,'Leitura'); MAN.forEach(s=>{ s.t=tr(s.t); if(s.intro) s.intro=tr(s.intro); (s.passos||[]).forEach(p=>{ p[0]=tr(p[0]); p[1]=tr(p[1]); }); });
   const s=MAN.find(x=>x.id==='operacao'); const t='Na aba Leitura ficam três botões: 📷 Conferir (abre a câmera para bipar as etiquetas), 🔑 Chave DANFE (lê a chave de 44 dígitos e acrescenta a nota num romaneio) e 🌙 Fechamento de turno (pede a senha do fechamento). Na tela da câmera, o botão ↩ Desfazer último fica na barra de baixo, sem cobrir a mira nem os avisos, e desfaz o seu último bipe; o mesmo botão também fica no topo da Conferência total.';
   if(s){ const p=s.passos.find(x=>x[0]==='Botões da Leitura'); if(p) p[1]=t; else s.passos.unshift(['Botões da Leitura',t]); } }catch(e){}
+/* v11.0.42 (Tiago, 15/12): no computador, quando todas as telas cabem na barra, o "⋯ Mais" só guardava os dados do app
+   (usuário, espaço, versão, Buscar atualização, créditos). Agora ele aparece na lista como "ⓘ Dados app". Se alguma tela
+   ficar de fora (barra cheia ou janela baixa), volta a ser "⋯ Mais" e a janelinha mostra "Mais telas" + "Dados app". */
+const DA_IC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>';
+function daRotulo(){ try{ const m=document.getElementById('ric-mais'); if(!m) return;
+    const fora=ricBotoes().some(b=>b.classList.contains('ric-fora')&&!b.hidden&&!b.closest('[hidden]'));
+    const modo=fora?'mais':'dados'; if(m.dataset.daModo===modo) return; m.dataset.daModo=modo;
+    const q=m.querySelector('.qt'); const qh=q?q.outerHTML:'<span class="qt" hidden></span>';
+    if(modo==='dados'){ m.innerHTML='<b class="da-ic">'+DA_IC+'</b>Dados app'+qh; m.title='Dados do app: usuário, espaço, versão e atualização'; }
+    else { m.innerHTML='<b>⋯</b>Mais'+qh; m.title='Mais telas, usuário e versão'; } }catch(e){} }
+{ const _rm=ricMontar; ricMontar=function(){ const r=_rm.apply(this,arguments); daRotulo(); return r; }; }
+{ const _ra=ricAbrir; ricAbrir=function(){ const r=_ra.apply(this,arguments); try{ const p=document.getElementById('ric-pop');
+      if(p&&!p.querySelector('.da-tit')){ const alvo=p.querySelector('#esp-st')||p.querySelector('.resumo'); const t=document.createElement('div'); t.className='ric-tit da-tit'; t.textContent='Dados app'; if(alvo) p.insertBefore(t,alvo); else p.appendChild(t); } }catch(e){} return r; }; }
+setInterval(daRotulo,1000); setTimeout(daRotulo,400);
+(function(){ const st=document.createElement('style'); st.id='dados42'; st.textContent=`
+#ric-mais b.da-ic{display:inline-flex;align-items:center;justify-content:center;letter-spacing:0!important}
+#ric-mais b.da-ic svg{width:20px;height:20px}
+#ric-pop .da-tit{border-top:1px solid var(--linha);margin-top:6px;padding-top:10px}
+#ric-pop .ric-lista:empty + .da-tit{border-top:0;margin-top:0;padding-top:6px}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>(x.passos||[]).some(p=>p[0]==='Barra lateral (computador)')); const p=s&&s.passos.find(x=>x[0]==='Barra lateral (computador)');
+  const f=' No fim da lista fica ⓘ Dados app: toque para ver o usuário, o espaço usado, a versão, o botão Buscar atualização e os créditos. Se alguma tela não couber na barra, esse botão vira ⋯ Mais e mostra as telas que ficaram de fora junto com os dados do app.';
+  if(p&&!p[1].includes('Dados app')) p[1]+=f; }catch(e){}
+/* v11.0.42 (Tiago, print do Checklist: "nomes repetidos"): o mesmo caminhão aparecia 2× — uma linha com o apelido
+   (BETO) e outra com o nome completo, mesma placa e mesma data. O ckDedup só junta pelo NOME. Aqui, SÓ NA TELA, linhas
+   com a mesma placa e a mesma data (ou uma sem data) viram uma: fica a de nome mais completo; o outro nome aparece
+   pequeno embaixo ("também: BETO"). Nada é apagado do banco (a outra linha continua guardada); datas diferentes = duas linhas. */
+function ckPlacaK(p){ return String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function ckJuntaPlaca(L){ try{ const por=new Map(), out=[];
+    for(const r of L){ const k=ckPlacaK(r&&r.placa); if(!k){ out.push(r); continue; }
+      const g=por.get(k); if(!g){ const n={r,outros:[]}; por.set(k,[n]); out.push(n); continue; }
+      const n=g.find(x=>!x.r.data||!r.data||x.r.data===r.data); if(!n){ const m={r,outros:[]}; g.push(m); out.push(m); continue; }
+      const nome=x=>String(x&&x.mot||'').trim(); const fica=nome(r).length>nome(n.r).length?r:n.r, sai=fica===r?n.r:r;
+      if(!fica.data&&sai.data) fica.data=sai.data;
+      n.outros.push(nome(sai)); if(fica!==n.r){ n.outros.push(...(n.r.__tambem||[])); n.r=fica; } }
+    return out.map(x=>{ if(!x||!x.r) return x; const r=x.r; Object.defineProperty(r,'__tambem',{value:[...new Set(x.outros.filter(Boolean))].filter(o=>ckChaveMot(o)!==ckChaveMot(r.mot)),configurable:true,writable:true,enumerable:false}); return r; }); }catch(e){ return L; } }
+{ const _cs=ckS; ckS=function(){ return ckJuntaPlaca(_cs.apply(this,arguments)); }; }
+{ const _cr=ckRender; ckRender=function(){ const r=_cr.apply(this,arguments); try{
+      for(const tr of document.querySelectorAll('#ck-corpo tr[data-ck-row]')){ const reg=(S.checklist||[]).find(x=>x&&x.id===tr.dataset.ckRow); const t=reg&&reg.__tambem;
+        const td=tr.querySelector('td:not(.ck-drag-handle)'); if(!td||td.querySelector('.ck-tambem')||!t||!t.length) continue;
+        td.insertAdjacentHTML('beforeend','<small class="ck-tambem" title="Mesma placa e mesma data — a outra linha continua guardada">também: '+esc(t.join(', '))+'</small>'); } }catch(e){} return r; }; }
+(function(){ const st=document.createElement('style'); st.id='ck42'; st.textContent=`
+#ck-corpo input,#ck-corpo select{border:1px solid transparent!important;background:transparent!important;border-radius:8px!important;box-shadow:none!important;outline:0;color:inherit!important;font:inherit;font-weight:600;padding:6px 8px!important;width:100%;box-sizing:border-box;min-height:32px}
+#ck-corpo input:hover,#ck-corpo select:hover{border-color:var(--linha)!important}
+#ck-corpo input:focus,#ck-corpo select:focus{border-color:var(--tinta2,currentColor)!important;background:var(--sup)!important}
+#ck-corpo select{border-color:var(--linha)!important;appearance:auto;max-width:96px}
+#ck-corpo input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+@media (min-width:861px){ #ck-corpo input[data-ck-f=mot]{min-width:250px} #ck-corpo input[data-ck-f=placa]{min-width:105px} }
+#ck-corpo .ck-tambem{display:block;font-size:.72rem;font-weight:500;opacity:.65;padding:0 8px 2px;letter-spacing:.01em}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='checklist'); if(s&&s.passos&&!s.passos.some(p=>p[0]==='Mesma placa em duas linhas')) s.passos.push(['Mesma placa em duas linhas','Se o mesmo caminhão foi cadastrado duas vezes (por exemplo com o apelido e com o nome completo), com a mesma placa e a mesma data de realização, o Checklist mostra uma linha só: fica o nome mais completo e o outro aparece pequeno embaixo ("também: …"). A outra linha não é apagada, só não aparece. Com datas diferentes as duas linhas continuam.']); }catch(e){}
 /* fim v11.0.12 */
 </script>
 

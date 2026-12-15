@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 15/12/2026 06:21 · versão 11.0.41
+Gerado em 15/12/2026 06:45 · versão 11.0.42
 
 
 ## a1
@@ -233,7 +233,9 @@ Gerado em 15/12/2026 06:21 · versão 11.0.41
 - `ckEscolher` — linha 8548
 - `ckExcluir` — linha 8462
 - `ckImagem` — linha 8502
+- `ckJuntaPlaca` — linha 16195
 - `ckLista` — linha 8477
+- `ckPlacaK` — linha 16194
 - `ckRRect` — linha 8500
 - `ckRast` — linha 8475
 - `ckRender` — linha 8570
@@ -303,6 +305,9 @@ Gerado em 15/12/2026 06:21 · versão 11.0.41
 ## cv
 - `cvNum` — linha 13925
 - `cvTabela` — linha 13918
+
+## da
+- `daRotulo` — linha 16172
 
 ## de
 - `decode` — linha 1442

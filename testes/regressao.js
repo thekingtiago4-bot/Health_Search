@@ -2236,6 +2236,29 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const m42c=await p.evaluate(()=>{ const R=[]; const c0=S.checklist;
+      try{ const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+        S.checklist=[{id:'ckA1',mot:'ZECA',placa:'AAA-1A11',data:d(22),ativo:true},{id:'ckA2',mot:'JOSE CARLOS TESTE',placa:'aaa1a11',data:d(22),ativo:true},
+          {id:'ckB1',mot:'TONHO',placa:'CCC-3C33',data:d(29),ativo:true},{id:'ckB2',mot:'ANTONIO TESTE',placa:'CCC-3C33',data:d(5),ativo:true},{id:'ckC1',mot:'MARIA',placa:'',data:d(3),ativo:true}];
+        const L=ckS(); R.push(L.length===4&&S.checklist.length===5);
+        const z=L.find(r=>/AAA/i.test(r.placa)); R.push(!!z&&z.mot==='JOSE CARLOS TESTE'&&(z.__tambem||[]).join()==='ZECA');
+        R.push(L.filter(r=>/CCC/.test(r.placa)).length===2);
+        R.push(!JSON.stringify(S.checklist).includes('__tambem'));
+        return R.join(' '); } finally{ S.checklist=c0; } });
+    ok(m42c==='true true true true','11.0.42: Checklist junta na tela a mesma placa com a mesma data (apelido + nome completo), sem apagar nada ('+m42c+')'); }
+  { const q42=await b.newPage({viewport:{width:1400,height:1000}}); await q42.route(/^https?:\/\//,r=>r.abort()); await q42.goto(URL); await q42.waitForTimeout(4000);
+    const m42=await q42.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const _ef=enxFica;
+      try{ document.querySelectorAll('.fundo,#hs-splash,#hs-cine').forEach(f=>f.remove());
+        enxFica=()=>ricBotoes().map(b=>b.dataset.tela); ricMontar(); try{ enxMenu(); }catch(e){} daRotulo(); await w(50);
+        const m=document.getElementById('ric-mais'); R.push(!!m&&/Dados app/.test(m.textContent)&&!!m.querySelector('svg'));
+        m.click(); await w(80); const p=document.getElementById('ric-pop'); R.push(!!p&&!!p.querySelector('.da-tit')&&/Dados app/.test(p.querySelector('.da-tit').textContent)&&/Versão/.test(p.textContent)&&!/Mais telas/i.test(p.querySelector('.ric-lista')?p.querySelector('.ric-lista').textContent:''));
+        ricFechar(); enxFica=()=>['operacao']; ricMontar(); try{ enxMenu(); }catch(e){} daRotulo(); await w(50); R.push(/Mais/.test(m.textContent)&&!/Dados app/.test(m.textContent));
+        m.click(); await w(80); const p2=document.getElementById('ric-pop'); R.push(!!p2&&/Mais telas/i.test(p2.textContent)&&!!p2.querySelector('.da-tit')); ricFechar();
+        R.push(AC_TELAS[0][1]==='Leitura (bipar)'&&CF.tit.operacao==='Leitura'&&JSON.stringify(MAN).includes('Dados app'));
+        return R.join(' '); }
+      finally{ enxFica=_ef; try{ ricFechar(); ricMontar(); }catch(e){} } });
+    await q42.close();
+    ok(m42==='true true true true true','11.0.42: no PC o ⋯ Mais vira "Dados app" quando todas as telas cabem, e volta a Mais com telas de fora ('+m42+')'); }
   { const q41=await b.newPage({viewport:{width:390,height:844}}); await q41.route(/^https?:\/\//,r=>r.abort()); await q41.goto(URL); await q41.waitForTimeout(4000);
     const m41=await q41.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const T0=JSON.stringify(TURNO_SENHA);
       try{ document.querySelectorAll('.fundo,#hs-splash,#hs-cine').forEach(f=>f.remove());

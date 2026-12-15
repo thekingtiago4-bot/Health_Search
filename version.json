@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.41",
+  "versao": "11.0.42",
   "data": "2026-12-15",
-  "novidades": "Aba NexBip agora se chama Leitura, com tres botoes: Conferir (camera), Chave DANFE e Fechamento de turno (pede senha). Desfazer meu ultimo bipe tambem no topo da Conferencia. Logo da entrada em preto e branco."
+  "novidades": "Computador: o botao Mais do fim da barra lateral agora se chama Dados app (usuario, espaco, versao e Buscar atualizacao). Se alguma tela nao couber, volta a ser Mais. Sobras do nome NexBip trocadas por Leitura. Checklist: mesma placa com a mesma data aparece numa linha so (o outro nome fica embaixo, nada e apagado) e os campos ficaram limpos no modo escuro."
 }
