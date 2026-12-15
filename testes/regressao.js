@@ -2236,6 +2236,17 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const q45=await b.newPage({viewport:{width:1700,height:900}}); await q45.route(/^https?:\/\//,r=>r.abort()); await q45.goto(URL); await q45.waitForTimeout(4000);
+    const m45=await q45.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#perm-sheet').forEach(f=>f.remove()); try{ muralFechar(); }catch(e){}
+      irPara('divergencias'); await w(200); const t=()=>document.getElementById('t-divergencias').getBoundingClientRect();
+      try{ enxRailPor(false); await w(150); const on=t(); enxRailPor(true); await w(150); const off=t();
+        R.push(document.documentElement.classList.contains('enx-rail-off'));
+        R.push(Math.abs(off.left-(innerWidth-off.right))<=3);
+        R.push(off.width>=on.width-1&&off.width<=1601);
+      } finally{ enxRailPor(false); try{ localStorage.removeItem(ENX_RAIL_K); }catch(e){} }
+      return R.join(' '); });
+    await q45.close();
+    ok(m45==='true true true','11.0.45: com a barra escondida (Ctrl+Espaço) a tela fica centralizada e não encolhe ('+m45+')'); }
   { const q44=await b.newPage({viewport:{width:1300,height:900}}); await q44.route(/^https?:\/\//,r=>r.abort()); await q44.goto(URL); await q44.waitForTimeout(4000);
     const m44=await q44.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#perm-sheet').forEach(f=>f.remove()); try{ muralFechar(); }catch(e){}
       const _ef=enxFica; try{ enxFica=()=>ricBotoes().map(b=>b.dataset.tela); ricMontar(); try{ enxMenu(); }catch(e){} railFullAplicar&&railFullAplicar(); await w(80);

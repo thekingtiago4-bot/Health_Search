@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 15/12/2026 07:26 · versão 11.0.44
+Gerado em 15/12/2026 08:12 · versão 11.0.45
 
 
 ## a1
@@ -171,7 +171,9 @@ Gerado em 15/12/2026 07:26 · versão 11.0.44
 - `cadSemDuplicado` — linha 12248
 - `cadTipo` — linha 7606
 - `cadUsados` — linha 7585
+- `camCobertos` — linha 16032
 - `camLiberar` — linha 6670
+- `camLimparFrente` — linha 16039
 - `cardDoRomaneio` — linha 2230
 - `cardHTML` — linha 2132
 - `cargoAplicar` — linha 9340

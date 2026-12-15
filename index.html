@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.44', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.45', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -16024,6 +16024,33 @@ function menuSosConferir(qual){ setTimeout(()=>{ try{ if(hsDisp()!=='cel') retur
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#mb-menu')) menuSosConferir('menu'); },true);
 try{ const s=MAN.find(x=>x.id==='inicio'); const p=s&&s.passos.find(x=>x[0]==='Barra lateral (computador)'); const f=' Os nomes nunca são cortados: se não couber, o nome quebra a linha (Conferência total aparece como Conferência).'; if(p&&!p[1].includes('nunca são cortados')) p[1]+=f;
   const q=s&&s.passos.find(x=>/^Barra de baixo/.test(x[0])); const g=' Se por algum motivo o Mais ou o ☰ não aparecerem na tela, o app abre sozinho uma lista simples com todas as telas e, no rodapé, uma linha de Diagnóstico — tire print e mande para o suporte.'; if(q&&!q[1].includes('linha de Diagnóstico')) q[1]+=g; }catch(e){}
+/* v11.0.45 (Tiago: "nos celulares a câmera não está bipando"). Achado no teste com toque de verdade (Pixel/iPhone):
+   a faixa "📲 Instalar o Health Search" (z-index 1400, presa embaixo) ficava POR CIMA da câmera (z-index 90) — em cima
+   dos botões ✗/✓ dos volumes. O toque no ✓ caía na faixa, a câmera ficava esperando a resposta e parava de bipar.
+   Agora, com a câmera aberta, qualquer coisa solta (faixa, aviso, botão flutuante) que esteja em cima dos botões da
+   câmera é escondida — e volta quando a câmera fecha. Janela de pergunta (.fundo) continua por cima, como sempre. */
+function camCobertos(){ const c=document.getElementById('op-cam'); if(!c) return []; const W=innerWidth, H=innerHeight, achou=new Set();
+  c.querySelectorAll('button,input,.op-conf,.op-qt,.bar,.msg').forEach(b=>{ if(!b.getClientRects().length) return; const r=b.getBoundingClientRect();
+    for(const [x,y] of [[r.left+r.width/2,r.top+r.height/2],[r.left+4,r.top+4],[r.right-4,r.bottom-4],[r.left+4,r.bottom-4],[r.right-4,r.top+4]]){
+      if(x<0||y<0||x>=W||y>=H) continue; const e=document.elementFromPoint(x,y); if(!e||c.contains(e)||(e.closest&&e.closest('.fundo'))) continue;
+      let t=e; while(t.parentElement&&t.parentElement!==document.body&&getComputedStyle(t).position!=='fixed') t=t.parentElement;
+      if(t!==document.body&&t!==document.documentElement) achou.add(t); } });
+  return [...achou]; }
+function camLimparFrente(){ try{ const c=document.getElementById('op-cam'); document.documentElement.classList.toggle('cam-aberta',!!c);
+  if(!c){ document.querySelectorAll('[data-cam-esc]').forEach(x=>{ x.style.visibility=x.dataset.camEsc==='-'?'':x.dataset.camEsc; delete x.dataset.camEsc; }); return; }
+  for(let i=0;i<4;i++){ const l=camCobertos(); if(!l.length) break; l.forEach(t=>{ if(t.dataset.camEsc==null){ t.dataset.camEsc=t.style.visibility||'-'; t.style.visibility='hidden'; } }); } }catch(e){} }
+{ const _a=opCamAbrir; opCamAbrir=async function(){ const r=await _a.apply(this,arguments); camLimparFrente(); setTimeout(camLimparFrente,400); return r; }; }
+{ const _f=opCamFechar; opCamFechar=function(){ const r=_f.apply(this,arguments); camLimparFrente(); return r; }; }
+setInterval(()=>{ if(document.getElementById('op-cam')||document.querySelector('[data-cam-esc]')) camLimparFrente(); },700);
+(function(){ const st=document.createElement('style'); st.id='cam45'; st.textContent=`html.cam-aberta .mb-faixa{display:none!important}`; document.head.appendChild(st); })();
+/* v11.0.45 (Tiago: "quando eu der Ctrl+Espaço pra ocultar a tela, o que ficar precisa ficar centralizado e ajustado à nova tela").
+   Com a barra lateral escondida no computador, a tela fica no meio, com largura confortável, em vez de grudar à esquerda e esticar. */
+(function(){ const st=document.createElement('style'); st.id='railoff45'; st.textContent=`
+html.rail-ic.enx-rail-off main{padding-left:clamp(24px,4vw,64px)!important;padding-right:clamp(24px,4vw,64px)!important}
+html.rail-ic.enx-rail-off main .tela{max-width:1600px!important;margin-left:auto!important;margin-right:auto!important;width:100%;box-sizing:border-box}`; document.head.appendChild(st); })();
+try{ const s=MAN.find(x=>x.id==='operacao'); const p=s&&s.passos.find(x=>x[0]==='Vários volumes'); const t=' Enquanto a câmera está aberta, nenhuma faixa ou aviso do app fica por cima dos botões ✓ e ✗ (a faixa “Instalar o Health Search” some e volta quando a câmera fecha).';
+  if(p&&!p[1].includes('nenhuma faixa ou aviso')) p[1]+=t;
+  const i=MAN.find(x=>x.id==='inicio'); const q=i&&i.passos.find(x=>x[0]==='Barra lateral (computador)'); const u=' Com a barra escondida (Ctrl+Espaço), a tela fica centralizada e se ajusta à largura nova.'; if(q&&!q[1].includes('fica centralizada')) q[1]+=u; }catch(e){}
 /* fim v11.0.12 */
 </script>
 

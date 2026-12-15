@@ -22,12 +22,21 @@ const RAIZ=path.resolve(__dirname,'..'); const srv=http.createServer((req,res)=>
    /* C) janela aberta na frente: não lê; fechou: volta */
    const f=document.createElement('div'); f.className='fundo'; f.innerHTML='<div class="modal">pergunta</div>'; document.body.appendChild(f);
    await mostra('80004',900); R.C1=nb(); f.remove(); await mostra('80004',900); R.C2=nb();
-   opCamFechar(); return R; });
+   /* D) v11.0.45: faixa "Instalar" e aviso solto não podem ficar por cima dos botões da câmera (celular: o ✓ ficava embaixo) */
+   const fx=document.createElement('div'); fx.className='mb-faixa'; fx.id='mb-inst-t'; fx.textContent='Instalar'; fx.style.cssText='position:fixed;left:0;right:0;bottom:0;height:45vh;z-index:1400;background:#0f3d40'; document.body.appendChild(fx);
+   const av=document.createElement('div'); av.id='aviso-t'; av.textContent='aviso'; av.style.cssText='position:fixed;left:0;right:0;top:0;height:30vh;z-index:3000;background:#c00'; document.body.appendChild(av);
+   await w(1000); const cam=document.getElementById('op-cam');
+   R.D=[...cam.querySelectorAll('.bar button')].filter(b=>b.getClientRects().length).map(b=>{ const r=b.getBoundingClientRect(); const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return cam.contains(e)?'ok':'coberto:'+(e&&(e.id||e.className)); }).join(',');
+   const mh=cam.querySelector('.msg'); if(mh&&mh.getClientRects().length){ const r=mh.getBoundingClientRect(); const e=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(r.height/2,20)); R.D+=cam.contains(e)?',msg ok':',msg coberta:'+(e&&e.id); }
+   opCamFechar(); await w(300); R.D2=[getComputedStyle(fx).display!=='none', getComputedStyle(av).visibility==='visible'].join(','); fx.remove(); av.remove();
+   return R; });
  const err=er.filter(e=>!/supabase|fetch/i.test(e)); const f=[];
  if(!r.abriu) f.push('a câmera não abriu');
  if(r.A!=='1 bipe(s) depois do travado') f.push('A) depois de um tratamento travado a câmera parou de ler ('+r.A+')');
  if(r.B!=='espera=false · bipes=2') f.push('B) a trava de espera presa não soltou ('+r.B+')');
  if(!(r.C1===2&&r.C2===3)) f.push('C) leu por trás da janela ou não voltou depois ('+r.C1+'/'+r.C2+')');
+ if(!r.D||/coberto|coberta/.test(r.D)) f.push('D) faixa/aviso por cima dos botões da câmera ('+r.D+')');
+ if(r.D2!=='true,true') f.push('D) a faixa/aviso não voltou depois de fechar a câmera ('+r.D2+')');
  if(err.length) f.push('erros: '+err.join(' | '));
  await b.close(); srv.close();
- if(f.length){ console.log('FALHOU:\n - '+f.join('\n - ')); process.exit(1); } console.log('OK: a câmera não trava (tratamento preso, espera presa, janela na frente)'); })();
+ if(f.length){ console.log('FALHOU:\n - '+f.join('\n - ')); process.exit(1); } console.log('OK: a câmera não trava (tratamento preso, espera presa, janela na frente) e nada fica por cima dos botões dela'); })();

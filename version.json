@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.44",
+  "versao": "11.0.45",
   "data": "2026-12-15",
-  "novidades": "Computador: a barra lateral nao corta mais os nomes (Conferencia total virou Conferencia). Celular: se o Mais ou o menu nao aparecerem na tela, o app abre sozinho uma lista simples das telas, com uma linha de diagnostico para mandar ao suporte."
+  "novidades": "Celular: a camera volta a bipar - a faixa Instalar o Health Search ficava por cima dos botoes da camera (o toque no OK dos volumes nao chegava e a camera parava). Computador: com a barra escondida (Ctrl+Espaco) a tela fica centralizada e ajustada."
 }

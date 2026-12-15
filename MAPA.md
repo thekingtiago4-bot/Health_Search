@@ -971,6 +971,18 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.45 (15/12/2026)
+- **Câmera no celular não bipava** (Tiago). Achado com toque de verdade no Pixel/iPhone simulados: a faixa
+  `#mb-inst` ("📲 Instalar o Health Search", `.mb-faixa`, z-index 1400, presa embaixo) ficava por cima do `#op-cam`
+  (z-index 90) — em cima dos botões ✗/✓ dos volumes. O toque no ✓ caía na faixa, `OP.espera` ficava preso e a câmera
+  parava de ler (o vigia não solta porque o painel `.op-conf` continua lá). Só aparece no navegador (app não instalado).
+  Correção (enx.js): `camCobertos()` acha o que está por cima dos botões/faixa da câmera (elementFromPoint; ignora
+  `.fundo`, que tem que ficar por cima) e `camLimparFrente()` esconde (visibility, marcado em `data-cam-esc`) e devolve
+  ao fechar; wrappers em `opCamAbrir`/`opCamFechar` + vigia de 700 ms; `html.cam-aberta .mb-faixa{display:none}`.
+  Teste: `testes/camera.js` parte D (faixa e aviso falsos por cima; falha forçada conferida).
+- **Ctrl+Espaço (barra escondida no PC)**: `#railoff45` — `main .tela` centralizada (`margin auto`, até 1600 px,
+  nunca mais estreita que com a barra) e respiro lateral `clamp(24px,4vw,64px)`. Teste m45 na regressão.
+
 ### v11.0.44 (15/12/2026) — barra do PC sem nome cortado + rede de segurança do Mais/☰ no celular
 - Tiago (print da barra completa): "está cortando os nomes, deixar apenas Conferência, não pode cortar nomes". CSS `#rail44`:
   em `html.rail-full` o `.lbl` quebra linha em vez de reticências; Conferência total mostra "Conferência" (`::after`).
