@@ -971,6 +971,21 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.39 (15/12/2026) — editar nota no Buscar, segurar 4 s, MESA conta conferida
+- Tiago: "editar a nota clicando ou pressionando ela no Buscar em qualquer parte da NF"; "sim" para 4 s e para a MESA contar.
+- `neBuscaAchar(t)`: dentro de `#t-buscar #resultado`, fora de botão/link/input/label → NF e pedido do `article.res`
+  (dl.essenciais: dt NF / Pedido) ou da `.dvav-bar` (data-dvav-nf/ped). Wrapper de `neAlvoOk` aceita o Buscar visível
+  (`neNoBuscar`), então o botão direito também vale lá. Clique (botão 0, sem texto selecionado) abre `neAbrir`; depois de
+  Salvar a busca refaz sozinha (wrapper de `neAbrir`). `html.ne-ok` (quem tem `nePode`, = acesso "Editar a NF") põe cursor de mão.
+- Segurar: o tempo do bloco v11.0.08 passou de 600 → 4000 ms (edição pontual fora do enx). `#ne-seg`: aos 400 ms aparece
+  "Segure para editar a NF x" com barrinha de 3,6 s; some ao soltar/arrastar/abrir.
+- MESA: wrapper de `dvMesaBaixa` põe `d.conferida=true` (sem `desbip`) → a nota sai de Faltando (opPendentes v10.6.14 e
+  gsContar já aceitavam `resolvida&&conferida`). `dvMesaConferidaAjusta()` (6 s depois de abrir) marca as baixas automáticas
+  antigas (`res.auto==='mesa'`) que ainda não tinham a marca, menos as com conferência cancelada (`desbip`/`conferida===false`).
+  Só acrescenta a marca, não apaga nada. Teste da 11.0.35 agora espera MESA `1/1/1/resolvida`.
+- Manual: Buscar "✏️ Editar a nota pelo Buscar"; Conferência "Segurar 4 segundos para editar"; passo "Editar a nota"
+  reescrito; Divergências: na MESA a nota conta conferida.
+
 ### v11.0.38 (15/12/2026) — cores das origens vivas, barra do que falta visível, logo do app em preto e branco
 - Tiago: "CAJ na cor roxa, MESA azul clara, DF amarela e MG verde escuro" + "a barra branca que falta conferir precisa ser mais
   visível" + app "minimalista, estilo iPhone (alto padrão)". Bloco `#or38` (enx): `--orCaj:#8B2CFF; --orMesa:#0EA5E9;

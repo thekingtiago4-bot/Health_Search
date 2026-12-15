@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.38', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.39', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14606,10 +14606,10 @@ function neAbrir(k){ if(!nePode()||document.getElementById('ne-fundo')) return f
 { const _orl=opRomLista; opRomLista=function(id){ const r=_orl.apply(this,arguments); try{ const fs=document.querySelectorAll('.fundo'); const f=fs[fs.length-1]; if(f&&!f.dataset.romId&&f.id!=='ne-fundo') f.dataset.romId=id; }catch(e){} return r; }; }
 function neAlvoOk(t){ if(!neNaConf()||!nePode()) return null; if(!t||!t.closest) return null; if(!(t.closest('#t-conftotal')||t.closest('.fundo'))) return null; return neAchar(t); }
 document.addEventListener('contextmenu',e=>{ const k=neAlvoOk(e.target); if(!k) return; e.preventDefault(); e.stopPropagation(); neAbrir(k); },true);
-/* tablet e celular: segurar o dedo ~0,6 s na nota */
+/* tablet e celular: segurar o dedo 4 s na nota (era 0,6 s até a v11.0.38) */
 { let tm=null, x0=0, y0=0, abriu=0;
   document.addEventListener('touchstart',e=>{ clearTimeout(tm); if(e.touches.length!==1) return; const t=e.target; const k=neAlvoOk(t); if(!k) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY;
-    tm=setTimeout(()=>{ tm=null; if(neAbrir(k)){ abriu=Date.now(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(_){} } },600); },{passive:true,capture:true});
+    tm=setTimeout(()=>{ tm=null; if(neAbrir(k)){ abriu=Date.now(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(_){} } },4000); },{passive:true,capture:true});
   document.addEventListener('touchmove',e=>{ if(!tm) return; const p=e.touches[0]; if(Math.abs(p.clientX-x0)>10||Math.abs(p.clientY-y0)>10){ clearTimeout(tm); tm=null; } },{passive:true,capture:true});
   document.addEventListener('touchend',e=>{ if(tm){ clearTimeout(tm); tm=null; } if(Date.now()-abriu<900&&e.cancelable) e.preventDefault(); },{capture:true});
   document.addEventListener('touchcancel',()=>{ clearTimeout(tm); tm=null; },{capture:true});
@@ -16008,6 +16008,51 @@ try{ const ajeita=t=>String(t||'').replace(/MESA e EXTRA \(azul\)/g,'MESA e EXTR
   ['conftotal','romaneios'].forEach(id=>{ const s=MAN.find(x=>x.id===id); if(!s) return; s.passos.forEach(p=>{ if(/Cores por origem|Agrupados por origem/.test(p[0])) p[1]=ajeita(p[1]); }); });
   const s=MAN.find(x=>x.id==='conftotal'), c=s&&s.passos.find(x=>x[0]==='Cores por origem');
   if(c&&!/parte que falta/.test(c[1])) c[1]+=' Na barra de cada romaneio, a parte cheia é o que já foi conferido e a parte mais clara, com contorno, é o que falta conferir.'; }catch(e){}
+
+/* v11.0.39 (Tiago, 15/12: "Quero poder editar a nota clicando ou pressionando ela no Buscar em qualquer parte da NF" e
+   "sim para tudo": segurar 4 s em vez de 0,6 s; nota da MESA conta como conferida quando a divergência dela sai). */
+/* 1) Buscar: tocar/clicar em qualquer parte do resultado da nota abre a edição (mesmo acesso de antes: Líder/Supervisor/Admin) */
+function neBuscaAchar(t){ try{ if(!t||!t.closest) return null; if(!t.closest('#t-buscar #resultado')) return null;
+    if(t.closest('button,a,input,label,select,textarea,summary,[data-dvav-acao],[contenteditable]')) return null;
+    const bar=t.closest('.dvav-bar'); if(bar){ const nf=opK(bar.dataset.dvavNf||''), ped=opK(bar.dataset.dvavPed||''); return (nf||ped)?{nf,ped}:null; }
+    const art=t.closest('article.res'); if(!art) return null; const v={};
+    art.querySelectorAll('dl.essenciais > div').forEach(d=>{ const dt=d.querySelector('dt'), dd=d.querySelector('dd'); if(!dt||!dd) return; const k=N(dt.textContent||'').trim();
+      const n=(dd.childNodes[0]&&dd.childNodes[0].nodeType===3?dd.childNodes[0].textContent:dd.textContent)||''; if(k==='NF'&&!v.nf) v.nf=opK(n); if(k==='PEDIDO'&&!v.ped) v.ped=opK(n); });
+    if(!v.nf&&!v.ped){ let w=art.previousElementSibling; while(w&&!w.classList.contains('dvav-wrap')&&w.tagName!=='ARTICLE') w=w.previousElementSibling;
+      const b=w&&w.querySelector&&w.querySelector('.dvav-bar'); if(b){ v.nf=opK(b.dataset.dvavNf||''); v.ped=opK(b.dataset.dvavPed||''); } }
+    return (v.nf||v.ped)?{nf:v.nf||'',ped:v.ped||''}:null; }catch(e){ return null; } }
+function neNoBuscar(){ const t=document.getElementById('t-buscar'); return !!(t&&!t.hidden&&t.offsetParent!==null); }
+{ const _na=neAlvoOk; neAlvoOk=function(t){ const r=_na.apply(this,arguments); if(r) return r; try{ if(neNoBuscar()&&nePode()) return neBuscaAchar(t); }catch(e){} return null; }; }
+document.addEventListener('click',e=>{ try{ if(e.button!==0||!neNoBuscar()||!nePode()||document.getElementById('ne-fundo')) return; const s=window.getSelection&&String(window.getSelection()||'');
+    if(s&&s.trim().length>1) return; const k=neBuscaAchar(e.target); if(!k) return; e.preventDefault(); e.stopPropagation(); neAbrir(k); }catch(x){} },false);
+/* depois de salvar no Buscar, refaz a busca para mostrar os números novos */
+{ const _nab=neAbrir; neAbrir=function(k){ const ok=_nab.apply(this,arguments); try{ if(ok&&neNoBuscar()){ const f=document.getElementById('ne-fundo'); const bt=f&&f.querySelector('[data-ne="ok"]');
+      if(bt) bt.addEventListener('click',()=>setTimeout(()=>{ try{ const q=document.getElementById('q'); if(q&&!document.getElementById('ne-fundo')){ q.value=k.nf||k.ped; document.getElementById('bt-buscar').click(); } }catch(e){} },60)); } }catch(e){} return ok; }; }
+(function(){ const st=document.createElement('style'); st.id='ne39'; st.textContent=`
+html.ne-ok #t-buscar #resultado article.res,html.ne-ok #t-buscar #resultado .dvav-bar{cursor:pointer}
+html.ne-ok #t-buscar #resultado article.res:hover{outline:1.5px solid var(--linha);outline-offset:2px}
+#ne-seg{position:fixed;z-index:3700;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));background:var(--tinta);color:var(--papel);border-radius:999px;padding:9px 16px 11px;font-weight:700;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);pointer-events:none;min-width:190px;text-align:center}
+#ne-seg i{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--papel) 30%,transparent);overflow:hidden}
+#ne-seg i b{display:block;height:100%;width:0;background:var(--papel);animation:neSeg 3.6s linear forwards}
+@keyframes neSeg{to{width:100%}}`; document.head.appendChild(st); })();
+setInterval(()=>{ try{ document.documentElement.classList.toggle('ne-ok',nePode()); }catch(e){} },3000);
+/* 2) segurar 4 s: aviso "segure para editar" com a barrinha enchendo (o tempo em si está no bloco da v11.0.08) */
+{ let tm=null,x0=0,y0=0; const some=()=>{ clearTimeout(tm); tm=null; const p=document.getElementById('ne-seg'); if(p) p.remove(); };
+  document.addEventListener('touchstart',e=>{ some(); if(e.touches.length!==1) return; let k=null; try{ k=neAlvoOk(e.target); }catch(x){} if(!k) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+    tm=setTimeout(()=>{ tm=null; if(document.getElementById('ne-fundo')) return; const p=document.createElement('div'); p.id='ne-seg'; p.innerHTML='Segure para editar a NF '+esc(k.nf||k.ped)+'<i><b></b></i>'; document.body.appendChild(p); },400); },{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{ const p=e.touches[0]; if(p&&(Math.abs(p.clientX-x0)>10||Math.abs(p.clientY-y0)>10)) some(); },{passive:true,capture:true});
+  ['touchend','touchcancel'].forEach(t=>document.addEventListener(t,some,{capture:true}));
+  new MutationObserver(()=>{ if(document.getElementById('ne-fundo')&&document.getElementById('ne-seg')) some(); }).observe(document.body,{childList:true}); }
+/* 3) MESA: a baixa automática da divergência também conta a nota como conferida (sai de Faltando) */
+{ const _mb=dvMesaBaixa; dvMesaBaixa=function(d,r){ const ok=_mb.apply(this,arguments); try{ if(ok&&d&&!d.desbip) d.conferida=true; }catch(e){} return ok; }; }
+function dvMesaConferidaAjusta(){ try{ let n=0; for(const d of dvSo()){ if(d&&d.st==='resolvida'&&d.res&&d.res.auto==='mesa'&&!d.conferida&&!d.desbip&&d.conferida!==false){ d.conferida=true; n++; } }
+    if(n){ salvar(); try{ renderTudo(); }catch(e){} } return n; }catch(e){ return 0; } }
+setTimeout(dvMesaConferidaAjusta,6000);
+try{ const s=MAN.find(x=>x.id==='buscar'); if(s&&!s.passos.some(p=>p[0]==='✏️ Editar a nota pelo Buscar')) s.passos.push(['✏️ Editar a nota pelo Buscar','Líder, Supervisor e Administrador: depois de buscar, toque (ou clique) em qualquer parte do resultado da nota — fora dos botões — e abre a janela para mudar volumes e cidade/UF. Salvou, a busca refaz sozinha com os números novos. O valor antigo fica guardado no histórico da nota.']);
+  const c=MAN.find(x=>x.id==='conftotal'); if(c) c.passos.forEach(p=>{ p[1]=String(p[1]).replace(/segur(ar|e) o dedo[^.,;]*(0,6|meio)\s*s(egundo)?/gi,'segurar o dedo por 4 segundos'); });
+  if(c&&!c.passos.some(p=>p[0]==='Segurar 4 segundos para editar')) c.passos.push(['Segurar 4 segundos para editar','No celular e no tablet, segure o dedo na nota por 4 segundos (sem arrastar) para abrir a edição. Depois de meio segundo aparece "Segure para editar" com uma barrinha enchendo; soltou antes, nada acontece. No computador continua o botão direito.']);
+  const dv=MAN.find(x=>x.id==='divergencias'); if(dv){ const p=dv.passos.find(x=>/sai sozinha/i.test(x[0])); const t=' Na MESA, quando a divergência sai sozinha, a nota também conta como conferida e sai de Faltando — não precisa bipar de novo.'; if(p&&!/não precisa bipar de novo/.test(p[1])) p[1]+=t; } }catch(e){}
+try{ MAN.forEach(s=>(s.passos||[]).forEach(p=>{ if(p[0]==='Editar a nota') p[1]='No Buscar: toque (ou clique) em qualquer parte do resultado da nota, fora dos botões. Na Conferência e na janela do romaneio: no computador, botão direito em cima da NF; no tablet e no celular, segure o dedo na nota por 4 segundos (aparece "Segure para editar" com uma barrinha enchendo). Abre a edição: mude os volumes e a cidade (com a UF) e toque em Salvar. Vale para todos os aparelhos, e o valor antigo fica guardado na nota. Só quem tem a permissão “Editar a NF” nos Acessos.'; })); }catch(e){}
 /* fim v11.0.12 */
 </script>
 

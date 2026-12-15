@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 15/12/2026 05:30 · versão 11.0.38
+Gerado em 15/12/2026 05:50 · versão 11.0.39
 
 
 ## a1
@@ -370,6 +370,7 @@ Gerado em 15/12/2026 05:30 · versão 11.0.38
 - `dvJanelaFalta` — linha 6190
 - `dvLeitura` — linha 6178
 - `dvMesaBaixa` — linha 15494
+- `dvMesaConferidaAjusta` — linha 16048
 - `dvMeusAvisos` — linha 9819
 - `dvNoBanco` — linha 6186
 - `dvParadaDias` — linha 14193
@@ -832,8 +833,10 @@ Gerado em 15/12/2026 05:30 · versão 11.0.38
 - `neAbrir` — linha 14573
 - `neAchar` — linha 14557
 - `neAlvoOk` — linha 14607
+- `neBuscaAchar` — linha 16015
 - `neLinhas` — linha 14567
 - `neNaConf` — linha 14555
+- `neNoBuscar` — linha 16024
 - `nePode` — linha 14554
 - `neUfOpcoes` — linha 14572
 - `nexAbrirNotif` — linha 4039

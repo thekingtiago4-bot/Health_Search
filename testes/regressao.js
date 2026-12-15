@@ -2222,7 +2222,7 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         const f=gsFotoMontar(); const L=opPorRom(); const pend=opPendentes().length; return f.fn+'/'+L.reduce((a,x)=>a+x.fn,0)+'/'+pend+'/'+((S.divergencias||[])[0]||{}).st; };
       try{ return [await caso('CAJ','0240901','2026-11-20'), await caso('MG','0240902','2026-11-20'), await caso('MESA','0018901','2026-11-20'), await caso('CAJ','0240903',h)].join(' '); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
-    ok(m35==='2/2/2/apareceu 2/2/2/apareceu 2/2/2/resolvida 1/1/1/apareceu','11.0.35: baixa automática pela divergência SÓ na MESA (CAJ e MG ficam faltando; divergência aberta hoje conta) ('+m35+')'); }
+    ok(m35==='2/2/2/apareceu 2/2/2/apareceu 1/1/1/resolvida 1/1/1/apareceu','11.0.35/11.0.39: baixa automática pela divergência SÓ na MESA e a nota da MESA conta conferida (CAJ e MG ficam faltando; divergência aberta hoje conta) ('+m35+')'); }
   { const m36=await p.evaluate(async()=>{ const _na=AVA.admin, _pr=opPorRom, _nm=notifMostrar, _to=toast, e0=LS.getItem(AVA.est), b0=OP.bipes, d0=OP.dia; const ditos=[];
       try{ AVA.admin=()=>true; notifMostrar=(t,x)=>{ ditos.push(x); }; toast=()=>{}; OP.dia=hojeISO(); LS.removeItem(AVA.est); LS.removeItem(AVA.dup); LS.removeItem(AVA.pct);
         let fn=6; const rom={id:'r36',base:'CAJ',numero:'0249036'}; opPorRom=()=>[{r:rom,tn:10,fn}];
@@ -2236,6 +2236,22 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const q39=await b.newPage(); await q39.route(/^https?:\/\//,r=>r.abort()); await q39.goto(URL); await q39.waitForTimeout(4000);
+    const m39=await q39.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const _np=nePode; const r0=JSON.stringify(S.romaneios||[]), b0=OP.bipes, d0=OP.dia, dv0=JSON.stringify(S.divergencias||[]);
+      try{ nePode=()=>true; const h=hojeISO(); OP.dia=h; OP.bipes=[];
+        S.romaneios=[{id:'t39',numero:'0018999',base:'MESA',motorista:'MESA',arquivo:'Romaneio MESA '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'391001',ped:'392001',vol:'2',dest:'CLINICA TESTE',cid:'JAU',uf:'SP',valor:'100,00'}]}];
+        renderTudo(); irPara('buscar'); await w(50); const q=document.getElementById('q'); q.value='391001'; document.getElementById('bt-buscar').click(); await w(300);
+        const sp=document.querySelector('#resultado article.res .resto span'); R.push(!!sp); if(sp) sp.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,button:0})); await w(60);
+        R.push(!!document.getElementById('ne-fundo')); document.querySelectorAll('.fundo').forEach(f=>f.remove());
+        const bt=document.querySelector('#resultado [data-dvav-acao]'); if(bt){ bt.click(); await w(60); } R.push(!document.getElementById('ne-fundo')); document.querySelectorAll('.fundo').forEach(f=>f.remove());
+        const ont=new Date(Date.now()-864e5).toISOString().slice(0,10); const d={id:'dv39',n:1,d:ont,nf:'391001',ped:'392001',tipo:'Falta de volume',st:'aberta',rom:'0239001',hist:[]};
+        const r=S.romaneios[0]; r.dia=h; S.divergencias=[]; renderTudo(); await w(0); const pend0=opPendentes().filter(i=>i.x&&opK(i.x.nf)==='391001').length;
+        S.divergencias=[d]; if(d.st!=='resolvida') dvMesaBaixa(d,r); renderTudo(); await w(0); R.push(d.st==='resolvida'&&d.conferida===true);
+        R.push(pend0===1&&opPendentes().filter(i=>i.x&&opK(i.x.nf)==='391001').length===0);
+        return R.join(' '); }
+      finally{ nePode=_np; S.romaneios=JSON.parse(r0); OP.bipes=b0; OP.dia=d0; S.divergencias=JSON.parse(dv0); document.querySelectorAll('.fundo').forEach(f=>f.remove()); try{ renderTudo(); irPara('operacao'); }catch(e){} } });
+    await q39.close();
+    ok(m39==='true true true true true','11.0.39: tocar no resultado do Buscar abre a edição da NF (botões não); baixa da MESA conta a nota como conferida ('+m39+')'); }
   { const m38=await p.evaluate(async()=>{ const R=[]; const cs=getComputedStyle(document.documentElement); const v=n=>cs.getPropertyValue(n).trim().toUpperCase();
       R.push([v('--orCaj'),v('--orMesa'),v('--orDf'),v('--orMg')].join(',')==='#8B2CFF,#0EA5E9,#FFC400,#15803D');
       const box=document.createElement('div'); box.innerHTML='<div id="ct-a1"><div class="a1-tr" data-or="mesa"><span class="a1-base">MESA</span><div class="a1-bar"><i></i></div></div></div>'; document.body.appendChild(box);
