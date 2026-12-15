@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.35",
-  "data": "2026-12-14",
-  "novidades": "Baixa automatica so na MESA: nota com divergencia antiga nao conta mais como conferida nos romaneios do CAJ, DF, MG e outros - fica em Faltando ate ser bipada."
+  "versao": "11.0.36",
+  "data": "2026-12-15",
+  "novidades": "Administrador recebe aviso de bipe duplicado da equipe e quando um romaneio chega a 30%, 60%, 90% e 100% conferido (Ajustes: Avisos para o administrador)."
 }

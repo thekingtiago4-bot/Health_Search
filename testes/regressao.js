@@ -2223,6 +2223,19 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       try{ return [await caso('CAJ','0240901','2026-11-20'), await caso('MG','0240902','2026-11-20'), await caso('MESA','0018901','2026-11-20'), await caso('CAJ','0240903',h)].join(' '); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
     ok(m35==='2/2/2/apareceu 2/2/2/apareceu 2/2/2/resolvida 1/1/1/apareceu','11.0.35: baixa automática pela divergência SÓ na MESA (CAJ e MG ficam faltando; divergência aberta hoje conta) ('+m35+')'); }
+  { const m36=await p.evaluate(async()=>{ const _na=AVA.admin, _pr=opPorRom, _nm=notifMostrar, _to=toast, e0=LS.getItem(AVA.est), b0=OP.bipes, d0=OP.dia; const ditos=[];
+      try{ AVA.admin=()=>true; notifMostrar=(t,x)=>{ ditos.push(x); }; toast=()=>{}; OP.dia=hojeISO(); LS.removeItem(AVA.est); LS.removeItem(AVA.dup); LS.removeItem(AVA.pct);
+        let fn=6; const rom={id:'r36',base:'CAJ',numero:'0249036'}; opPorRom=()=>[{r:rom,tn:10,fn}];
+        OP.bipes=[{local_id:'d-velho',status:'dup',usuario:'Fulano Teste',nf:'111'}];
+        avaVarrer(); const R=[ditos.length];                       /* abriu o app: guarda calado (40% e o duplicado antigo) */
+        fn=3; avaVarrer(); R.push(ditos.length===1&&/0249036 chegou a 60%/.test(ditos[0]));
+        fn=3; avaVarrer(); R.push(ditos.length===1);                 /* mesmo marco não repete */
+        fn=0; avaVarrer(); R.push(/100% conferido/.test(ditos[1]||''));
+        OP.bipes=[{local_id:'d-novo',status:'dup',usuario:'Beltrano Teste',nf:'222',romaneio:'0249036'},...OP.bipes]; avaVarrer(); R.push(/Duplicado: Beltrano Teste bipou de novo a NF 222 · romaneio 0249036/.test(ditos[2]||''));
+        LS.setItem(AVA.dup,'0'); OP.bipes=[{local_id:'d-3',status:'dup',usuario:'X',nf:'3'},...OP.bipes]; avaVarrer(); R.push(ditos.length===3);   /* chave desligada */
+        return R.join(' '); }
+      finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
+    ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
   { const m29=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
       try{ const f=document.createElement('div'); f.className='fundo t29'; f.innerHTML='<table><tr><td><input data-mot value="X"></td><td><input data-mot2></td><td><input type="checkbox" data-ign></td></tr></table>'; document.body.appendChild(f); await w(30);
         const cb=f.querySelector('[data-ign]'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true}));

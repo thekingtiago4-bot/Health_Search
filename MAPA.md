@@ -971,6 +971,14 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.36 (15/12/2026) — avisos para o administrador: duplicado e % do romaneio
+- Tiago (15/12): admin recebe "fulano efetuou login" (já existia, v11.0.30), "duplicado" e "romaneio xxx 30%, 60%, 90%, 100%".
+- `avaVarrer()` (a cada 20 s, ao voltar para o app e 9 s depois de abrir), só se `AVA.admin()`: lê `opPorRom()` e
+  `OP.bipes` (os bipes da equipe já chegam pela nuvem — sem tabela nova). Marcos `AVA.MARCOS` 30/60/90/100 por
+  romaneio; bipe `status==='dup'` de outro usuário. Estado do dia em `healthSearch.avisoAdmEstado`; ao abrir guarda
+  calado (não despeja o dia). Chaves `healthSearch.avisoDupOn` / `avisoPctOn` no cartão `#aj-lga`, que virou
+  "🔔 Avisos para o administrador". Manual: Ajustes. Teste 11.0.36.
+
 ### v11.0.35 (14/12/2026) — baixa automática SÓ NA MESA (também na conta da Conferência)
 - Tiago (14/12): "BAIXA AUTOMATICA APENAS A MESA, JÁ FALEI" / "OLHA QUANTOS ROMANEIOS TEM DADO BAIXA EM NOTAS".
   A regra v10.6.14 (wrapper de `opPendentes`) e v10.6.69 (`gsContar`) contava como conferida, em QUALQUER romaneio,

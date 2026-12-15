@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.35', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.36', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15930,6 +15930,43 @@ function dvContaSozinha(d,r,dia){ try{ if(d&&String(d.d||'').slice(0,10)===Strin
 try{ const t='Nota em divergência aberta HOJE já foi conferida e entra na porcentagem. Divergência de OUTRO dia só conta sozinha no romaneio da MESA (ou EXTRA); no CAJ, DF, MG e nos outros a nota fica em Faltando (com a marca laranja da divergência) até ser bipada.';
   for(const s of MAN){ const p=(s.passos||[]).find(x=>x[0]==='Divergência conta como conferida'); if(p) p[1]=t; }
   const d=MAN.find(x=>x.id==='divergencias'); const q=d&&d.passos.find(x=>x[0]==='Quando a divergência sai sozinha'); if(q&&!/Faltando/.test(q[1])) q[1]+=' Na conta da Conferência vale a mesma regra: nota com divergência de outro dia só conta como conferida no romaneio da MESA; nos outros ela fica em Faltando até ser bipada.'; }catch(e){}
+/* v11.0.36: avisos para o ADMINISTRADOR (Tiago, 15/12): além do login (v11.0.30), o app do admin avisa
+   · ⚠ bipe DUPLICADO de qualquer usuário ("Fulano bipou de novo a NF x · romaneio y");
+   · 📦 romaneio que passou de 30%, 60%, 90% e ✅ 100% conferido.
+   Roda no aparelho do admin com os bipes da equipe que já chegam pela nuvem (sem tabela nova). Ao abrir o app
+   ele guarda como está, calado — só avisa o que acontecer daí em diante (não despeja o dia inteiro de uma vez). */
+const AVA={dup:'healthSearch.avisoDupOn', pct:'healthSearch.avisoPctOn', est:'healthSearch.avisoAdmEstado', MARCOS:[30,60,90,100], admin:()=>typeof nvAdmin==='function'&&nvAdmin()};
+function avaLigado(k){ try{ return LS.getItem(k)!=='0'; }catch(e){ return true; } }
+function avaEstado(dia){ let e=null; try{ e=JSON.parse(LS.getItem(AVA.est)||'null'); }catch(x){} if(!e||e.dia!==dia) e={dia,rom:{},dup:{},novo:true}; return e; }
+function avaGuardar(e){ try{ const ks=Object.keys(e.dup); if(ks.length>3000) for(const k of ks.slice(0,ks.length-3000)) delete e.dup[k]; LS.setItem(AVA.est,JSON.stringify({dia:e.dia,rom:e.rom,dup:e.dup})); }catch(x){} }
+function avaAvisar(titulo,txt,tag){ try{ toast(txt); }catch(e){} try{ notifMostrar(titulo,txt,tag); }catch(e){} }
+function avaMarco(p){ let m=0; for(const x of AVA.MARCOS) if(p>=x) m=x; return m; }
+function avaVarrer(){ try{ if(!AVA.admin()) return; const dia=hojeISO(); if(OP.dia!==dia) return;
+    const e=avaEstado(dia), calado=!!e.novo; delete e.novo; let mudou=calado;
+    if(avaLigado(AVA.pct)||calado){ for(const x of opPorRom()){ if(!x||!x.r||!x.tn) continue; const id=String(x.r.id||x.r.numero); const feitas=x.tn-x.fn, p=Math.floor(feitas*100/x.tn), m=avaMarco(p);
+        const ant=e.rom[id]; if(ant==null){ e.rom[id]=m; mudou=true; continue; }   /* romaneio novo: começa de onde está */
+        if(m>ant){ e.rom[id]=m; mudou=true; if(!calado&&avaLigado(AVA.pct)){ const nome=`${x.r.base||''} ${x.r.numero||''}`.trim();
+            avaAvisar(m>=100?'✅ Romaneio conferido':'📦 Conferência do romaneio', m>=100?`✅ Romaneio ${nome} 100% conferido (${feitas} de ${x.tn} notas)`:`📦 Romaneio ${nome} chegou a ${m}% conferido (${feitas} de ${x.tn} notas)`, 'pct-'+id+'-'+m); } }
+        else if(m<ant){ e.rom[id]=m; mudou=true; } } }                              /* desbipou: pode avisar de novo quando voltar */
+    const eu=(typeof opEu==='function'?opEu():'');
+    for(const b of (OP.bipes||[])){ if(!b||b.status!=='dup') continue; const k=String(b.local_id||((b.criado_em||'')+'|'+(b.codigo||''))); if(e.dup[k]) continue; e.dup[k]=1; mudou=true;
+      if(calado||!avaLigado(AVA.dup)||(eu&&b.usuario===eu)) continue;
+      avaAvisar('⚠ Bipe duplicado',`⚠ Duplicado: ${b.usuario||'alguém'} bipou de novo ${b.nf?'a NF '+b.nf:'o pedido '+(b.ped||'—')}${b.romaneio?' · romaneio '+b.romaneio:''}`,'dup-'+k); }
+    if(mudou) avaGuardar(e); }catch(err){ console.error(err); } }
+setInterval(avaVarrer,20000); setTimeout(avaVarrer,9000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(avaVarrer,1500); });
+/* cartão do Ajustes: as duas chaves novas entram no cartão das entradas, que vira "Avisos para o administrador" */
+{ const _aj5=ajTela; ajTela=function(){ const r=_aj5.apply(this,arguments);
+    try{ const c=document.getElementById('aj-lga'); if(c&&!document.getElementById('ava-dup')){ const h=c.querySelector('h2'); if(h) h.textContent='🔔 Avisos para o administrador';
+        const lista=document.getElementById('lga-lista'); const d=document.createElement('div');
+        d.innerHTML=`<label class="sw" style="margin:4px 0"><input type="checkbox" id="ava-dup"${avaLigado(AVA.dup)?' checked':''}><span class="sw-t"></span>Avisar bipe duplicado da equipe</label>
+          <label class="sw" style="margin:4px 0"><input type="checkbox" id="ava-pct"${avaLigado(AVA.pct)?' checked':''}><span class="sw-t"></span>Avisar quando um romaneio chegar a 30%, 60%, 90% e 100% conferido</label>
+          <p class="sec" style="margin:4px 0 10px">Os avisos começam a contar de quando você abre o app: o que já tinha acontecido antes não é repetido.</p>`;
+        if(lista) c.insertBefore(d,lista); else c.appendChild(d); } }catch(e){} return r; }; }
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!(t.id==='ava-dup'||t.id==='ava-pct')) return; try{ LS.setItem(t.id==='ava-dup'?AVA.dup:AVA.pct,t.checked?'1':'0'); }catch(x){}
+  if(t.checked){ try{ notifPedir(); }catch(x){} } toast((t.id==='ava-dup'?'Aviso de duplicado ':'Aviso da porcentagem dos romaneios ')+(t.checked?'ligado':'desligado')+' neste aparelho.'); });
+try{ const a=MAN.find(x=>x.id==='ajustes'); const p=a&&a.passos.find(x=>/Entradas no aplicativo/.test(x[0]));
+  const t='Só para o administrador, em Ajustes: o app avisa (no canto da tela e na notificação do aparelho) quando alguém entra no Health Search, quando alguém da equipe faz um bipe DUPLICADO e quando um romaneio chega a 30%, 60%, 90% e 100% conferido. Cada aviso tem a sua chave para ligar e desligar neste aparelho. Os avisos contam a partir de quando você abre o app; com o app fechado eles não chegam.';
+  if(p){ p[0]='🔔 Avisos para o administrador'; p[1]=t; } else if(a) a.passos.push(['🔔 Avisos para o administrador',t]); }catch(e){}
 /* fim v11.0.12 */
 </script>
 

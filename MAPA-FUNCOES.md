@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 14/12/2026 04:47 · versão 11.0.35
+Gerado em 15/12/2026 05:05 · versão 11.0.36
 
 
 ## a1
@@ -90,6 +90,12 @@ Gerado em 14/12/2026 04:47 · versão 11.0.35
 
 ## av
 - `avS` — linha 10198
+- `avaAvisar` — linha 15942
+- `avaEstado` — linha 15940
+- `avaGuardar` — linha 15941
+- `avaLigado` — linha 15939
+- `avaMarco` — linha 15943
+- `avaVarrer` — linha 15944
 - `avisoDiario` — linha 3297
 - `avisoGravar` — linha 11673
 - `avisoLer` — linha 11672
