@@ -971,6 +971,16 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.44 (15/12/2026) — barra do PC sem nome cortado + rede de segurança do Mais/☰ no celular
+- Tiago (print da barra completa): "está cortando os nomes, deixar apenas Conferência, não pode cortar nomes". CSS `#rail44`:
+  em `html.rail-full` o `.lbl` quebra linha em vez de reticências; Conferência total mostra "Conferência" (`::after`).
+- Tiago: "está dando tela preta no Android também" — não reproduz no Chromium (Pixel 7 / iPhone 13, claro/escuro, com Health
+  Path, com Mural aberto). Rede de segurança: `menuSosConferir('mais'|'menu')` 450 ms depois de abrir a folha `#pb-mais` ou o
+  ☰ (`.rail.mb-aberto`) confere com `menuSosOk` (tamanho ≥120, opacidade, visibility, `elementFromPoint` dentro). Se falhar,
+  fecha e abre `#pb-sos` (`menuSosAbrir`): lista simples, só estilo inline, z-index máximo, com Health Path, "☰ Menu completo"
+  (marca `.mb-sos-ok` para não voltar ao SOS) e a linha "Diagnóstico" (`menuSosDiag`: versão, tela, alvo, tamanho, opacidade,
+  o que está no meio da tela). Último diagnóstico fica em `healthSearch.menuSos`. PRÓXIMO PASSO: pedir o print do diagnóstico.
+
 ### v11.0.43 (15/12/2026) — Mais do celular sem tela preta + limpeza do código
 - URGENTE (Tiago): "no celular a ação rápida Mais… ainda não abre, fica tela preta e não aparece o menu". O Mais do celular
   clicava o `#mb-menu` (☰ = `.rail.mb-aberto`: fixed + 100vh + grid com `display:contents`); no Chromium abre, mas no iPhone

@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 15/12/2026 07:11 · versão 11.0.43
+Gerado em 15/12/2026 07:26 · versão 11.0.44
 
 
 ## a1
@@ -795,6 +795,10 @@ Gerado em 15/12/2026 07:11 · versão 11.0.43
 ## me
 - `mensalAbrir` — linha 8225
 - `mensalHTML` — linha 8202
+- `menuSosAbrir` — linha 16007
+- `menuSosConferir` — linha 16020
+- `menuSosDiag` — linha 16002
+- `menuSosOk` — linha 16005
 - `metaHTML` — linha 2102
 
 ## mi

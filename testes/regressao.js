@@ -2236,6 +2236,22 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const q44=await b.newPage({viewport:{width:1300,height:900}}); await q44.route(/^https?:\/\//,r=>r.abort()); await q44.goto(URL); await q44.waitForTimeout(4000);
+    const m44=await q44.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#perm-sheet').forEach(f=>f.remove()); try{ muralFechar(); }catch(e){}
+      const _ef=enxFica; try{ enxFica=()=>ricBotoes().map(b=>b.dataset.tela); ricMontar(); try{ enxMenu(); }catch(e){} railFullAplicar&&railFullAplicar(); await w(80);
+        const c=document.querySelector('.nav button[data-tela="conftotal"]'); const q=c&&c.querySelector('.qt'); if(q){ q.hidden=false; q.textContent='2,5%'; } await w(30);
+        R.push(document.documentElement.classList.contains('rail-full')&&/Conferência/.test(getComputedStyle(c.querySelector('.lbl'),'::after').content)&&!/total/.test(getComputedStyle(c.querySelector('.lbl'),'::after').content));
+        const cortados=[...document.querySelectorAll('.nav button[data-tela]')].filter(b=>!b.classList.contains('ric-fora')&&b.getBoundingClientRect().height&&getComputedStyle(b.querySelector('.lbl')).textOverflow==='ellipsis'); R.push(cortados.length===0);
+      } finally{ enxFica=_ef; }
+      return R.join(' '); });
+    await q44.close();
+    const q44b=await b.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true}); await q44b.route(/^https?:\/\//,r=>r.abort()); await q44b.goto(URL); await q44b.waitForTimeout(4000);
+    await q44b.addStyleTag({content:'#pb-mais .pbm-m{opacity:0!important}'});
+    const m44b=await q44b.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#perm-sheet').forEach(f=>f.remove()); irPara('divergencias'); pbBnMontar(); await w(150);
+      document.querySelector('#pb-bn [data-pb-ir="mais"]').click(); await w(700); const d=document.getElementById('pb-sos'); const ok1=!!d&&!document.getElementById('pb-mais')&&/Diagnóstico/.test(d.textContent);
+      const it=d&&d.querySelector('[data-sos-ir="reentregas"]'); if(it){ it.click(); await w(250); } return [ok1, !document.getElementById('pb-sos')&&!document.getElementById('t-reentregas').hidden].join(' '); });
+    await q44b.close();
+    ok(m44==='true true'&&m44b==='true true','11.0.44: barra do PC sem nome cortado ("Conferência") e o Mais do celular com rede de segurança quando o menu não aparece ('+m44+' | '+m44b+')'); }
   { const q43=await b.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true}); await q43.route(/^https?:\/\//,r=>r.abort()); await q43.goto(URL); await q43.waitForTimeout(4000);
     const m43b=await q43.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
       document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#perm-sheet').forEach(f=>f.remove()); irPara('divergencias'); pbBnMontar(); await w(200);

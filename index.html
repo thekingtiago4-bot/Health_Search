@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.43', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.44', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15988,6 +15988,42 @@ document.addEventListener('click',e=>{ const f=document.getElementById('pb-mais'
 #pb-mais .pbm-d-bts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#pb-mais .pbm-d-bts .btn{justify-content:center;min-height:44px}`; document.head.appendChild(st); })();
 try{ const s=MAN.find(x=>x.id==='inicio'); const p=s&&s.passos.find(x=>/^Barra de baixo/.test(x[0])); const f=' No celular, o Mais abre a janela "Todas as telas" de baixo para cima: as telas liberadas, Health Path (quem tem acesso), Editar barra, os Dados app (usuário, versão, Buscar atualização) e o ☰ Menu completo.';
   if(p&&!p[1].includes('Todas as telas" de baixo')) p[1]+=f; }catch(e){}
+/* v11.0.44 (Tiago, print da barra do PC): "está cortando os nomes na barra, deixar apenas Conferência, não pode cortar nomes".
+   Barra completa do PC: Conferência total → "Conferência" e nenhum nome tem reticências (se não couber, quebra a linha). */
+(function(){ const st=document.createElement('style'); st.id='rail44'; st.textContent=`
+html.rail-full .nav button[data-tela] .lbl,html.rail-full #hp-nav .lbl{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+html.rail-full .nav button[data-tela] .qt{flex:none}
+html.rail-full .nav button[data-tela="conftotal"] .lbl{font-size:0!important}
+html.rail-full .nav button[data-tela="conftotal"] .lbl::after{content:'Conferência'!important;font-size:14.5px}`; document.head.appendChild(st); })();
+/* v11.0.44 (Tiago: "está dando tela preta no Android também" — não reproduz no simulador, nem Android nem iPhone):
+   rede de segurança. Depois de abrir o Mais (folha #pb-mais) ou o ☰ (.rail.mb-aberto) no celular, o app confere se o menu
+   apareceu MESMO na tela (tamanho, opacidade e o que está no meio da tela). Se não apareceu, abre #pb-sos: lista simples
+   de telas por cima de tudo (só estilo inline, sem efeito) e uma linha de diagnóstico no rodapé para o Tiago mandar print. */
+function menuSosDiag(alvo){ try{ const r=alvo?alvo.getBoundingClientRect():null; const cs=alvo?getComputedStyle(alvo):null; const e=document.elementFromPoint(innerWidth/2,innerHeight/2);
+    const q=x=>x?((x.id?'#'+x.id:'')+(x.className&&typeof x.className==='string'?'.'+x.className.trim().split(/\s+/).slice(0,2).join('.'):'')||x.tagName):'-';
+    return 'v'+HS_VERSAO+' '+innerWidth+'x'+innerHeight+' '+(alvo?q(alvo)+' '+Math.round(r.width)+'x'+Math.round(r.height)+'@'+Math.round(r.top)+' op'+cs.opacity+' vis'+cs.visibility+' d'+cs.display:'sem-alvo')+' meio:'+q(e)+(e&&e.parentElement?'<'+q(e.parentElement):''); }catch(x){ return 'diag erro '+x.message; } }
+function menuSosOk(alvo){ try{ if(!alvo) return false; const r=alvo.getBoundingClientRect(); const cs=getComputedStyle(alvo); if(r.width<120||r.height<120||+cs.opacity<.5||cs.visibility==='hidden'||cs.display==='none') return false;
+    const e=document.elementFromPoint(Math.min(innerWidth-2,Math.max(1,r.left+r.width/2)),Math.min(innerHeight-2,Math.max(1,r.top+Math.min(r.height/2,140)))); return !!e&&(alvo.contains(e)||e===alvo); }catch(x){ return true; } }
+function menuSosAbrir(diag){ try{ document.getElementById('pb-sos')?.remove(); const G=pbMaisGrupos(); const d=document.createElement('div'); d.id='pb-sos';
+    d.setAttribute('style','position:fixed;inset:0;z-index:2147483000;background:'+(getComputedStyle(document.body).backgroundColor||'#111')+';color:inherit;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));font:inherit;opacity:1;visibility:visible;transform:none;filter:none');
+    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b style="flex:1;font-size:19px">Todas as telas</b><button type="button" data-sos="x" style="min-width:44px;min-height:44px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:18px">✕</button></div>'
+      +G.map(g=>'<div style="margin:14px 2px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7">'+esc(g.nome)+'</div>'+g.itens.map(i=>'<button type="button" data-sos-ir="'+esc(i.t)+'" style="display:block;width:100%;text-align:left;min-height:48px;margin:0 0 6px;padding:10px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600">'+esc(i.n)+'</button>').join('')).join('')
+      +((typeof hpPode==='function'&&hpPode())?'<button type="button" data-sos-hp style="display:block;width:100%;text-align:left;min-height:48px;margin:12px 0 6px;padding:10px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600">Health Path</button>':'')
+      +'<button type="button" data-sos-menu style="display:block;width:100%;min-height:48px;margin:12px 0 6px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:700">☰ Menu completo (Sair, usuário)</button>'
+      +'<p style="margin:14px 2px 0;font-size:11px;opacity:.6;word-break:break-all">Diagnóstico (mande print para o suporte): '+esc(diag||'')+'</p>';
+    document.body.appendChild(d); try{ console.warn('menu SOS',diag); LS.setItem('healthSearch.menuSos',JSON.stringify({em:new Date().toISOString(),diag})); }catch(x){} }catch(e){ console.error('menuSos',e); } }
+document.addEventListener('click',e=>{ const d=document.getElementById('pb-sos'); if(!d||!d.contains(e.target)) return; let b; e.preventDefault(); e.stopPropagation();
+  if(e.target.closest('[data-sos="x"]')){ d.remove(); return; }
+  if((b=e.target.closest('[data-sos-ir]'))){ d.remove(); const t=b.dataset.sosIr; try{ muralFechar(); }catch(x){} const nb=document.querySelector(`.nav button[data-tela="${t}"]`); if(nb) nb.click(); else irPara(t); window.scrollTo(0,0); return; }
+  if(e.target.closest('[data-sos-hp]')){ d.remove(); try{ hpAlternar(); }catch(x){} return; }
+  if(e.target.closest('[data-sos-menu]')){ d.remove(); const r=document.querySelector('.rail'); r&&r.classList.add('mb-sos-ok'); const m=document.getElementById('mb-menu'); if(m) m.click(); } },true);
+function menuSosConferir(qual){ setTimeout(()=>{ try{ if(hsDisp()!=='cel') return;
+    if(qual==='mais'){ const f=document.getElementById('pb-mais'); if(!f) return; const m=f.querySelector('.pbm-m'); if(menuSosOk(m)) return; const dg=menuSosDiag(m); f.remove(); menuSosAbrir('mais '+dg); }
+    else { const r=document.querySelector('.rail'); if(!r||!r.classList.contains('mb-aberto')) return; if(r.classList.contains('mb-sos-ok')){ r.classList.remove('mb-sos-ok'); return; } const nav=r.querySelector('.nav'); if(menuSosOk(nav)) return; const dg=menuSosDiag(nav); const m=document.getElementById('mb-menu'); if(m) m.click(); menuSosAbrir('menu '+dg); } }catch(e){} },450); }
+{ const _pmc=pbMaisCel; pbMaisCel=function(){ const r=_pmc.apply(this,arguments); menuSosConferir('mais'); return r; }; }
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#mb-menu')) menuSosConferir('menu'); },true);
+try{ const s=MAN.find(x=>x.id==='inicio'); const p=s&&s.passos.find(x=>x[0]==='Barra lateral (computador)'); const f=' Os nomes nunca são cortados: se não couber, o nome quebra a linha (Conferência total aparece como Conferência).'; if(p&&!p[1].includes('nunca são cortados')) p[1]+=f;
+  const q=s&&s.passos.find(x=>/^Barra de baixo/.test(x[0])); const g=' Se por algum motivo o Mais ou o ☰ não aparecerem na tela, o app abre sozinho uma lista simples com todas as telas e, no rodapé, uma linha de Diagnóstico — tire print e mande para o suporte.'; if(q&&!q[1].includes('linha de Diagnóstico')) q[1]+=g; }catch(e){}
 /* fim v11.0.12 */
 </script>
 

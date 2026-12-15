@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.43",
+  "versao": "11.0.44",
   "data": "2026-12-15",
-  "novidades": "Celular: o Mais da barra de baixo agora abre a janela Todas as telas (de baixo para cima), com Health Path, Editar barra, Dados app e o Menu completo - nao fica mais tela preta. Limpeza do codigo: saiu o manual antigo que nao aparecia mais e restos sem uso (nada muda no uso e nenhum dado foi tocado)."
+  "novidades": "Computador: a barra lateral nao corta mais os nomes (Conferencia total virou Conferencia). Celular: se o Mais ou o menu nao aparecerem na tela, o app abre sozinho uma lista simples das telas, com uma linha de diagnostico para mandar ao suporte."
 }
