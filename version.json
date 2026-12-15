@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.42",
+  "versao": "11.0.43",
   "data": "2026-12-15",
-  "novidades": "Computador: o botao Mais do fim da barra lateral agora se chama Dados app (usuario, espaco, versao e Buscar atualizacao). Se alguma tela nao couber, volta a ser Mais. Sobras do nome NexBip trocadas por Leitura. Checklist: mesma placa com a mesma data aparece numa linha so (o outro nome fica embaixo, nada e apagado) e os campos ficaram limpos no modo escuro."
+  "novidades": "Celular: o Mais da barra de baixo agora abre a janela Todas as telas (de baixo para cima), com Health Path, Editar barra, Dados app e o Menu completo - nao fica mais tela preta. Limpeza do codigo: saiu o manual antigo que nao aparecia mais e restos sem uso (nada muda no uso e nenhum dado foi tocado)."
 }

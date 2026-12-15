@@ -971,6 +971,29 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.43 (15/12/2026) — Mais do celular sem tela preta + limpeza do código
+- URGENTE (Tiago): "no celular a ação rápida Mais… ainda não abre, fica tela preta e não aparece o menu". O Mais do celular
+  clicava o `#mb-menu` (☰ = `.rail.mb-aberto`: fixed + 100vh + grid com `display:contents`); no Chromium abre, mas no iPhone
+  fica só o fundo escuro (não deu para reproduzir daqui: sem WebKit). Agora `pbMaisCel()` (listener em `window`, captura, só
+  `hsDisp()==='cel'`) abre a mesma `#pb-mais` do tablet/PC como folha de baixo (CSS `#pbcel43`). Wrapper de `pbMaisAbrir`:
+  `[data-pbm-hp]` Health Path (com `hpPode`), e no celular `.pbm-dados` (usuário, versão, `[data-pbm-att]` → `#app-ver-bt`,
+  `[data-pbm-menu]` → `#mb-menu`, o ☰ antigo para Sair). `pbMaisPorDeslize` no celular também abre a folha. O ☰ do topo continua.
+- Limpeza (pedido do Tiago: "revise todas as linhas e faça a limpa, sem perder nada"):
+- **Manual antigo saiu**: o bloco "manual v11" faz `MAN.splice(0,MAN.length,…)` e troca tudo. Então o array antigo
+  (`const MAN=[…]` do v7) e os 32 remendos de passos anteriores (v9.x/v10.x: `MAN.find(...).passos.push`, `passo(...)`,
+  `MAN.unshift/splice`) nunca apareciam para ninguém — ~72 KB de texto morto. Hoje é `const MAN=[];` e o Manual
+  continua idêntico (16 seções, 107 passos, mesmo HTML — conferido antes/depois). Fotos de `a/manual.js` todas em uso (cel/tab/pc).
+- Restos sem uso: `CK_SEED`/`ckSeedRow` (lista de fábrica do Checklist, que não era mais recriada desde a v10.6.64 —
+  tinha nomes reais no repositório público), `pbEdMover` (editor da barra usa arrastar), o 1º `rnkCalc` (havia duas
+  declarações; o JS fica com a última).
+- Como foi conferido: cortes feitos pela árvore do JavaScript (acorn), não por linha; `no-undef` (eslint) antes = depois
+  (315 avisos, todos falsos: `window.X`, outros arquivos); 9 suítes; teste m43.
+- Revisado e mantido de propósito: comentários com o porquê das regras (são o histórico de "não repetir o erro"), código
+  de avarias antigas (mostra divergências/avarias velhas que estão no banco), CSS de classes montadas por código
+  (`ck-${cor}`, `b-${origem}`, `k-${campo}`), dados de cidades/IBGE/fontes/OCR.
+- Lição: cortar `const s=MAN.find(…)` sozinho deixou o `if(s) s.passos…` da linha de baixo usando `s` sem existir
+  ("s is not defined" no abas/partes) — corte de declaração tem que levar junto quem usa.
+
 ### v11.0.42 (15/12/2026) — "⋯ Mais" do PC vira "Dados app" + sobras do nome NexBip
 - Tiago (print da barra completa): "aquelas informações do ⋯ Mais pode deixar aparecendo nas opções, chamados Dados app".
 - `daRotulo()` (wrapper de `ricMontar`, a cada 1 s): se nenhuma tela da `.nav` está `ric-fora`, o `#ric-mais` vira

@@ -2236,6 +2236,21 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const q43=await b.newPage({viewport:{width:390,height:780},isMobile:true,hasTouch:true}); await q43.route(/^https?:\/\//,r=>r.abort()); await q43.goto(URL); await q43.waitForTimeout(4000);
+    const m43b=await q43.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[];
+      document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#perm-sheet').forEach(f=>f.remove()); irPara('divergencias'); pbBnMontar(); await w(200);
+      const m=document.querySelector('#pb-bn [data-pb-ir="mais"]'); R.push(!!m&&hsDisp()==='cel'); if(!m) return R.join(' ');
+      m.click(); await w(150); const f=document.getElementById('pb-mais'); R.push(!!f&&!document.querySelector('.rail').classList.contains('mb-aberto'));
+      R.push(!!f&&!!f.querySelector('.pbm-dados [data-pbm-menu]')&&f.querySelectorAll('[data-pbm-ir]').length>=3);
+      const it=f&&f.querySelector('[data-pbm-ir="reentregas"]'); if(it){ it.click(); await w(250); } R.push(!document.getElementById('pb-mais')&&!document.getElementById('t-reentregas').hidden);
+      return R.join(' '); });
+    await q43.close();
+    ok(m43b==='true true true true','11.0.43: no celular o Mais abre a janela "Todas as telas" (sem depender do ☰) e o item abre a tela ('+m43b+')'); }
+  { const src=require('fs').readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+    const m43=await p.evaluate(()=>{ const ids=MAN.map(s=>s.id).join(','); const np=MAN.reduce((a,s)=>a+(s.passos||[]).length,0); let h=''; try{ h=manHTML(); }catch(e){}
+      return [ids.startsWith('inicio,operacao,conftotal,buscar,viaminas,reentregas,divergencias,romaneios,geo,checklist,gestor,cadastros,cargos,ajustes,atalhos,dados'), np>=107, h.length>80000&&!/NexBip/.test(h)].join(' '); });
+    const limpo=[!/const CK_SEED=/.test(src), !/BIT — a assistente/.test(src), !/function pbEdMover/.test(src), (src.match(/function rnkCalc\(/g)||[]).length===1, /const MAN=\[\];/.test(src)].join(' ');
+    ok(m43==='true true true'&&limpo==='true true true true true','11.0.43: limpeza — Manual igual (16 seções, 107+ passos) e sem o manual antigo / restos sem uso no código ('+m43+' | '+limpo+')'); }
   { const m42c=await p.evaluate(()=>{ const R=[]; const c0=S.checklist;
       try{ const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
         S.checklist=[{id:'ckA1',mot:'ZECA',placa:'AAA-1A11',data:d(22),ativo:true},{id:'ckA2',mot:'JOSE CARLOS TESTE',placa:'aaa1a11',data:d(22),ativo:true},
