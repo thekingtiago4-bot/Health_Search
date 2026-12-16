@@ -971,6 +971,11 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.46 (16/12/2026)
+- **Paradas no resumo dos Romaneios** (Tiago, print do resumo). `renderTotais` ganhou o bloco `#tot-paradas` entre
+  notas e volumes: `Set(N(dest)+'|'+N(cid))` das linhas com volume ≠ 0 (mesma conta do `buscaResumo`); com a
+  simulação ligada usa `SIM._fica`. Manual: romaneios → "Paradas no resumo". Teste m46.
+
 ### v11.0.45 (15/12/2026)
 - **Câmera no celular não bipava** (Tiago). Achado com toque de verdade no Pixel/iPhone simulados: a faixa
   `#mb-inst` ("📲 Instalar o Health Search", `.mb-faixa`, z-index 1400, presa embaixo) ficava por cima do `#op-cam`

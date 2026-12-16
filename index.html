@@ -2378,7 +2378,7 @@ function dupPorRomaneio(){ const c={}; const R=repetidos(); for(const x of [...R
 function renderTotais(){ const el=$('#tot-box'); if(!el) return; if(!S.romaneios.length){ el.innerHTML=''; return; }
   let simL=null; if(typeof SIM!=='undefined'&&SIM.on){ try{ simCalc(); simL=SIM._fica; }catch(e){} } const nRom=simL?new Set(simL.filter(x=>volNum(x.row.vol)!==0).map(x=>x.rom.id)).size:S.romaneios.length;
   const ls=(simL||todasLinhas()).map(x=>x.row); const c=contar(ls); const vistos=new Set(), unicas=[]; for(const r of ls){ const k=z(r.nf); if(vistos.has(k)) continue; vistos.add(k); unicas.push(r); } const cu=contar(unicas); const R=repetidos();
-  el.innerHTML=`<div class="totais"${simL?' style="outline:2px dashed var(--pri,#5fc9c0);outline-offset:4px;border-radius:10px"':''}>${simL?'<div class="t" style="color:var(--pri,#5fc9c0)"><b>🧪</b><span>simulação ligada</span></div>':''}<div class="t"><b>${fmtN(nRom)}</b><span>romaneio(s)</span></div><div class="t"><b>${fmtN(c.notas)}</b><span>notas</span></div><div class="t"><b>${fmtN(c.vol)}</b><span>volumes</span></div>${c.zero?`<div class="t alerta" title="${ZERO_TIT}"><b>${fmtN(c.zero)}</b><span>nota(s) com 0 volume, fora da soma</span></div>`:''}${R.total?`<div class="t erro"><b>${fmtN(R.total)}</b><span>repetida(s)</span></div>`:''}${unicas.length<ls.length?`<div class="t"><b>${fmtN(cu.notas)}</b><span>notas sem repetir · ${fmtN(cu.vol)} volumes</span></div>`:''}</div>`;
+  el.innerHTML=`<div class="totais"${simL?' style="outline:2px dashed var(--pri,#5fc9c0);outline-offset:4px;border-radius:10px"':''}>${simL?'<div class="t" style="color:var(--pri,#5fc9c0)"><b>🧪</b><span>simulação ligada</span></div>':''}<div class="t"><b>${fmtN(nRom)}</b><span>romaneio(s)</span></div><div class="t"><b>${fmtN(c.notas)}</b><span>notas</span></div><div class="t" id="tot-paradas" title="Paradas = destinatários diferentes (mesmo cliente na mesma cidade conta uma vez só). Nota com 0 volume fica fora."><b>${fmtN(new Set(ls.filter(r=>volNum(r.vol)!==0).map(r=>N(r.dest)+'|'+N(r.cid))).size)}</b><span>paradas</span></div><div class="t"><b>${fmtN(c.vol)}</b><span>volumes</span></div>${c.zero?`<div class="t alerta" title="${ZERO_TIT}"><b>${fmtN(c.zero)}</b><span>nota(s) com 0 volume, fora da soma</span></div>`:''}${R.total?`<div class="t erro"><b>${fmtN(R.total)}</b><span>repetida(s)</span></div>`:''}${unicas.length<ls.length?`<div class="t"><b>${fmtN(cu.notas)}</b><span>notas sem repetir · ${fmtN(cu.vol)} volumes</span></div>`:''}</div>`;
 }
 
 /* ---------- relatório ao carregar os romaneios ---------- */
@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.45', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.46', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -16051,6 +16051,10 @@ html.rail-ic.enx-rail-off main .tela{max-width:1600px!important;margin-left:auto
 try{ const s=MAN.find(x=>x.id==='operacao'); const p=s&&s.passos.find(x=>x[0]==='Vários volumes'); const t=' Enquanto a câmera está aberta, nenhuma faixa ou aviso do app fica por cima dos botões ✓ e ✗ (a faixa “Instalar o Health Search” some e volta quando a câmera fecha).';
   if(p&&!p[1].includes('nenhuma faixa ou aviso')) p[1]+=t;
   const i=MAN.find(x=>x.id==='inicio'); const q=i&&i.passos.find(x=>x[0]==='Barra lateral (computador)'); const u=' Com a barra escondida (Ctrl+Espaço), a tela fica centralizada e se ajusta à largura nova.'; if(q&&!q[1].includes('fica centralizada')) q[1]+=u; }catch(e){}
+/* v11.0.46 (Tiago, print do resumo dos Romaneios: "quero que mostre as paradas"). O resumo de cima (renderTotais) ganhou
+   "paradas" = destinatários diferentes (mesmo cliente na mesma cidade conta 1; nota com 0 volume fora) — a mesma conta do
+   Buscar. Com a simulação ligada, conta só o que fica na simulação. A mudança está na própria renderTotais (#tot-paradas). */
+try{ const s=MAN.find(x=>x.id==='romaneios'); if(s&&s.passos&&!s.passos.some(p=>p[0]==='Paradas no resumo')) s.passos.push(['Paradas no resumo','No resumo de cima da tela Romaneios aparece o número de paradas: quantos destinatários diferentes têm nos romaneios carregados (o mesmo cliente na mesma cidade conta uma vez só; nota com 0 volume fica fora). Com a simulação ligada, conta só o que fica na simulação.']); }catch(e){}
 /* fim v11.0.12 */
 </script>
 

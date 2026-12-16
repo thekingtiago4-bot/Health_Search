@@ -1,7 +1,7 @@
 # Índice de funções — gerado automaticamente
 
 Não edite à mão. Rode `sh ferramentas/mapa.sh` depois de mexer no código.
-Gerado em 15/12/2026 08:12 · versão 11.0.45
+Gerado em 16/12/2026 06:28 · versão 11.0.46
 
 
 ## a1

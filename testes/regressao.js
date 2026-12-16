@@ -2236,6 +2236,16 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         return R.join(' '); }
       finally{ AVA.admin=_na; opPorRom=_pr; notifMostrar=_nm; toast=_to; OP.bipes=b0; OP.dia=d0; LS.removeItem(AVA.dup); if(e0==null) LS.removeItem(AVA.est); else LS.setItem(AVA.est,e0); } });
     ok(m36==='0 true true true true true','11.0.36: admin recebe aviso de romaneio 60%/100% e de bipe duplicado da equipe, sem repetir e respeitando a chave ('+m36+')'); }
+  { const q46=await b.newPage({viewport:{width:1300,height:900}}); await q46.route(/^https?:\/\//,r=>r.abort()); await q46.goto(URL); await q46.waitForTimeout(4000);
+    const m46=await q46.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const r0=S.romaneios;
+      try{ S.romaneios=[{id:'p1',numero:'1',base:'CAJ',arquivo:'x.pdf',rows:[{nf:'1',ped:'11',vol:'2',dest:'Cliente Alfa',cid:'Cidade Um'},{nf:'2',ped:'12',vol:'1',dest:'cliente alfa',cid:'Cidade Um'},{nf:'3',ped:'13',vol:'1',dest:'Cliente Alfa',cid:'Cidade Dois'},{nf:'4',ped:'14',vol:'0',dest:'Cliente Zero',cid:'Cidade Um'}]},
+          {id:'p2',numero:'2',base:'DF',arquivo:'y.pdf',rows:[{nf:'5',ped:'15',vol:'3',dest:'Cliente Beta',cid:'Cidade Um'}]}];
+        renderTotais(); await w(50); const t=document.getElementById('tot-paradas'); R.push(!!t&&t.querySelector('b').textContent.trim()); R.push(!!t&&/paradas/.test(t.textContent));
+        R.push(/volumes/.test(document.getElementById('tot-box').textContent));
+      } finally{ S.romaneios=r0; try{ renderTotais(); }catch(e){} }
+      return R.join(' '); });
+    await q46.close();
+    ok(m46==='3 true true','11.0.46: resumo dos Romaneios mostra as paradas (destinatário+cidade sem repetir, sem nota de 0 volume) ('+m46+')'); }
   { const q45=await b.newPage({viewport:{width:1700,height:900}}); await q45.route(/^https?:\/\//,r=>r.abort()); await q45.goto(URL); await q45.waitForTimeout(4000);
     const m45=await q45.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#perm-sheet').forEach(f=>f.remove()); try{ muralFechar(); }catch(e){}
       irPara('divergencias'); await w(200); const t=()=>document.getElementById('t-divergencias').getBoundingClientRect();

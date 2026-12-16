@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.45",
-  "data": "2026-12-15",
-  "novidades": "Celular: a camera volta a bipar - a faixa Instalar o Health Search ficava por cima dos botoes da camera (o toque no OK dos volumes nao chegava e a camera parava). Computador: com a barra escondida (Ctrl+Espaco) a tela fica centralizada e ajustada."
+  "versao": "11.0.46",
+  "data": "2026-12-16",
+  "novidades": "Romaneios: o resumo de cima mostra as paradas (clientes diferentes nos romaneios carregados; o mesmo cliente na mesma cidade conta uma vez)."
 }
