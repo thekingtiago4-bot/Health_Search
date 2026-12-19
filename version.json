@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.46",
-  "data": "2026-12-16",
-  "novidades": "Romaneios: o resumo de cima mostra as paradas (clientes diferentes nos romaneios carregados; o mesmo cliente na mesma cidade conta uma vez)."
+  "versao": "11.0.47",
+  "data": "2026-12-19",
+  "novidades": "MESA: nada mais recebe baixa automatica. A nota da divergencia que entra no romaneio da MESA continua aberta e em Faltando; so a conferencia fisica (bipe) da a baixa, como nos outros romaneios."
 }

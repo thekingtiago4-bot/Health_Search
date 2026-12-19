@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.46', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.47', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15790,7 +15790,7 @@ setInterval(()=>{ try{ document.documentElement.classList.toggle('ne-ok',nePode(
 { const _mb=dvMesaBaixa; dvMesaBaixa=function(d,r){ const ok=_mb.apply(this,arguments); try{ if(ok&&d&&!d.desbip) d.conferida=true; }catch(e){} return ok; }; }
 function dvMesaConferidaAjusta(){ try{ let n=0; for(const d of dvSo()){ if(d&&d.st==='resolvida'&&d.res&&d.res.auto==='mesa'&&!d.conferida&&!d.desbip&&d.conferida!==false){ d.conferida=true; n++; } }
     if(n){ salvar(); try{ renderTudo(); }catch(e){} } return n; }catch(e){ return 0; } }
-setTimeout(dvMesaConferidaAjusta,6000);
+/* v11.0.47: desligado — na MESA não há mais baixa automática (dvMesaConferidaAjusta não roda) */
 try{ const s=MAN.find(x=>x.id==='buscar'); if(s&&!s.passos.some(p=>p[0]==='✏️ Editar a nota pelo Buscar')) s.passos.push(['✏️ Editar a nota pelo Buscar','Líder, Supervisor e Administrador: depois de buscar, toque (ou clique) em qualquer parte do resultado da nota — fora dos botões — e abre a janela para mudar volumes e cidade/UF. Salvou, a busca refaz sozinha com os números novos. O valor antigo fica guardado no histórico da nota.']);
   const c=MAN.find(x=>x.id==='conftotal'); if(c) c.passos.forEach(p=>{ p[1]=String(p[1]).replace(/segur(ar|e) o dedo[^.,;]*(0,6|meio)\s*s(egundo)?/gi,'segurar o dedo por 4 segundos'); });
   if(c&&!c.passos.some(p=>p[0]==='Segurar 4 segundos para editar')) c.passos.push(['Segurar 4 segundos para editar','No celular e no tablet, segure o dedo na nota por 4 segundos (sem arrastar) para abrir a edição. Depois de meio segundo aparece "Segure para editar" com uma barrinha enchendo; soltou antes, nada acontece. No computador continua o botão direito.']);
@@ -16055,6 +16055,21 @@ try{ const s=MAN.find(x=>x.id==='operacao'); const p=s&&s.passos.find(x=>x[0]===
    "paradas" = destinatários diferentes (mesmo cliente na mesma cidade conta 1; nota com 0 volume fora) — a mesma conta do
    Buscar. Com a simulação ligada, conta só o que fica na simulação. A mudança está na própria renderTotais (#tot-paradas). */
 try{ const s=MAN.find(x=>x.id==='romaneios'); if(s&&s.passos&&!s.passos.some(p=>p[0]==='Paradas no resumo')) s.passos.push(['Paradas no resumo','No resumo de cima da tela Romaneios aparece o número de paradas: quantos destinatários diferentes têm nos romaneios carregados (o mesmo cliente na mesma cidade conta uma vez só; nota com 0 volume fica fora). Com a simulação ligada, conta só o que fica na simulação.']); }catch(e){}
+/* v11.0.47 (Tiago, 19/12): "no romaneio MESA mais nada é dada baixa automática, apenas conferência física faz isso".
+   Agora NENHUM romaneio dá baixa sozinho, nem a MESA (base MESA ou número EXTRA):
+   1) dvMesaBaixa nunca resolve: a nota de uma falta aberta que entra no romaneio da MESA só marca "apareceu no romaneio",
+      igual CAJ/DF/MG. A divergência sai quando a caixa é bipada ("Chegaram os volumes?" → opDvChegaram) ou na baixa manual.
+   2) dvContaSozinha: a nota com divergência só conta como conferida se a divergência foi aberta no próprio dia (ela foi
+      conferida hoje, com falta). A regra "romaneio da MESA conta sozinho" saiu.
+   3) dvMesaConferidaAjusta (marcava conferida nas baixas automáticas antigas) não roda mais.
+   Nada é apagado: as divergências que já tinham recebido baixa automática na MESA continuam como estão, no histórico. */
+dvMesaBaixa=function(){ return false; };
+dvContaSozinha=function(d,r,dia){ try{ return !!d&&String(d.d||'').slice(0,10)===String(dia||''); }catch(e){ return false; } };
+dvMesaConferidaAjusta=function(){ return 0; };
+try{ const troca=(id,nome,txt)=>{ const s=MAN.find(x=>x.id===id); const p=s&&s.passos.find(x=>x[0]===nome); if(p) p[1]=txt; };
+  troca('conftotal','Divergência conta como conferida','Nota em divergência aberta HOJE já foi conferida e entra na porcentagem. Divergência de OUTRO dia nunca conta sozinha, em nenhum romaneio (nem na MESA ou EXTRA): a nota fica em Faltando, com a marca laranja da divergência, até ser bipada.');
+  troca('divergencias','Quando a divergência sai sozinha','Nenhum romaneio dá baixa sozinho — nem a MESA (ou EXTRA), nem CAJ, DF ou MG. Se a nota de uma falta aberta aparece num romaneio, a divergência só ganha a marca “apareceu no romaneio” e continua aberta. Ela sai quando o volume é bipado (a câmera pergunta se os volumes chegaram) ou na baixa manual da aba Divergências. Na conta da Conferência vale o mesmo: nota com divergência de outro dia fica em Faltando até ser bipada. As baixas automáticas antigas da MESA continuam no histórico, como foram feitas.');
+  const r=MAN.find(x=>x.id==='reentregas'); const q=r&&r.passos.find(x=>x[0]==='Reentregas detectadas'); if(q) q[1]=q[1].replace('romaneio de CAJ, DF ou MG não dá baixa — a divergência só sai quando o volume for bipado; só o romaneio da MESA dá baixa sozinho','nenhum romaneio dá baixa, nem a MESA — a divergência só sai quando o volume for bipado'); }catch(e){}
 /* fim v11.0.12 */
 </script>
 

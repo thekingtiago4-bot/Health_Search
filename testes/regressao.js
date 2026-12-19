@@ -2087,13 +2087,13 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         S.romaneios=[{id:'t22r1',numero:'0239999',base:'CAJ',dia:h,rows:[row(1)]},{id:'t22r2',numero:'0018999',base:'MESA',dia:h,rows:[row(2),row(3),row(4)]}];
         dvVarrer(false); const st=id=>S.divergencias.find(d=>d.id===id).st;
         R.push(st('t22a')==='apareceu'); /* CAJ: nunca dá baixa */
-        const b=S.divergencias.find(d=>d.id==='t22b'); R.push(b.st==='resolvida'&&/MESA/.test(b.res.obs)&&b.res.auto==='mesa'&&b.hist.length>=1); /* MESA: baixa automática */
+        const b=S.divergencias.find(d=>d.id==='t22b'); R.push(b.st==='apareceu'&&!b.res); /* v11.0.47: MESA também NÃO dá baixa sozinha */
         R.push(st('t22c')!=='resolvida'); /* aberta no próprio romaneio da MESA: não */
         R.push(st('t22d')!=='resolvida'); /* sobra: não */
         R.push(enxOrigem('MESA','EXTRA')==='mesa'&&enxOrigem('MG','EXTRA I')==='mesa');
         return R.join('|'); }
       finally{ S.romaneios=JSON.parse(gR); S.divergencias=JSON.parse(gD); S.dvAvisos=JSON.parse(gA); } });
-    ok(m22==='true|true|true|true|true','11.0.22: só o romaneio da MESA dá baixa automática (CAJ só marca "apareceu"; não baixa sobra nem a aberta no próprio romaneio da MESA) ('+m22+')'); }
+    ok(m22==='true|true|true|true|true','11.0.22/11.0.47: nenhum romaneio dá baixa automática, nem a MESA (só marca "apareceu"; sobra e a aberta no próprio romaneio também não) ('+m22+')'); }
   { const m23=await p.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; const lix=[];
       try{ const d={id:'t23',n:923,nf:'9230001',qtd:34,tipo:'Falta de volume'};
         const pr=dvPerguntarChegou(d); await w(80); const bt=[...document.querySelectorAll('.fundo [data-dpc="tot"]')].pop(); R.push(!!bt&&/Total \(34\)/.test(bt.textContent));
@@ -2222,7 +2222,21 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         const f=gsFotoMontar(); const L=opPorRom(); const pend=opPendentes().length; return f.fn+'/'+L.reduce((a,x)=>a+x.fn,0)+'/'+pend+'/'+((S.divergencias||[])[0]||{}).st; };
       try{ return [await caso('CAJ','0240901','2026-11-20'), await caso('MG','0240902','2026-11-20'), await caso('MESA','0018901','2026-11-20'), await caso('CAJ','0240903',h)].join(' '); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
-    ok(m35==='2/2/2/apareceu 2/2/2/apareceu 1/1/1/resolvida 1/1/1/apareceu','11.0.35/11.0.39: baixa automática pela divergência SÓ na MESA e a nota da MESA conta conferida (CAJ e MG ficam faltando; divergência aberta hoje conta) ('+m35+')'); }
+    ok(m35==='2/2/2/apareceu 2/2/2/apareceu 2/2/2/apareceu 1/1/1/apareceu','11.0.35/11.0.47: divergência de outro dia não dá baixa nem conta conferida em nenhum romaneio, nem na MESA; divergência aberta hoje conta ('+m35+')'); }
+  { const m47=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, d0=OP.dia, dv0=JSON.stringify(S.divergencias||[]); const R=[];
+      try{ OP.dia=h; OP.bipes=[]; S.romaneios=[{id:'k47',numero:'0018947',base:'MESA',dia:h,arquivo:'Romaneio 0018947 '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'4701',ped:'47',vol:'1',dest:'CLIENTE TESTE'}]}];
+        const d={id:'dv47',n:947,cat:'dv',nf:'4701',ped:'47',st:'aberta',tipo:'Falta de volume',d:'2026-11-20T10:00:00Z',qtd:1,tot:1,rom:'0240947',hist:[]}; S.divergencias=[d];
+        dvVarrer(false); renderTudo(); await new Promise(r=>setTimeout(r,0));
+        R.push(d.st!=='resolvida'&&!d.conferida&&!d.res);                                   /* entrou na MESA: nada de baixa */
+        R.push(opPendentes().some(i=>i.x&&opK(i.x.nf)==='4701'));                           /* continua em Faltando */
+        R.push(dvMesaConferidaAjusta()===0&&!d.conferida);                                  /* o ajuste antigo não marca mais */
+        const b={local_id:'b47',dia:h,status:'ok',ped:'47',nf:'4701',vol:1,tot:1,usuario:'Conferente Teste',criado_em:new Date().toISOString()};
+        OP.bipes=[b]; opDvChegaram(b,d,1); renderTudo(); await new Promise(r=>setTimeout(r,0));
+        R.push(d.st==='resolvida'&&!(d.res&&d.res.auto));                                   /* conferência física dá a baixa */
+        R.push(!opPendentes().some(i=>i.x&&opK(i.x.nf)==='4701'));                          /* bipada: sai de Faltando */
+        return R.join(' '); }
+      finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); try{ salvar(); }catch(e){} renderTudo(); } });
+    ok(m47==='true true true true true','11.0.47: na MESA nada tem baixa automática — a nota da falta continua faltando até a conferência física (bipe), e o bipe dá a baixa ('+m47+')'); }
   { const m36=await p.evaluate(async()=>{ const _na=AVA.admin, _pr=opPorRom, _nm=notifMostrar, _to=toast, e0=LS.getItem(AVA.est), b0=OP.bipes, d0=OP.dia; const ditos=[];
       try{ AVA.admin=()=>true; notifMostrar=(t,x)=>{ ditos.push(x); }; toast=()=>{}; OP.dia=hojeISO(); LS.removeItem(AVA.est); LS.removeItem(AVA.dup); LS.removeItem(AVA.pct);
         let fn=6; const rom={id:'r36',base:'CAJ',numero:'0249036'}; opPorRom=()=>[{r:rom,tn:10,fn}];
@@ -2357,12 +2371,12 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
         const bt=document.querySelector('#resultado [data-dvav-acao]'); if(bt){ bt.click(); await w(60); } R.push(!document.getElementById('ne-fundo')); document.querySelectorAll('.fundo').forEach(f=>f.remove());
         const ont=new Date(Date.now()-864e5).toISOString().slice(0,10); const d={id:'dv39',n:1,d:ont,nf:'391001',ped:'392001',tipo:'Falta de volume',st:'aberta',rom:'0239001',hist:[]};
         const r=S.romaneios[0]; r.dia=h; S.divergencias=[]; renderTudo(); await w(0); const pend0=opPendentes().filter(i=>i.x&&opK(i.x.nf)==='391001').length;
-        S.divergencias=[d]; if(d.st!=='resolvida') dvMesaBaixa(d,r); renderTudo(); await w(0); R.push(d.st==='resolvida'&&d.conferida===true);
-        R.push(pend0===1&&opPendentes().filter(i=>i.x&&opK(i.x.nf)==='391001').length===0);
+        S.divergencias=[d]; if(d.st!=='resolvida') dvMesaBaixa(d,r); renderTudo(); await w(0); R.push(d.st!=='resolvida'&&!d.conferida); /* v11.0.47: MESA não dá baixa */
+        R.push(pend0===1&&opPendentes().filter(i=>i.x&&opK(i.x.nf)==='391001').length===1);
         return R.join(' '); }
       finally{ nePode=_np; S.romaneios=JSON.parse(r0); OP.bipes=b0; OP.dia=d0; S.divergencias=JSON.parse(dv0); document.querySelectorAll('.fundo').forEach(f=>f.remove()); try{ renderTudo(); irPara('operacao'); }catch(e){} } });
     await q39.close();
-    ok(m39==='true true true true true','11.0.39: tocar no resultado do Buscar abre a edição da NF (botões não); baixa da MESA conta a nota como conferida ('+m39+')'); }
+    ok(m39==='true true true true true','11.0.39/11.0.47: tocar no resultado do Buscar abre a edição da NF (botões não); na MESA a nota continua faltando sem bipe ('+m39+')'); }
   { const m38=await p.evaluate(async()=>{ const R=[]; const cs=getComputedStyle(document.documentElement); const v=n=>cs.getPropertyValue(n).trim().toUpperCase();
       R.push([v('--orCaj'),v('--orMesa'),v('--orDf'),v('--orMg')].join(',')==='#8B2CFF,#0EA5E9,#FFC400,#15803D');
       const box=document.createElement('div'); box.innerHTML='<div id="ct-a1"><div class="a1-tr" data-or="mesa"><span class="a1-base">MESA</span><div class="a1-bar"><i></i></div></div></div>'; document.body.appendChild(box);

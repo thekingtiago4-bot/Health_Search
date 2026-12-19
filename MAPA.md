@@ -971,6 +971,16 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.47 (19/12/2026) — MESA sem baixa automática nenhuma
+- Tiago: "no romaneio MESA mais nada é dada baixa automática, apenas conferência física faz isso". Revoga a regra da
+  v11.0.22 (MESA baixa a falta sozinha), da v11.0.35 (MESA conta conferida sem bipe) e da v11.0.39 (baixa da MESA marca
+  `conferida`). Bloco no fim do enx (antes de `/* fim v11.0.12 */`): `dvMesaBaixa` → sempre `false` (a nota só marca
+  "apareceu", igual CAJ/DF/MG); `dvContaSozinha` → só divergência aberta no próprio dia; `dvMesaConferidaAjusta` → no-op
+  e o `setTimeout` dela foi tirado. Baixa agora: bipe ("Chegaram os volumes?" → `opDvChegaram`) ou baixa manual.
+- Nada apagado: as baixas automáticas antigas da MESA (`res.auto==='mesa'`) continuam no histórico como estavam.
+- Manual: Conferência "Divergência conta como conferida", Divergências "Quando a divergência sai sozinha", Reentregas
+  "Reentregas detectadas". Testes 11.0.22/35/39 ajustados para a regra nova + teste m47 (falha forçada conferida).
+
 ### v11.0.46 (16/12/2026)
 - **Paradas no resumo dos Romaneios** (Tiago, print do resumo). `renderTotais` ganhou o bloco `#tot-paradas` entre
   notas e volumes: `Set(N(dest)+'|'+N(cid))` das linhas com volume ≠ 0 (mesma conta do `buscaResumo`); com a
