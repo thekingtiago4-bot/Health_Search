@@ -971,6 +971,16 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.48 (23/12/2026) — app instalado preso em "Carregando os dados do banco…"
+- Tiago: Android instalado não abria, a tela de carga ficava girando e dava "Tentar de novo"; ninguém bipava.
+- Causa: `enxCargaPronto` exigia `NUV.primeiraOk`, que só fica true com `!NUV.erro`. Mas `NUV.erro` também é posto quando o
+  banco RECUSA uma gravação do aparelho ("Não salvei N item(ns)…", trava do banco, chave só do admin), mesmo com o
+  download completo — e volta a cada sincronização, então a tela nunca liberava.
+- Correção: `NUV.baixouOk` (wrapper de `nuvSinc`: `NUV.ult` mudou nesta rodada = baixou tudo) também libera a tela.
+  `ENX_CARGA_BOTAO=8000` ("Entrar com o que tem neste aparelho", antes 25 s) e `ENX_CARGA_SOZINHO=40000` (entra sozinho e
+  avisa). `NUV.primeiraOk` não mudou (protege `reLimparVelhas` e o aviso de reentregas). Manual: Dados → "Abrir o app".
+- Teste m48 em página própria (o teste da ordem do menu agenda `hsRecarregar` 700 ms depois e derrubava a página `p`).
+
 ### v11.0.47 (19/12/2026) — MESA sem baixa automática nenhuma
 - Tiago: "no romaneio MESA mais nada é dada baixa automática, apenas conferência física faz isso". Revoga a regra da
   v11.0.22 (MESA baixa a falta sozinha), da v11.0.35 (MESA conta conferida sem bipe) e da v11.0.39 (baixa da MESA marca

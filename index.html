@@ -4484,7 +4484,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.47', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.48', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -14865,17 +14865,17 @@ const NUV2_IC={"s": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=
    cadastros, romaneios, divergências, reentregas) e 2) os bipes do dia chegarem. Nada é escrito antes disso, porque ninguém
    consegue mexer no app por baixo dela. Sem internet não trava: entra com o que está guardado no aparelho e avisa.
    Se o banco não responder: "Tentar de novo" e, depois de 25 s, "Entrar com o que tem neste aparelho". */
-const ENX_CARGA={liberado:false,bip:false,bipErro:'',t0:0};
+const ENX_CARGA={liberado:false,bip:false,bipErro:'',t0:0}; const ENX_CARGA_BOTAO=8000, ENX_CARGA_SOZINHO=40000;
 { const _oad=opAbrirDia; opAbrirDia=async function(dia){ const r=await _oad.apply(this,arguments); try{ if(dia===hojeISO()||dia===OP.dia) ENX_CARGA.bip=true; }catch(e){} return r; }; }
 function enxCargaPrecisa(){ try{ if(ENX_CARGA.liberado) return false; if(Store.modo!=='nuvem'||!NV||!NV.user) return false; if(document.getElementById('hs-cine')) return false;
     const nv=document.getElementById('nv-tela'); if(nv&&!nv.hidden&&getComputedStyle(nv).display!=='none') return false; return true; }catch(e){ return false; } }
-function enxCargaPronto(){ return !!(NUV.primeiraOk&&(ENX_CARGA.bip||!OP.dia)); }
+function enxCargaPronto(){ return !!((NUV.primeiraOk||NUV.baixouOk)&&(ENX_CARGA.bip||!OP.dia)); }
 function enxCargaLiberar(msg){ ENX_CARGA.liberado=true; const c=document.getElementById('enx-carga'); if(c){ c.classList.add('fim'); setTimeout(()=>c.remove(),350); } if(msg) setTimeout(()=>toast(msg),400); }
 function enxCargaDesenhar(){ let c=document.getElementById('enx-carga');
   if(!c){ c=document.createElement('div'); c.id='enx-carga'; c.setAttribute('role','status'); c.setAttribute('aria-live','polite'); document.body.appendChild(c); ENX_CARGA.t0=Date.now();
     c.addEventListener('click',async e=>{ const b=e.target.closest('[data-carga]'); if(!b) return; if(b.dataset.carga==='entrar') enxCargaLiberar('Entrou com os dados guardados neste aparelho. O app continua tentando falar com o banco e atualiza sozinho.');
       else { NUV.erro=''; ENX_CARGA.t0=Date.now(); try{ await nuvSinc(); }catch(x){} try{ if(OP.dia&&!ENX_CARGA.bip) await opAbrirDia(OP.dia); }catch(x){} } }); }
-  const ok1=!!NUV.primeiraOk, ok2=ENX_CARGA.bip||!OP.dia, demora=Date.now()-ENX_CARGA.t0>25000, erro=NUV.erro&&!ok1;
+  const ok1=!!(NUV.primeiraOk||NUV.baixouOk), ok2=ENX_CARGA.bip||!OP.dia, demora=Date.now()-ENX_CARGA.t0>ENX_CARGA_BOTAO, erro=NUV.erro&&!ok1;
   const it=(ok,txt)=>`<li class="${ok?'ok':''}"><span>${ok?'✓':''}</span>${txt}</li>`;
   const h=`<div class="ec-box">${HS_LOGO_ANIM||''}<h2>Carregando os dados do banco…</h2><p>O app abre quando tudo tiver chegado, para ninguém trabalhar com dado velho.</p>
     <ul>${it(ok1,'Configurações, cadastros, romaneios, divergências e reentregas')}${it(ok2,'Bipes de hoje')}</ul>
@@ -16070,6 +16070,22 @@ try{ const troca=(id,nome,txt)=>{ const s=MAN.find(x=>x.id===id); const p=s&&s.p
   troca('conftotal','Divergência conta como conferida','Nota em divergência aberta HOJE já foi conferida e entra na porcentagem. Divergência de OUTRO dia nunca conta sozinha, em nenhum romaneio (nem na MESA ou EXTRA): a nota fica em Faltando, com a marca laranja da divergência, até ser bipada.');
   troca('divergencias','Quando a divergência sai sozinha','Nenhum romaneio dá baixa sozinho — nem a MESA (ou EXTRA), nem CAJ, DF ou MG. Se a nota de uma falta aberta aparece num romaneio, a divergência só ganha a marca “apareceu no romaneio” e continua aberta. Ela sai quando o volume é bipado (a câmera pergunta se os volumes chegaram) ou na baixa manual da aba Divergências. Na conta da Conferência vale o mesmo: nota com divergência de outro dia fica em Faltando até ser bipada. As baixas automáticas antigas da MESA continuam no histórico, como foram feitas.');
   const r=MAN.find(x=>x.id==='reentregas'); const q=r&&r.passos.find(x=>x[0]==='Reentregas detectadas'); if(q) q[1]=q[1].replace('romaneio de CAJ, DF ou MG não dá baixa — a divergência só sai quando o volume for bipado; só o romaneio da MESA dá baixa sozinho','nenhum romaneio dá baixa, nem a MESA — a divergência só sai quando o volume for bipado'); }catch(e){}
+/* v11.0.48 (Tiago, 23/12: "no Android instalado não abre, fica carregando, dá erro e Tentar novamente; ninguém consegue bipar").
+   Causa no código: a tela "Carregando os dados do banco…" só liberava com NUV.primeiraOk, que exige a sincronização SEM
+   NENHUM erro. Mas NUV.erro também é posto quando o banco RECUSA uma gravação deste aparelho ("Não salvei N item(ns)…",
+   trava do banco, item só do admin) — mesmo com tudo já baixado. Esse erro volta em toda sincronização, então a tela
+   nunca abria e o "Tentar de novo" repetia o mesmo erro.
+   1) NUV.baixouOk: a sincronização terminou de BAIXAR (NUV.ult novo nesta rodada) → a tela de carga libera. O aviso do que
+      não subiu continua aparecendo (toast/☁), e o que não subiu continua guardado no aparelho.
+   2) "Entrar com o que tem neste aparelho" aparece com 8 s (antes 25 s).
+   3) Rede de segurança: com 40 s a tela entra sozinha e avisa — ninguém fica preso sem poder bipar.
+   NUV.primeiraOk (que protege a limpeza de coisas velhas e o aviso de reentregas) não mudou. */
+NUV.baixouOk=false;
+{ const _ns=nuvSinc; nuvSinc=async function(){ const u0=NUV.ult; const r=await _ns.apply(this,arguments); try{ if(NUV.ult&&NUV.ult!==u0) NUV.baixouOk=true; }catch(e){} return r; }; }
+setInterval(()=>{ try{ if(ENX_CARGA.liberado||!document.getElementById('enx-carga')||!ENX_CARGA.t0) return; if(Date.now()-ENX_CARGA.t0<ENX_CARGA_SOZINHO) return;
+    enxCargaLiberar('O banco demorou para responder: o app entrou com os dados guardados neste aparelho e continua tentando sozinho. Os bipes sobem normalmente.'); }catch(e){} },1000);
+try{ const s=MAN.find(x=>x.id==='dados'); const p=s&&s.passos.find(x=>x[0]==='Abrir o app'); const t=' Se o banco demorar, com 8 segundos aparece o botão “Entrar com o que tem neste aparelho”; com 40 segundos o app entra sozinho e continua tentando por trás. Se o banco recusar alguma gravação deste aparelho, o app abre do mesmo jeito e só mostra o aviso do que não subiu.';
+  if(p&&!p[1].includes('com 40 segundos')) p[1]+=t; }catch(e){}
 /* fim v11.0.12 */
 </script>
 

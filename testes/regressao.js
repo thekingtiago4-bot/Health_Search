@@ -2223,6 +2223,22 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       try{ return [await caso('CAJ','0240901','2026-11-20'), await caso('MG','0240902','2026-11-20'), await caso('MESA','0018901','2026-11-20'), await caso('CAJ','0240903',h)].join(' '); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
     ok(m35==='2/2/2/apareceu 2/2/2/apareceu 2/2/2/apareceu 1/1/1/apareceu','11.0.35/11.0.47: divergência de outro dia não dá baixa nem conta conferida em nenhum romaneio, nem na MESA; divergência aberta hoje conta ('+m35+')'); }
+  { const q48=await b.newPage({viewport:{width:1300,height:900}}); await q48.route(/^https?:\/\//,r=>r.abort()); await q48.goto(URL); await q48.waitForTimeout(4000);
+    const m48=await q48.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#nv-tela,#perm-sheet').forEach(f=>f.remove());
+      const mo=Store.modo, us=NV.user, po=NUV.primeiraOk, bo=NUV.baixouOk, er=NUV.erro, od=OP.dia, cl=ENX_CARGA.liberado, cb=ENX_CARGA.bip;
+      try{ /* A) baixou tudo, mas o banco recusou uma gravação deste aparelho: antes a tela nunca abria */
+        ENX_CARGA.liberado=false; ENX_CARGA.bip=true; Store.modo='nuvem'; NV.user={id:'teste48'}; OP.dia=hojeISO();
+        NUV.primeiraOk=false; NUV.baixouOk=true; NUV.erro='Não salvei 1 item(ns): recusado pela trava do banco'; await w(800);
+        R.push(!document.getElementById('enx-carga')&&ENX_CARGA.liberado);
+        /* B) banco sem responder: botão "Entrar com o que tem" com 8 s e entra sozinho com 40 s */
+        ENX_CARGA.liberado=false; ENX_CARGA.bip=false; NUV.baixouOk=false; NUV.erro=''; await w(500);
+        R.push(!!document.getElementById('enx-carga')&&!document.querySelector('#enx-carga [data-carga="entrar"]'));
+        ENX_CARGA.t0=Date.now()-9000; await w(500); R.push(!!document.querySelector('#enx-carga [data-carga="entrar"]'));
+        ENX_CARGA.t0=Date.now()-41000; await w(1300); R.push(ENX_CARGA.liberado===true);
+        return R.join(' '); }
+      finally{ Store.modo=mo; NV.user=us; NUV.primeiraOk=po; NUV.baixouOk=bo; NUV.erro=er; OP.dia=od; ENX_CARGA.liberado=true; ENX_CARGA.bip=cb; try{ const c=document.getElementById('enx-carga'); if(c) c.remove(); }catch(e){} } });
+    await q48.close();
+    ok(m48==='true true true true','11.0.48: a tela de carregamento abre mesmo com gravação recusada pelo banco; "Entrar com o que tem" com 8 s e entra sozinha com 40 s ('+m48+')'); }
   { const m47=await p.evaluate(async()=>{ const h=hojeISO(), rs=S.romaneios, bs=OP.bipes, d0=OP.dia, dv0=JSON.stringify(S.divergencias||[]); const R=[];
       try{ OP.dia=h; OP.bipes=[]; S.romaneios=[{id:'k47',numero:'0018947',base:'MESA',dia:h,arquivo:'Romaneio 0018947 '+h.split('-').reverse().join('-')+'.pdf',rows:[{nf:'4701',ped:'47',vol:'1',dest:'CLIENTE TESTE'}]}];
         const d={id:'dv47',n:947,cat:'dv',nf:'4701',ped:'47',st:'aberta',tipo:'Falta de volume',d:'2026-11-20T10:00:00Z',qtd:1,tot:1,rom:'0240947',hist:[]}; S.divergencias=[d];

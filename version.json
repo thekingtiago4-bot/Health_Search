@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.47",
-  "data": "2026-12-19",
-  "novidades": "MESA: nada mais recebe baixa automatica. A nota da divergencia que entra no romaneio da MESA continua aberta e em Faltando; so a conferencia fisica (bipe) da a baixa, como nos outros romaneios."
+  "versao": "11.0.48",
+  "data": "2026-12-23",
+  "novidades": "Correcao urgente: o app instalado ficava preso em Carregando os dados do banco (Tentar de novo). Agora abre assim que os dados chegam, mesmo se o banco recusar alguma gravacao; com 8 s aparece Entrar com o que tem neste aparelho e com 40 s entra sozinho."
 }
