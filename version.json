@@ -1,5 +1,5 @@
 {
-  "versao": "11.0.48",
+  "versao": "11.0.49",
   "data": "2026-12-23",
-  "novidades": "Correcao urgente: o app instalado ficava preso em Carregando os dados do banco (Tentar de novo). Agora abre assim que os dados chegam, mesmo se o banco recusar alguma gravacao; com 8 s aparece Entrar com o que tem neste aparelho e com 40 s entra sozinho."
+  "novidades": "Buscar e janela da nota na Conferencia: aparece o CNPJ ou CPF do destinatario ao lado do cliente, ja separado com ponto, barra e traco."
 }

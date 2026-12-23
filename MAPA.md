@@ -971,6 +971,13 @@ Pedido do Tiago, com o "pode" dele: apagar **só os motivos e as reentregas que 
 - `reOrdenarTela` (depois de `reTela`): esconde a coluna e o total de Perecíveis (dado `per` continua salvo); barra `#re-ord`
   Entrada/A–Z/Valor/Volume (`healthSearch.reOrd`), Ctrl+V fora de campo alterna. Só reordena os `tr` (cada um guarda `data-i`).
 
+### v11.0.49 (23/12/2026) — CNPJ/CPF do destinatário
+- Tiago: "mostrar CNPJ ou CPF do destinatário na NF do cliente na cidade, separado certinho, com ponto e /".
+- `docDe(row)` (antes de `detalhesLinha`): `row.doc` (planilha Softlog, coluna CNPJ/CPF DESTINATÁRIO) → `S.opXml[nf].dd.doc`
+  (XML da NF-e, `cfDestXml`) → `S.rdXml[dia][nf].doc`. `docFmt`: 14 díg. CNPJ `00.000.000/0000-00`, 11 díg. CPF
+  `000.000.000-00`. `docSpan` no `.resto` do Buscar (entre cliente e cidade) e linha CNPJ/CPF na janela da nota da
+  Conferência (`ctNotaAbrir`, embaixo de Cliente). Sem documento, não aparece. Manual: Buscar. Teste m49.
+
 ### v11.0.48 (23/12/2026) — app instalado preso em "Carregando os dados do banco…"
 - Tiago: Android instalado não abria, a tela de carga ficava girando e dava "Tentar de novo"; ninguém bipava.
 - Causa: `enxCargaPronto` exigia `NUV.primeiraOk`, que só fica true com `!NUV.erro`. Mas `NUV.erro` também é posto quando o

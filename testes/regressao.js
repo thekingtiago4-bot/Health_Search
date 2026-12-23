@@ -2223,6 +2223,19 @@ const URL='file://'+path.resolve(__dirname,'../index.html');
       try{ return [await caso('CAJ','0240901','2026-11-20'), await caso('MG','0240902','2026-11-20'), await caso('MESA','0018901','2026-11-20'), await caso('CAJ','0240903',h)].join(' '); }
       finally{ S.romaneios=rs; OP.bipes=bs; OP.dia=d0; S.divergencias=JSON.parse(dv0); renderTudo(); } });
     ok(m35==='2/2/2/apareceu 2/2/2/apareceu 2/2/2/apareceu 1/1/1/apareceu','11.0.35/11.0.47: divergência de outro dia não dá baixa nem conta conferida em nenhum romaneio, nem na MESA; divergência aberta hoje conta ('+m35+')'); }
+  { const q49=await b.newPage({viewport:{width:1300,height:900}}); await q49.route(/^https?:\/\//,r=>r.abort()); await q49.goto(URL); await q49.waitForTimeout(4000);
+    const m49=await q49.evaluate(()=>{ const R=[]; const x0=S.opXml;
+      try{ R.push(docFmt('11222333000181').v==='11.222.333/0001-81'&&docFmt('11222333000181').t==='CNPJ');
+        R.push(docFmt('123.456.789-09').v==='123.456.789-09'&&docFmt('12345678909').t==='CPF');
+        R.push(docDe({nf:'49001',doc:'11.222.333/0001-81'})==='11222333000181');
+        S.opXml=Object.assign({},x0||{},{[opK('49002')]:{nf:opK('49002'),dd:{doc:'98765432100'}}}); R.push(docDe({nf:'49002'})==='98765432100');
+        const h=detalhesLinha({row:{nf:'49001',ped:'1',dest:'CLIENTE TESTE',cid:'CIDADE',uf:'SP',doc:'11222333000181'},rom:{numero:'1',base:'CAJ'}});
+        R.push(/CNPJ <b>11\.222\.333\/0001-81<\/b>/.test(h));
+        R.push(!/doc-dest/.test(detalhesLinha({row:{nf:'49009',ped:'1',dest:'SEM DOC',cid:'C',uf:'SP'},rom:{numero:'1',base:'CAJ'}})));
+      } finally{ S.opXml=x0; }
+      return R.join(' '); });
+    await q49.close();
+    ok(m49==='true true true true true true','11.0.49: CNPJ/CPF do destinatário formatado (00.000.000/0000-00 e 000.000.000-00), da planilha ou do XML, ao lado do cliente no Buscar ('+m49+')'); }
   { const q48=await b.newPage({viewport:{width:1300,height:900}}); await q48.route(/^https?:\/\//,r=>r.abort()); await q48.goto(URL); await q48.waitForTimeout(4000);
     const m48=await q48.evaluate(async()=>{ const w=ms=>new Promise(x=>setTimeout(x,ms)); const R=[]; document.querySelectorAll('.fundo,#hs-splash,#hs-cine,#nv-tela,#perm-sheet').forEach(f=>f.remove());
       const mo=Store.modo, us=NV.user, po=NUV.primeiraOk, bo=NUV.baixouOk, er=NUV.erro, od=OP.dia, cl=ENX_CARGA.liberado, cb=ENX_CARGA.bip;

@@ -2430,6 +2430,16 @@ function pesquisar(raw){
 }
 
 /* ---------- renderização da busca ---------- */
+/* v11.0.49 (Tiago: "mostrar CNPJ ou CPF do destinatário na NF do cliente na cidade, separado certinho, com ponto e /").
+   docDe(row): o documento do destinatário — da linha do romaneio (planilha Softlog: coluna CNPJ/CPF DESTINATÁRIO), senão do
+   XML da NF-e (S.opXml[nf].dd.doc), senão dos XMLs do Softlog (S.rdXml). docFmt: 14 dígitos = CNPJ 00.000.000/0000-00,
+   11 dígitos = CPF 000.000.000-00; outro tamanho fica como veio. */
+function docDe(row){ try{ const so=v=>String(v||'').replace(/\D/g,''); let d=so(row&&row.doc); if(d) return d; const k=opK(row&&row.nf||''); if(!k) return '';
+    const x=S.opXml&&S.opXml[k]; d=so(x&&((x.dd&&x.dd.doc)||x.doc)); if(d) return d;
+    const R=S.rdXml||{}; for(const dia of Object.keys(R).sort().reverse()){ const n=R[dia]&&R[dia][k]; d=so(n&&typeof n==='object'&&n.doc); if(d) return d; } }catch(e){} return ''; }
+function docFmt(d){ d=String(d||'').replace(/\D/g,''); if(d.length===14) return {t:'CNPJ',v:d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5')};
+  if(d.length===11) return {t:'CPF',v:d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4')}; return d?{t:'CNPJ/CPF',v:d}:null; }
+function docSpan(row){ const f=docFmt(docDe(row)); return f?`<span class="doc-dest">${f.t} <b>${esc(f.v)}</b></span>`:''; }
 function detalhesLinha(h){ const r=h.row, ro=h.rom;
   return `${faixaFer(r)}<dl class="essenciais">
     <div><dt>Romaneio</dt><dd>${esc(ro.numero||'?')}<span class="base">${esc(ro.base||'?')}</span></dd></div>
@@ -2439,7 +2449,7 @@ function detalhesLinha(h){ const r=h.row, ro=h.rom;
     <div><dt>Volumetria</dt><dd>${ehZero(r)?'0 <span class="chip-zero" title="'+ZERO_TIT+'">0 volume, fora da soma</span>':(r.vol!==''&&r.vol!=null?esc(r.vol)+' <span class="falta">vol</span>':'<span class="falta">—</span>')}</dd></div>
     <div class="largo"><dt>Remetente</dt><dd class="rem">${esc(r.rem)}</dd></div>
   </dl>
-  <div class="resto"><span>${esc(r.dest)}</span><span>${esc(r.cid)}/${esc(r.uf)}${chipFer(r)}</span><span>viagem ${esc(ro.dataViagem||'–')}</span></div>`;
+  <div class="resto"><span>${esc(r.dest)}</span>${docSpan(r)}<span>${esc(r.cid)}/${esc(r.uf)}${chipFer(r)}</span><span>viagem ${esc(ro.dataViagem||'–')}</span></div>`;
 }
 function faixaAg(a){ if(!a) return ''; return `<div class="faixa-ag">${quad('ag','p')}<span>Para <b>${esc(fmtData(a.data))}${a.hora?' às '+esc(a.hora):''}</b>${a.obs?' — '+esc(a.obs):''}</span></div>`; }
 /* v9.0.3: valor da nota vindo dos XMLs (NF-e → vNF; Softlog → valor produtos) */
@@ -4484,7 +4494,7 @@ const HS_SO_CLICADAS=true; /* só cidades colocadas pelo admin; nada automático
     const p=geoCoords().get(+c); if(!p) return r; for(const x of ctPoligonos(tipo||'regiao')) if(geoLista(x.id)&&ctDentro(p,x.pol)) return {ids:[x.id],fonte:'lista',contorno:true}; return r; }; }
 
 /* ================= APLICATIVO: versão, atualização automática e instalação ================= */
-const HS_VERSAO='11.0.48', HS_DATA='02/12/2026';
+const HS_VERSAO='11.0.49', HS_DATA='02/12/2026';
 (function(){ const box=document.querySelector('.autoria'); if(box) box.insertAdjacentHTML('afterbegin',`<div class="app-ver"><span class="app-ver-num">Versão <b>${HS_VERSAO}</b></span><span class="app-ver-data">${HS_DATA}</span><button type="button" id="app-ver-bt" class="btn mini">Buscar atualização</button></div>`);
   document.body.insertAdjacentHTML('beforeend','<div id="app-att" hidden role="status"><span></span><button class="btn pri mini" type="button" id="app-att-ok">Atualizar agora</button></div>');
   const web=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname);
@@ -15284,7 +15294,7 @@ function ctNotaAbrir(k){ const o=ctNotaItem(k); if(!o) return; const x=o.it.x, r
   f.innerHTML=`<div class="modal ctn" role="dialog" aria-modal="true" aria-label="Nota ${esc(opK(x.nf)||'')}"><button class="ctn-x" type="button" data-ctnx="1" aria-label="Fechar">✕</button>
     <div class="ctn-top">${ctOrigemChip(r)}<h2>NF ${esc(opK(x.nf)||'—')}</h2></div>
     <div class="ctn-vol${tot>=10?' alta':''}"><b>${fmtN(tot)}</b><span>volume${tot>1?'s':''}${tot>=10?' · alta volumetria':''}</span></div>
-    <div class="ctn-g">${lin('Pedido',esc(opK(x.ped)||''))}${lin('Cliente',esc(x.dest||''))}${lin('Cidade',esc([x.cid,x.uf].filter(Boolean).join('/')))}${lin('Valor',valCurto(x)||'')}
+    <div class="ctn-g">${lin('Pedido',esc(opK(x.ped)||''))}${lin('Cliente',esc(x.dest||''))}${(()=>{ const f=docFmt(docDe(x)); return f?lin(f.t,esc(f.v)):''; })()}${lin('Cidade',esc([x.cid,x.uf].filter(Boolean).join('/')))}${lin('Valor',valCurto(x)||'')}
       ${lin('Romaneio',esc(r.numero||''))}${lin('Motorista',esc(r.motorista||''))}${lin('Remetente',esc(x.rem||''))}
       ${lin('Situação',o.pend?'<span style="color:var(--amar)">⏳ Faltando</span>':(d?`<span style="color:var(--no)">⚠ Divergência ${esc(dvNum(d))}</span>`:'<span style="color:var(--ok)">✔ Conferida</span>'))}
       ${d?lin('Divergência',esc(dvNum(d))+(d.qtd?' · faltam '+esc(d.qtd):'')):''}${quem.length?lin('Bipada por',esc(quem.slice(-3).map(b=>(b.usuario||'?')+' '+hh(b.criado_em)).join(' · '))):''}</div>
@@ -16086,6 +16096,8 @@ setInterval(()=>{ try{ if(ENX_CARGA.liberado||!document.getElementById('enx-carg
     enxCargaLiberar('O banco demorou para responder: o app entrou com os dados guardados neste aparelho e continua tentando sozinho. Os bipes sobem normalmente.'); }catch(e){} },1000);
 try{ const s=MAN.find(x=>x.id==='dados'); const p=s&&s.passos.find(x=>x[0]==='Abrir o app'); const t=' Se o banco demorar, com 8 segundos aparece o botão “Entrar com o que tem neste aparelho”; com 40 segundos o app entra sozinho e continua tentando por trás. Se o banco recusar alguma gravação deste aparelho, o app abre do mesmo jeito e só mostra o aviso do que não subiu.';
   if(p&&!p[1].includes('com 40 segundos')) p[1]+=t; }catch(e){}
+(function(){ const st=document.createElement('style'); st.id='doc49'; st.textContent=`.resto .doc-dest{white-space:nowrap}.resto .doc-dest b{font-weight:600;font-variant-numeric:tabular-nums}`; document.head.appendChild(st); })();
+try{ const b=MAN.find(x=>x.id==='buscar'); if(b&&!b.passos.some(p=>p[0]==='CNPJ / CPF do destinatário')) b.passos.push(['CNPJ / CPF do destinatário','No resultado da nota, ao lado do cliente, aparece o documento do destinatário já separado: CNPJ como 12.345.678/0001-90 e CPF como 123.456.789-09. Ele vem da planilha do romaneio ou do XML da nota; sem nenhum dos dois, não aparece. Na Conferência, a janela da nota mostra o mesmo, embaixo do Cliente.']); }catch(e){}
 /* fim v11.0.12 */
 </script>
 
